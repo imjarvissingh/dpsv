@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" role="img" aria-label="DPS Varanasi placeholder crest">
+  <!-- Placeholder crest. Replace with the school's official logo file. -->
+  <path d="M32 2 L60 12 V36 C60 54 47 65 32 70 C17 65 4 54 4 36 V12 Z" fill="#14325c" stroke="#d4a72c" stroke-width="3"/>
+  <path d="M18 44 C24 38 40 38 46 44 M18 50 C24 44 40 44 46 50" fill="none" stroke="#d4a72c" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="32" y="33" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#ffffff">DPS</text>
+</svg>

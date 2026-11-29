@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portal · DPS Varanasi</title>
+  <meta name="theme-color" content="#14325c">
+  <link rel="icon" href="../assets/crest.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Portal menu">
+    <a class="brand" href="../index.html" style="color:inherit;text-decoration:none">
+      <img src="../assets/crest.svg" alt="">
+      <div><strong>DPS Varanasi</strong><span id="role-label">Parent portal</span></div>
+    </a>
+    <nav class="nav" id="nav"></nav>
+    <button class="btn btn-block logout" type="button" id="logout"><span data-icon="logout"></span> Sign out</button>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="topbar">
+      <button class="btn btn-ghost menu-btn" type="button" id="menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu"><span data-icon="menu"></span></button>
+      <div>
+        <h1 id="page-title">Overview</h1>
+        <div class="sub" id="page-sub"></div>
+      </div>
+      <div class="student-switch" id="switcher"></div>
+    </div>
+    <div class="alert alert-info demo-banner" role="note"><strong>Demo version.</strong> Sample data only, saved in this browser. Do not enter real student, parent or payment details.</div>
+    <div id="view" aria-live="polite"></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../js/icons.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/portal-loader.js"></script>
+<script src="../js/dashboard.js"></script>
+</body>
+</html>
