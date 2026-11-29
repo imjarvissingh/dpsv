@@ -45,7 +45,7 @@
   // Links like index.html#staff open the matching tab.
   function tabFromHash() {
     var wanted = location.hash.slice(1);
-    if (placeholders[wanted]) document.querySelector('.role-tabs [data-role="' + wanted + '"]').click();
+    if (Object.prototype.hasOwnProperty.call(placeholders, wanted)) document.querySelector('.role-tabs [data-role="' + wanted + '"]').click();
   }
   tabFromHash();
   window.addEventListener("hashchange", tabFromHash);
@@ -71,7 +71,7 @@
     if (!id || !pw) { err.textContent = "Enter your User ID and password."; err.hidden = false; (!id ? $("#user-id") : $("#password")).focus(); return; }
     var btn = $("#login-btn");
     btn.disabled = true; btn.textContent = "Signing in…"; err.hidden = true;
-    PortalAPI.login(id, pw, role).then(function (res) {
+    PortalAPI.login(id, pw, role, $("#login-form").elements.remember.checked).then(function (res) {
       if (res.ok) { location.href = "dashboard.html"; return; }
       err.textContent = res.error; err.hidden = false;
       btn.disabled = false; btn.textContent = "Sign in";
@@ -81,12 +81,13 @@
 
   /* ----- Install prompt (shows on phones, once per visit) ----- */
   var deferred = null;
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
   var dismissed = false;
   try { dismissed = localStorage.getItem("dpsv.install.dismissed") === "1"; } catch (e) {}
-  if (!dismissed && window.matchMedia("(max-width: 900px)").matches) {
-    setTimeout(function () { $("#install-bar").hidden = false; }, 1500);
-  }
+  // Only offer Install when the browser has an install prompt ready.
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e;
+    if (!dismissed && window.matchMedia("(max-width: 900px)").matches) $("#install-bar").hidden = false;
+  });
   function hideInstall() {
     $("#install-bar").hidden = true;
     try { localStorage.setItem("dpsv.install.dismissed", "1"); } catch (e) {}

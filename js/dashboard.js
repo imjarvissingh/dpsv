@@ -25,6 +25,9 @@
     var t = $("#toast"); t.textContent = msg; t.hidden = false;
     clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.hidden = true; }, 2800);
   }
+  // Each route() bumps routeGen; later() runs a view's event wiring only if that view is still current.
+  var routeGen = 0;
+  function later(fn) { var g = routeGen; setTimeout(function () { if (g === routeGen) fn(); }); }
   function loading() { view.innerHTML = '<div class="card"><p class="empty">Loading…</p></div>'; }
   function card(title, body, link) {
     return '<section class="card"><div class="card-head"><h2>' + title + "</h2>" + (link || "") + "</div>" + body + "</section>";
@@ -48,11 +51,21 @@
 
   // Mobile menu
   var sidebar = $("#sidebar"), menuBtn = $("#menu-btn");
+  var mobileMq = window.matchMedia("(max-width: 860px)");
+  // On phones the closed sidebar sits off-screen, so take it out of the tab order.
+  function syncNav() { sidebar.inert = mobileMq.matches && !sidebar.classList.contains("open"); }
+  if (mobileMq.addEventListener) mobileMq.addEventListener("change", syncNav);
+  syncNav();
   menuBtn.addEventListener("click", function () {
     var open = sidebar.classList.toggle("open");
     menuBtn.setAttribute("aria-expanded", String(open));
+    syncNav();
   });
-  $("#nav").addEventListener("click", function () { sidebar.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); });
+  $("#nav").addEventListener("click", function () {
+    var hadFocus = sidebar.contains(document.activeElement);
+    sidebar.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); syncNav();
+    if (hadFocus && mobileMq.matches) menuBtn.focus();
+  });
 
   $("#logout").addEventListener("click", function () { PortalAPI.logout().then(function () { location.replace("index.html"); }); });
 
@@ -222,7 +235,7 @@
           '<div class="row-between" style="margin-bottom:12px"><div class="field" style="margin:0;flex:1;min-width:200px"><label for="q">Search by name or ID</label><input id="q" placeholder="e.g. Aarav or S-24017"></div>' +
           '<div class="field" style="margin:0;min-width:160px"><label for="cls">Class</label><select id="cls"><option value="">All classes</option>' + classOptions("") + "</select></div></div>" +
           '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Class</th><th class="num">Roll</th><th>Guardian</th><th>Phone</th></tr></thead><tbody id="srows"></tbody></table></div><p class="muted" id="scount" style="font-size:14px;margin-top:8px"></p>');
-        setTimeout(function () {
+        later(function () {
           function draw() {
             var q = $("#q").value.trim().toLowerCase(), c = $("#cls").value;
             var list = roster.filter(function (s) { return (!c || s.classKey === c) && (!q || s.name.toLowerCase().indexOf(q) > -1 || s.id.toLowerCase().indexOf(q) > -1); });
@@ -255,11 +268,15 @@
           '<div class="row-between" style="gap:8px"><button class="btn btn-ghost" type="button" id="all-present">Mark all present</button><button class="btn btn-primary" type="button" id="att-save">Save attendance</button></div></div>' +
           (r[1] ? '<div class="alert alert-info">Attendance for this class and date was already saved. Changes will overwrite it.</div>' : "") +
           '<div class="table-wrap"><table><thead><tr><th class="num">Roll</th><th>Student</th><th>Status</th></tr></thead><tbody>' + rows + "</tbody></table></div>");
-        setTimeout(function () {
+        later(function () {
           $("#att-class").addEventListener("change", function (e) { staffState.classKey = e.target.value; route(); });
-          $("#att-date").addEventListener("change", function (e) { if (e.target.value) { staffState.date = e.target.value; route(); } });
+          $("#att-date").addEventListener("change", function (e) {
+            if (e.target.value) { staffState.date = e.target.value; route(); }
+            else e.target.value = staffState.date; // a cleared date goes back to the register being shown
+          });
           $("#all-present").addEventListener("click", function () { $$('input[type=radio][value="P"]', view).forEach(function (i) { i.checked = true; }); });
           $("#att-save").addEventListener("click", function () {
+            if ($("#att-date").value !== staffState.date) { toast("Choose a date before saving."); return; }
             var marks = {};
             roster.forEach(function (s) { var c = $('input[name="att-' + s.id + '"]:checked', view); marks[s.id] = c ? c.value : "P"; });
             var absent = Object.keys(marks).filter(function (k) { return marks[k] === "A"; }).length;
@@ -287,7 +304,7 @@
           '<div class="card stat"><div class="label">Students overdue</div><div class="value">' + due.length + "</div></div>" +
           '<div class="card stat"><div class="label">Collection rate</div><div class="value">' + pct(collected, collected + out) + "%</div></div></div>" +
           card("Overdue instalments", '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Student</th><th>Class</th><th>Terms</th><th class="num">Amount</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>");
-        setTimeout(function () {
+        later(function () {
           $$("[data-collect]", view).forEach(function (b) {
             b.addEventListener("click", function () {
               b.disabled = true;
@@ -317,7 +334,7 @@
           '<button class="btn btn-primary" type="button" id="m-save">Save marks</button></div>' +
           '<div class="alert alert-error" id="m-err" hidden></div>' +
           '<div class="table-wrap"><table><thead>' + head + "</thead><tbody>" + rows + "</tbody></table></div>");
-        setTimeout(function () {
+        later(function () {
           $("#m-class").addEventListener("change", function (e) { staffState.classKey = e.target.value; route(); });
           $("#m-exam").addEventListener("change", function (e) { staffState.exam = e.target.value; route(); });
           $("#m-save").addEventListener("click", function () {
@@ -325,8 +342,8 @@
             $$("input[data-s]", view).forEach(function (i) {
               if (i.value === "") return;
               var n = Number(i.value);
-              if (isNaN(n) || n < 0 || n > 20) { bad++; i.style.borderColor = "var(--danger)"; return; }
-              i.style.borderColor = "";
+              if (isNaN(n) || n < 0 || n > 20) { bad++; i.style.borderColor = "var(--danger)"; i.setAttribute("aria-invalid", "true"); i.setAttribute("aria-describedby", "m-err"); return; }
+              i.style.borderColor = ""; i.removeAttribute("aria-invalid"); i.removeAttribute("aria-describedby");
               marks[i.dataset.s] = marks[i.dataset.s] || {};
               marks[i.dataset.s][i.dataset.sub] = n;
             });
@@ -346,7 +363,7 @@
           '<div class="field"><label for="n-tag">Type</label><select id="n-tag"><option>Circular</option><option>Event</option><option>PTM</option><option>Fees</option><option>Holiday</option><option>Exam</option></select></div>' +
           '<div class="field"><label for="n-body">Message</label><textarea id="n-body" required rows="4" maxlength="600" style="width:100%;border:1px solid var(--border);border-radius:6px;padding:8px 12px;font:inherit"></textarea></div>' +
           '<button class="btn btn-primary" type="submit">Publish notice</button></form>');
-        setTimeout(function () {
+        later(function () {
           $("#n-form").addEventListener("submit", function (e) {
             e.preventDefault();
             var t = $("#n-title").value.trim(), b = $("#n-body").value.trim();
@@ -379,7 +396,7 @@
           '<div class="field"><label for="l-reason">Reason</label><input id="l-reason" required maxlength="160"></div>' +
           '<div class="alert alert-error" id="l-err" hidden></div><button class="btn btn-primary" type="submit">Submit request</button></form>');
         var html = card("Leave requests", lv) + '<div style="height:16px"></div><div class="grid grid-2">' + apply + card("Staff directory", dir) + "</div>";
-        setTimeout(function () {
+        later(function () {
           $("#l-form").addEventListener("submit", function (e) {
             e.preventDefault();
             var f = $("#l-from").value, t = $("#l-to").value, why = $("#l-reason").value.trim();
@@ -404,14 +421,17 @@
   var VIEWS = isStaff ? staffViews : parentViews;
   function route() {
     if (!isStaff && !child) return; // children still loading; route() runs again once they arrive
+    var gen = ++routeGen;
     var key = (location.hash || "#overview").slice(1);
     if (!VIEWS[key]) key = "overview";
     $$("#nav a").forEach(function (a) { if (a.getAttribute("href") === "#" + key) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     loading();
     VIEWS[key]().then(function (html) {
+      if (gen !== routeGen) return; // a newer page was opened while this one loaded
       view.innerHTML = html;
       if (!isStaff) bindParentActions();
     }).catch(function (e) {
+      if (gen !== routeGen) return;
       view.innerHTML = '<div class="card"><div class="alert alert-error">Something went wrong loading this page. ' + esc(e.message) + '</div><button class="btn btn-ghost" type="button" onclick="location.reload()">Try again</button></div>';
     });
   }
@@ -419,10 +439,11 @@
     $$("[data-pay]", view).forEach(function (b) {
       b.addEventListener("click", function () {
         b.disabled = true; b.textContent = "Processing…";
-        PortalAPI.payFee(child.id, b.getAttribute("data-pay")).then(function (res) {
+        var payingChild = child;
+        PortalAPI.payFee(payingChild.id, b.getAttribute("data-pay")).then(function (res) {
           if (!res.ok) { toast("That instalment is already paid."); return; }
-          return PortalAPI.student(child.id).then(function (fresh) {
-            child.fees = fresh.fees;
+          return PortalAPI.student(payingChild.id).then(function (fresh) {
+            payingChild.fees = fresh.fees;
             toast("Payment received. Receipt " + res.fee.receipt + ".");
             route();
           });

@@ -31,11 +31,17 @@
   /* Admission enquiry (client-side check; send to the school's backend or email service when live). */
   var form = $("#enquiry");
   function setErr(id, msg) {
-    var f = document.getElementById(id).closest(".field");
+    var input = document.getElementById(id);
+    var f = input.closest(".field");
     var e = f.querySelector(".err");
-    if (!msg) { f.classList.remove("invalid"); if (e) e.remove(); return true; }
+    if (!msg) {
+      f.classList.remove("invalid"); if (e) e.remove();
+      input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby");
+      return true;
+    }
     f.classList.add("invalid");
-    if (!e) { e = document.createElement("div"); e.className = "err"; f.appendChild(e); }
+    if (!e) { e = document.createElement("div"); e.className = "err"; e.id = id + "-err"; f.appendChild(e); }
+    input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", e.id);
     e.textContent = msg;
     return false;
   }

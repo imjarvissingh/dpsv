@@ -158,10 +158,14 @@
   /* ---------- Local store (stands in for the server database) ---------- */
   var DB_KEY = "dpsv.erp.db";
   var db = null;
+  // Re-read storage on every call so another open tab's saved changes are never overwritten
+  // by a stale copy. Falls back to the in-memory copy when storage is blocked.
   function load() {
-    if (db) return db;
-    try { db = JSON.parse(localStorage.getItem(DB_KEY) || "null"); } catch (e) { db = null; }
-    if (!db || db.version !== 1) db = seed();
+    try {
+      var stored = JSON.parse(localStorage.getItem(DB_KEY) || "null");
+      if (stored && stored.version === 1) { db = stored; return db; }
+    } catch (e) { /* storage blocked or corrupt */ }
+    if (!db) db = seed();
     return db;
   }
   function save() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { /* demo still works in memory */ } }
@@ -177,15 +181,21 @@
 
   var SESSION_KEY = "dpsv.portal.session";
   var memorySession = null;
+  // Session lives in sessionStorage (this tab), or localStorage when "Keep me signed in" is ticked.
   function readSession() {
-    try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null") || memorySession; } catch (e) { return memorySession; }
+    try {
+      return JSON.parse(sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY) || "null") || memorySession;
+    } catch (e) { return memorySession; }
   }
-  function writeSession(value) {
+  // Returns false when the browser blocks storage, since the session could not survive a page change.
+  function writeSession(value, remember) {
     memorySession = value;
     try {
-      if (value) sessionStorage.setItem(SESSION_KEY, JSON.stringify(value));
-      else sessionStorage.removeItem(SESSION_KEY);
-    } catch (e) { /* storage blocked: keep the in-memory copy */ }
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      if (value) (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(value));
+      return true;
+    } catch (e) { return false; }
   }
   function requireStaff() {
     var s = readSession();
@@ -197,14 +207,16 @@
     classes: function () { return clone(CLASSES); },
 
     /* auth */
-    login: function (userId, password, role) {
+    login: function (userId, password, role, remember) {
       var id = String(userId || "").trim().toUpperCase();
       var acct = DEMO_ACCOUNTS.filter(function (a) { return a.userId === id && a.role === role; })[0];
       if (!acct || acct.password !== password) {
         return wait({ ok: false, error: "That User ID and password don't match a " + role + " account. Check them and try again." });
       }
       var session = { userId: acct.userId, role: acct.role, name: acct.name, students: acct.students };
-      writeSession(session);
+      if (!writeSession(session, !!remember)) {
+        return wait({ ok: false, error: "Your browser is blocking site storage, so you can't stay signed in. Allow cookies and site data for this site, or leave private browsing, then try again." });
+      }
       return wait({ ok: true, session: session });
     },
     logout: function () { writeSession(null); return wait(true); },
