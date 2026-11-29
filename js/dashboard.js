@@ -1,8 +1,15 @@
 (function () {
   "use strict";
 
-  var session = PortalAPI.session();
+  window.PortalReady.then(function () { return PortalAPI.init(); }).then(start, function (e) {
+    document.getElementById("view").innerHTML = '<div class="card"><div class="alert alert-error" role="alert"></div></div>';
+    document.querySelector("#view .alert").textContent = e.message;
+  });
+
+  function start(session) {
   if (!session) { location.replace("index.html"); return; }
+  var LIVE = PortalAPI.mode === "live";
+  if (LIVE) document.querySelectorAll(".demo-banner").forEach(function (b) { b.hidden = true; });
 
   var $ = function (s, root) { return (root || document).querySelector(s); };
   var $$ = function (s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
@@ -127,7 +134,7 @@
       for (var i = 0; i < m.startDow; i++) cells += "<div></div>";
       m.days.split("").forEach(function (s, i) {
         counts[s]++;
-        var label = { P: "Present", A: "Absent", L: "Late", H: "Holiday" }[s];
+        var label = { P: "Present", A: "Absent", L: "Late", H: "Holiday", N: "Not marked" }[s];
         cells += '<div class="day ' + s + '" title="' + label + '" aria-label="' + (i + 1) + ": " + label + '">' + (i + 1) + "</div>";
       });
       var legend = '<div class="legend"><span><i style="background:var(--success-soft)"></i>Present ' + counts.P + '</span><span><i style="background:var(--danger-soft)"></i>Absent ' + counts.A + '</span><span><i style="background:var(--warning-soft)"></i>Late ' + counts.L + '</span><span><i style="background:var(--surface-alt)"></i>Holiday / Sunday ' + counts.H + "</span></div>";
@@ -151,7 +158,7 @@
       var paid = child.fees.filter(function (f) { return f.paid; }).reduce(function (s, f) { return s + f.amount; }, 0);
       var rows = child.fees.map(function (f) {
         var st = f.paid ? badge("Paid " + fmtDate(f.paid), "success") : f.due < now ? badge("Overdue", "danger") : badge("Upcoming", "warning");
-        var act = f.paid ? '<span class="muted">' + esc(f.receipt) + "</span>" : '<button class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" data-pay="' + esc(f.term) + '">Pay now</button>';
+        var act = f.paid ? '<span class="muted">' + esc(f.receipt || "") + "</span>" : LIVE ? '<a class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" href="https://dpsvaranasi.com/payment" rel="noopener">Pay online</a>' : '<button class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" data-pay="' + esc(f.term) + '">Pay now</button>';
         return "<tr><td>" + esc(f.term) + '</td><td class="num">' + inr(f.amount) + "</td><td>" + fmtDate(f.due) + "</td><td>" + st + "</td><td>" + act + "</td></tr>";
       }).join("");
       return Promise.resolve('<div class="grid grid-4" style="margin-bottom:16px">' +
@@ -200,7 +207,9 @@
   /* ---------- staff ---------- */
   var CLASSES = PortalAPI.classes();
   function classOptions(sel) { return CLASSES.map(function (c) { return '<option value="' + c.key + '"' + (c.key === sel ? " selected" : "") + ">Class " + c.key + "</option>"; }).join(""); }
-  var staffState = { classKey: "IX-B", date: PortalAPI.today(), exam: "Unit Test 2" };
+  var defaultClass = CLASSES.filter(function (c) { return c.key === "IX-B"; })[0] || CLASSES[0];
+  var staffState = { classKey: defaultClass ? defaultClass.key : "", date: PortalAPI.today(), exam: "Unit Test 2" };
+  function noClasses() { return Promise.resolve('<div class="card"><p class="empty">No classes have been set up yet. An administrator adds them in the database (see supabase/README.md).</p></div>'); }
 
   var staffViews = {
     overview: function () {
@@ -296,7 +305,7 @@
         var out = rep.reduce(function (s, f) { return s + f.outstanding; }, 0);
         var due = rep.filter(function (f) { return f.outstanding > 0; });
         var rows = due.length ? due.map(function (f) {
-          return "<tr><td>" + esc(f.id) + "</td><td>" + esc(f.name) + "</td><td>" + esc(f.classKey) + '</td><td style="white-space:normal">' + esc(f.overdueTerms.join(", ")) + '</td><td class="num">' + inr(f.outstanding) + '</td><td><button class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" data-collect="' + esc(f.id) + '">Record payment</button></td></tr>';
+          return "<tr><td>" + esc(f.id) + "</td><td>" + esc(f.name) + "</td><td>" + esc(f.classKey) + '</td><td style="white-space:normal">' + esc(f.overdueTerms.join(", ")) + '</td><td class="num">' + inr(f.outstanding) + '</td><td>' + (session.canAdmin ? '<button class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" data-collect="' + esc(f.id) + '">Record payment</button>' : '<span class="muted" style="font-size:13px">Accounts office</span>') + '</td></tr>';
         }).join("") : '<tr><td colspan="6" class="empty">No outstanding dues. Every student is up to date.</td></tr>';
         var html = '<div class="grid grid-4" style="margin-bottom:16px">' +
           '<div class="card stat"><div class="label">Collected this session</div><div class="value">' + inr(collected) + "</div></div>" +
@@ -318,6 +327,7 @@
     results: function () {
       setTitle("Marks entry", "Enter marks out of 20 for a class test");
       var cls = CLASSES.filter(function (c) { return c.key === staffState.classKey; })[0];
+      if (!cls) return noClasses();
       return Promise.all([PortalAPI.roster(cls.key), PortalAPI.marksFor(staffState.exam, cls.key)]).then(function (r) {
         var roster = r[0], saved = r[1];
         var head = "<tr><th class=\"num\">Roll</th><th>Student</th>" + cls.subjects.map(function (s) { return "<th>" + esc(s) + "</th>"; }).join("") + "</tr>";
@@ -385,7 +395,7 @@
         var lv = '<div class="table-wrap"><table><thead><tr><th>Staff</th><th>Type</th><th>From</th><th>To</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>' +
           leaves.slice().reverse().map(function (l) {
             var who = byId[l.staffId] ? byId[l.staffId].name : l.staffId;
-            var act = l.status === "pending" ? '<button class="btn btn-ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-leave="' + l.id + '" data-to="approved">Approve</button> <button class="btn btn-ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-leave="' + l.id + '" data-to="rejected">Reject</button>' : "";
+            var act = l.status === "pending" && session.canAdmin ? '<button class="btn btn-ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-leave="' + l.id + '" data-to="approved">Approve</button> <button class="btn btn-ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-leave="' + l.id + '" data-to="rejected">Reject</button>' : "";
             return "<tr><td>" + esc(who) + "</td><td>" + esc(l.type) + "</td><td>" + fmtDate(l.from) + "</td><td>" + fmtDate(l.to) + '</td><td style="white-space:normal">' + esc(l.reason) + "</td><td>" + badge(l.status, kinds[l.status]) + "</td><td>" + act + "</td></tr>";
           }).join("") + "</tbody></table></div>";
         var bal = me ? '<div class="grid grid-4" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">' +
@@ -452,12 +462,21 @@
     });
   }
   window.addEventListener("hashchange", route);
+  // Any failed save or load (for example a rule the server refused) is shown, not swallowed.
+  window.addEventListener("unhandledrejection", function (e) {
+    toast((e.reason && e.reason.message) || "Something went wrong. Please try again.");
+  });
 
   if (isStaff) { renderSwitcher(); route(); }
   else {
     PortalAPI.students(session.students).then(function (list) {
+      if (!list.length) {
+        view.innerHTML = '<div class="card"><p class="empty">No student is linked to this account yet. Please contact the school office.</p></div>';
+        return;
+      }
       children = list; child = list[0];
       renderSwitcher(); route();
     });
+  }
   }
 })();

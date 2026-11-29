@@ -4,7 +4,14 @@
   document.getElementById("year").textContent = new Date().getFullYear();
 
   // Already signed in: go straight to the dashboard.
-  if (PortalAPI.session()) { location.replace("dashboard.html"); return; }
+  window.PortalReady.then(function () { return PortalAPI.init(); }).then(function (s) {
+    if (s) location.replace("dashboard.html");
+  }, function (e) { showError(e.message); });
+  function showError(msg) { var el = document.getElementById("login-error"); el.textContent = msg; el.hidden = false; }
+  if (window.PortalMode === "live") {
+    var hint = document.querySelector(".demo-hint"); if (hint) hint.hidden = true;
+    document.querySelectorAll(".demo-banner").forEach(function (b) { b.hidden = true; });
+  }
 
   /* ----- Highlights slider ----- */
   var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
@@ -71,7 +78,8 @@
     if (!id || !pw) { err.textContent = "Enter your User ID and password."; err.hidden = false; (!id ? $("#user-id") : $("#password")).focus(); return; }
     var btn = $("#login-btn");
     btn.disabled = true; btn.textContent = "Signing in…"; err.hidden = true;
-    PortalAPI.login(id, pw, role, $("#login-form").elements.remember.checked).then(function (res) {
+    var remember = $("#login-form").elements.remember.checked;
+    window.PortalReady.then(function () { return PortalAPI.login(id, pw, role, remember); }).catch(function (e) { return { ok: false, error: e.message }; }).then(function (res) {
       if (res.ok) { location.href = "dashboard.html"; return; }
       err.textContent = res.error; err.hidden = false;
       btn.disabled = false; btn.textContent = "Sign in";

@@ -203,7 +203,9 @@
   }
 
   var API = {
+    mode: "demo",
     today: today,
+    init: function () { return wait(readSession()); },
     classes: function () { return clone(CLASSES); },
 
     /* auth */
@@ -213,7 +215,7 @@
       if (!acct || acct.password !== password) {
         return wait({ ok: false, error: "That User ID and password don't match a " + role + " account. Check them and try again." });
       }
-      var session = { userId: acct.userId, role: acct.role, name: acct.name, students: acct.students };
+      var session = { userId: acct.userId, role: acct.role, name: acct.name, students: acct.students, canAdmin: acct.role === "staff", mode: "demo" };
       if (!writeSession(session, !!remember)) {
         return wait({ ok: false, error: "Your browser is blocking site storage, so you can't stay signed in. Allow cookies and site data for this site, or leave private browsing, then try again." });
       }

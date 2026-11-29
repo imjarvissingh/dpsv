@@ -16,8 +16,8 @@
   });
   nav.addEventListener("click", function (e) { if (e.target.tagName === "A") { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); } });
 
-  /* News and hero events come from the same notice board the portal uses. */
-  PortalAPI.notices().then(function (list) {
+  /* News comes from js/site-content.js (kept separate from the portal). */
+  Promise.resolve(window.SITE_NEWS || []).then(function (list) {
     $("#news-list").innerHTML = list.slice(0, 4).map(function (n) {
       var p = n.date.split("-");
       return '<article><span class="badge badge-info" style="align-self:flex-start">' + esc(n.tag) + '</span><time datetime="' + n.date + '">' + +p[2] + " " + M[+p[1] - 1] + " " + p[0] + "</time><h3>" + esc(n.title) + "</h3><p>" + esc(n.body) + "</p></article>";
@@ -57,7 +57,7 @@
     ok = setErr("e-email", !email || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "" : "That email doesn't look right.") && ok;
     if (!ok) { var first = form.querySelector(".invalid input, .invalid select"); if (first) first.focus(); return; }
     var done = $("#e-done");
-    done.textContent = "Thank you. Your enquiry for " + $("#e-child").value.trim() + " (Class " + $("#e-class").value + ") is noted. The admissions office will call you within two working days. (Demo: nothing was sent.)";
+    done.textContent = "Thank you. Your enquiry for " + $("#e-child").value.trim() + " (Class " + $("#e-class").value + ") is ready, but this form is not connected yet, so nothing was sent. Please register at admission.dpsvaranasi.com or call +91 89295 91954.";
     done.hidden = false;
     form.reset();
   });

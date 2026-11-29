@@ -1,10 +1,11 @@
-# Publishes the site to GitHub Pages on every push to main.
+# Optional alternative to Vercel: publishes the site to GitHub Pages when run by hand
+# (Actions tab → Deploy to GitHub Pages → Run workflow). The main host is Vercel (vercel.json).
+# To deploy on every push instead, add `push: branches: [main]` under `on:`.
 # One-time setup: repo Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# Live portal: add repository variables SUPABASE_URL and SUPABASE_ANON_KEY (Settings → Secrets and variables → Actions → Variables).
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -24,15 +25,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Collect site files
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build site
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
         run: |
-          mkdir -p _site
-          cp -r index.html portal css js assets _site/
-          [ -f CNAME ] && cp CNAME _site/ || true
-          touch _site/.nojekyll
+          node scripts/build.mjs
+          [ -f CNAME ] && cp CNAME dist/ || true
+          touch dist/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
