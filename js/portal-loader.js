@@ -8,7 +8,8 @@
   var cfg = window.DPSV_CONFIG || {};
   var live = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
   var base = (document.currentScript && document.currentScript.src || "").replace(/portal-loader\.js.*$/, "");
-  var SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+  // Served from this site (js/vendor, MIT licence) rather than a CDN, so no third-party script runs in the portal.
+  var SUPABASE_JS = base + "vendor/supabase.js";
 
   function load(src) {
     return new Promise(function (resolve, reject) {

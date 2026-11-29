@@ -7,5 +7,6 @@
  */
 window.DPSV_CONFIG = {
   supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseAnonKey: "",
+  accountEmailDomain: "portal.dpsvaranasi.invalid"   // sign-in emails are <user id>@this domain
 };

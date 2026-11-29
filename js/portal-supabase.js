@@ -29,8 +29,21 @@
   var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+  // Database errors in words a school office can act on. The server stays the judge of what is allowed.
+  function friendly(err) {
+    var code = err.code || "", msg = err.message || "";
+    if (code === "23505") return "That record already exists (same ID or same class and roll number).";
+    if (code === "23503") return "That refers to a record that does not exist yet, or is still used by other records.";
+    if (code === "23514" || code === "22P02" || code === "22007" || code === "22008") return "A value is not in the allowed format or range. Check the highlighted fields and dates.";
+    if (code === "23502") return "A required field is empty.";
+    if (code === "42501" || /row-level security/i.test(msg)) return "You do not have permission to do that.";
+    if (code === "PGRST301" || /JWT expired/i.test(msg)) return "Your session has expired. Sign out and sign in again.";
+    if (code === "P0001") return msg;  // messages raised by the database's own rules are already plain
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return "Can't reach the school server. Check your internet connection and try again.";
+    return msg || "The server refused that request.";
+  }
   function check(res) {
-    if (res.error) throw new Error(res.error.message || "The server refused that request.");
+    if (res.error) { var e = new Error(friendly(res.error)); e.code = res.error.code; throw e; }
     return res.data;
   }
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -74,11 +87,17 @@
     login: function (userId, password, role, remember) {
       try { localStorage.setItem(REMEMBER_KEY, remember ? "1" : "0"); } catch (e) {}
       var generic = { ok: false, error: "That User ID and password don't match. Check them and try again." };
-      return sb.rpc("login_email", { p_login_id: String(userId || "") }).then(function (r) {
-        if (r.error) return { ok: false, error: "Can't reach the school server right now. Please try again in a minute." };
-        if (!r.data) return generic;
-        return sb.auth.signInWithPassword({ email: r.data, password: password }).then(function (a) {
-          if (a.error) return a.error.status === 400 ? generic : { ok: false, error: a.error.message };
+      var id = String(userId || "").trim().toUpperCase();
+      if (!/^[A-Z0-9][A-Z0-9._-]{1,31}$/.test(id)) return Promise.resolve(generic);
+      // Every sign-in email is derived from the User ID, so nothing needs to be looked up first.
+      var email = id.toLowerCase() + "@" + (cfg.accountEmailDomain || "portal.dpsvaranasi.invalid");
+      return Promise.resolve().then(function () {
+        return sb.auth.signInWithPassword({ email: email, password: password }).then(function (a) {
+          if (a.error) {
+            if (a.error.status === 400) return generic;
+            if (a.error.status === 429) return { ok: false, error: "Too many sign-in attempts. Wait a few minutes and try again." };
+            return { ok: false, error: "Can't reach the school server right now. Please try again in a minute." };
+          }
           return loadSession(a.data.user).then(function (s) {
             if (s.role !== role) {
               return sb.auth.signOut().then(function () {
@@ -138,8 +157,8 @@
     },
     students: function (ids) { return Promise.all(ids.map(API.student)).then(function (l) { return l.filter(Boolean); }); },
     notices: function () {
-      return sb.from("notices").select("posted_on, title, body, tag").order("posted_on", { ascending: false }).order("id", { ascending: false }).limit(50).then(check)
-        .then(function (r) { return r.map(function (n) { return { date: n.posted_on, title: n.title, body: n.body, tag: n.tag }; }); });
+      return sb.from("notices").select("id, posted_on, title, body, tag, is_public").order("posted_on", { ascending: false }).order("id", { ascending: false }).limit(50).then(check)
+        .then(function (r) { return r.map(function (n) { return { id: n.id, date: n.posted_on, title: n.title, body: n.body, tag: n.tag, isPublic: n.is_public }; }); });
     },
     payFee: function () { return Promise.resolve({ ok: false, error: "Online fee payment is not connected yet." }); },
 
@@ -219,14 +238,40 @@
         });
       });
     },
-    saveMarks: function (exam, classKey, marks) {
+    exams: function () {
+      return sb.from("marks").select("exam, out_of").order("entered_at", { ascending: false }).limit(1000).then(check).then(function (r) {
+        var seen = {}, out = []; r.forEach(function (m) { if (!seen[m.exam]) { seen[m.exam] = 1; out.push({ name: m.exam, outOf: Number(m.out_of) }); } }); return out;
+      });
+    },
+    saveMarks: function (exam, classKey, marks, outOf) {
       var rows = [];
-      Object.keys(marks).forEach(function (sid) { Object.keys(marks[sid]).forEach(function (sub) { rows.push({ student_id: sid, exam: exam, subject: sub, score: marks[sid][sub], out_of: 20 }); }); });
+      Object.keys(marks).forEach(function (sid) { Object.keys(marks[sid]).forEach(function (sub) { rows.push({ student_id: sid, exam: exam, subject: sub, score: marks[sid][sub], out_of: outOf || 20 }); }); });
       if (!rows.length) return Promise.resolve({ ok: true });
       return sb.from("marks").upsert(rows, { onConflict: "student_id,exam,subject" }).then(check).then(function () { return { ok: true }; });
     },
     postNotice: function (n) {
-      return sb.from("notices").insert({ title: n.title, body: n.body, tag: n.tag || "Circular" }).then(check).then(function () { return { ok: true }; });
+      return sb.from("notices").insert({ title: n.title, body: n.body, tag: n.tag || "Circular", is_public: n.isPublic !== false }).then(check).then(function () { return { ok: true }; });
+    },
+    deleteNotice: function (id) {
+      return sb.from("notices").delete().eq("id", id).select("id").then(check).then(function (r) {
+        if (!r.length) throw new Error("You do not have permission to delete notices.");
+        return { ok: true };
+      });
+    },
+    reloadClasses: function () {
+      return sb.from("classes").select("*").order("id").then(check).then(function (r) { classCache = r.map(shapeClass); return classCache.slice(); });
+    },
+    // For the office screens (js/admin.js): the same client, still bound by row level security.
+    raw: { sb: sb, check: check, friendly: friendly },
+    accounts: function (payload) {
+      return sb.functions.invoke("admin-accounts", { body: payload }).then(function (r) {
+        if (r.error) {
+          var ctx = r.error.context;
+          if (ctx && typeof ctx.json === "function") return ctx.json().then(function (b) { throw new Error((b && b.error) || r.error.message); }, function () { throw new Error(r.error.message); });
+          throw new Error(friendly(r.error));
+        }
+        return r.data;
+      });
     },
     leaves: function () {
       return sb.from("leave_requests").select("id, leave_type, from_day, to_day, reason, status, profiles:staff_id(login_id)").order("id").then(check).then(function (r) {

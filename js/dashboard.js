@@ -166,7 +166,7 @@
         '<div class="card stat"><div class="label">Paid</div><div class="value">' + inr(paid) + "</div></div>" +
         '<div class="card stat"><div class="label">Balance</div><div class="value">' + inr(total - paid) + "</div></div>" +
         '<div class="card stat"><div class="label">Transport</div><div class="value" style="font-size:16px">' + esc(child.transport) + "</div></div></div>" +
-        card("Instalments", '<div class="table-wrap"><table><thead><tr><th>Term</th><th class="num">Amount</th><th>Due date</th><th>Status</th><th>Receipt</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="muted" style="margin-top:12px;font-size:14px">Demo only: "Pay now" marks the instalment paid. A real payment gateway is connected when the portal goes live.</p>'));
+        card("Instalments", '<div class="table-wrap"><table><thead><tr><th>Term</th><th class="num">Amount</th><th>Due date</th><th>Status</th><th>Receipt</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + (LIVE ? '<p class="muted" style="margin-top:12px;font-size:14px">Online payments open the school\'s payment page. Receipts for counter payments appear here once the accounts office records them.</p>' : '<p class="muted" style="margin-top:12px;font-size:14px">Demo only: "Pay now" marks the instalment paid.</p>')));
     },
     results: function () {
       setTitle("Results", child.name);
@@ -199,7 +199,9 @@
     setTitle("Notice board", "Circulars and announcements");
     return PortalAPI.notices().then(function (notices) {
       return card("All notices", '<ul class="list">' + notices.map(function (n) {
-        return "<li>" + chip(n.date) + '<div class="grow"><div class="title">' + esc(n.title) + '</div><div class="muted">' + esc(n.body) + "</div></div>" + badge(n.tag, "info") + "</li>";
+        return "<li>" + chip(n.date) + '<div class="grow"><div class="title">' + esc(n.title) + '</div><div class="muted">' + esc(n.body) + "</div></div>" + badge(n.tag, "info") +
+          (isStaff && LIVE && n.isPublic === false ? " " + badge("Portal only", "warning") : "") +
+          (isStaff && LIVE && session.canAdmin && n.id != null ? ' <button class="btn btn-ghost" style="min-height:32px;padding:0 10px;font-size:13px" type="button" data-del-notice="' + esc(n.id) + '">Delete</button>' : "") + "</li>";
       }).join("") + "</ul>");
     });
   }
@@ -221,7 +223,7 @@
         var pendingLeaves = leaves.filter(function (l) { return l.status === "pending"; }).length;
         var marked = att ? Object.keys(att).length : 0;
         return '<div class="grid grid-4">' +
-          '<div class="card stat"><div class="label">Students (demo classes)</div><div class="value">' + roster.length + '</div><div class="meta">' + CLASSES.length + " sections</div></div>" +
+          '<div class="card stat"><div class="label">Students</div><div class="value">' + roster.length + '</div><div class="meta">' + CLASSES.length + " sections</div></div>" +
           '<div class="card stat"><div class="label">Fees outstanding</div><div class="value">' + inr(outstanding) + '</div><div class="meta">' + defaulters + " students overdue</div></div>" +
           '<div class="card stat"><div class="label">Today, ' + esc(staffState.classKey) + '</div><div class="value">' + (marked ? "Marked" : "Not marked") + '</div><div class="meta">' + (marked ? marked + " students recorded" : "Attendance pending") + "</div></div>" +
           '<div class="card stat"><div class="label">Leave requests</div><div class="value">' + pendingLeaves + '</div><div class="meta">Waiting for approval</div></div></div>' +
@@ -289,10 +291,11 @@
             var marks = {};
             roster.forEach(function (s) { var c = $('input[name="att-' + s.id + '"]:checked', view); marks[s.id] = c ? c.value : "P"; });
             var absent = Object.keys(marks).filter(function (k) { return marks[k] === "A"; }).length;
+            var btn = $("#att-save"); btn.disabled = true; btn.textContent = "Saving…";
             PortalAPI.saveAttendance(staffState.date, staffState.classKey, marks).then(function () {
               toast("Saved: " + (roster.length - absent) + " present, " + absent + " absent in " + staffState.classKey + ".");
               route();
-            });
+            }, function (err) { btn.disabled = false; btn.textContent = "Save attendance"; toast(err.message); });
           });
         });
         return html;
@@ -317,7 +320,7 @@
           $$("[data-collect]", view).forEach(function (b) {
             b.addEventListener("click", function () {
               b.disabled = true;
-              PortalAPI.recordPayment(b.getAttribute("data-collect")).then(function () { toast("Payment recorded and receipt issued."); route(); });
+              PortalAPI.recordPayment(b.getAttribute("data-collect")).then(function () { toast("Payment recorded and receipt issued."); route(); }, function (err) { b.disabled = false; toast(err.message); });
             });
           });
         });
@@ -325,41 +328,48 @@
       });
     },
     results: function () {
-      setTitle("Marks entry", "Enter marks out of 20 for a class test");
       var cls = CLASSES.filter(function (c) { return c.key === staffState.classKey; })[0];
       if (!cls) return noClasses();
-      return Promise.all([PortalAPI.roster(cls.key), PortalAPI.marksFor(staffState.exam, cls.key)]).then(function (r) {
-        var roster = r[0], saved = r[1];
+      return Promise.all([PortalAPI.roster(cls.key), PortalAPI.marksFor(staffState.exam, cls.key), PortalAPI.exams ? PortalAPI.exams() : Promise.resolve([])]).then(function (r) {
+        var roster = r[0], saved = r[1], exams = r[2];
+        var known = exams.filter(function (e) { return e.name === staffState.exam; })[0];
+        if (known) staffState.outOf = known.outOf;
+        var outOf = staffState.outOf || 20;
+        setTitle("Marks entry", "Enter marks out of " + outOf + " for " + staffState.exam);
         var head = "<tr><th class=\"num\">Roll</th><th>Student</th>" + cls.subjects.map(function (s) { return "<th>" + esc(s) + "</th>"; }).join("") + "</tr>";
         var rows = roster.map(function (s) {
           return '<tr><td class="num">' + s.roll + "</td><td>" + esc(s.name) + "</td>" + cls.subjects.map(function (sub) {
             var v = saved[s.id] && saved[s.id][sub] != null ? saved[s.id][sub] : "";
-            return '<td><input type="number" min="0" max="20" step="0.5" value="' + v + '" data-s="' + s.id + '" data-sub="' + esc(sub) + '" aria-label="' + esc(s.name + " " + sub) + '" style="width:64px;min-height:34px;border:1px solid var(--border);border-radius:6px;padding:0 6px"></td>';
+            return '<td><input type="number" min="0" max="' + outOf + '" step="0.5" value="' + v + '" data-s="' + s.id + '" data-sub="' + esc(sub) + '" aria-label="' + esc(s.name + " " + sub) + '" style="width:64px;min-height:34px;border:1px solid var(--border);border-radius:6px;padding:0 6px"></td>';
           }).join("") + "</tr>";
         }).join("");
         var html = card("Marks register",
           '<div class="row-between" style="margin-bottom:12px;align-items:flex-end"><div class="row-between" style="gap:12px">' +
           '<div class="field" style="margin:0"><label for="m-class">Class</label><select id="m-class">' + classOptions(cls.key) + "</select></div>" +
-          '<div class="field" style="margin:0"><label for="m-exam">Exam</label><select id="m-exam">' + ["Unit Test 2", "Unit Test 3", "Pre-Board"].map(function (e) { return "<option" + (e === staffState.exam ? " selected" : "") + ">" + e + "</option>"; }).join("") + "</select></div></div>" +
+          (LIVE ? '<div class="field" style="margin:0"><label for="m-exam">Exam</label><input id="m-exam" list="m-exams" maxlength="60" value="' + esc(staffState.exam) + '"><datalist id="m-exams">' + exams.map(function (e) { return '<option value="' + esc(e.name) + '">'; }).join("") + "</datalist></div>" +
+                  '<div class="field" style="margin:0"><label for="m-out">Out of</label><input id="m-out" type="number" min="1" max="999" step="1" value="' + outOf + '" style="width:90px"' + (known ? " disabled" : "") + "></div></div>"
+                : '<div class="field" style="margin:0"><label for="m-exam">Exam</label><select id="m-exam">' + ["Unit Test 2", "Unit Test 3", "Pre-Board"].map(function (e) { return "<option" + (e === staffState.exam ? " selected" : "") + ">" + e + "</option>"; }).join("") + "</select></div></div>") +
           '<button class="btn btn-primary" type="button" id="m-save">Save marks</button></div>' +
           '<div class="alert alert-error" id="m-err" hidden></div>' +
           '<div class="table-wrap"><table><thead>' + head + "</thead><tbody>" + rows + "</tbody></table></div>");
         later(function () {
           $("#m-class").addEventListener("change", function (e) { staffState.classKey = e.target.value; route(); });
-          $("#m-exam").addEventListener("change", function (e) { staffState.exam = e.target.value; route(); });
+          $("#m-exam").addEventListener("change", function (e) { var v = e.target.value.trim(); if (!v) { e.target.value = staffState.exam; return; } staffState.exam = v; staffState.outOf = null; route(); });
+          if ($("#m-out")) $("#m-out").addEventListener("change", function (e) { var n = Math.round(Number(e.target.value)); if (n >= 1 && n <= 999) { staffState.outOf = n; route(); } else e.target.value = outOf; });
           $("#m-save").addEventListener("click", function () {
             var marks = {}, bad = 0;
             $$("input[data-s]", view).forEach(function (i) {
               if (i.value === "") return;
               var n = Number(i.value);
-              if (isNaN(n) || n < 0 || n > 20) { bad++; i.style.borderColor = "var(--danger)"; i.setAttribute("aria-invalid", "true"); i.setAttribute("aria-describedby", "m-err"); return; }
+              if (isNaN(n) || n < 0 || n > outOf) { bad++; i.style.borderColor = "var(--danger)"; i.setAttribute("aria-invalid", "true"); i.setAttribute("aria-describedby", "m-err"); return; }
               i.style.borderColor = ""; i.removeAttribute("aria-invalid"); i.removeAttribute("aria-describedby");
               marks[i.dataset.s] = marks[i.dataset.s] || {};
               marks[i.dataset.s][i.dataset.sub] = n;
             });
-            if (bad) { $("#m-err").textContent = bad + " mark" + (bad > 1 ? "s are" : " is") + " outside 0 to 20. Fix the highlighted boxes."; $("#m-err").hidden = false; return; }
+            if (bad) { $("#m-err").textContent = bad + " mark" + (bad > 1 ? "s are" : " is") + " outside 0 to " + outOf + ". Fix the highlighted boxes."; $("#m-err").hidden = false; return; }
             $("#m-err").hidden = true;
-            PortalAPI.saveMarks(staffState.exam, cls.key, marks).then(function () { toast(staffState.exam + " marks saved for " + cls.key + "."); });
+            var btn = $("#m-save"); btn.disabled = true;
+            PortalAPI.saveMarks(staffState.exam, cls.key, marks, outOf).then(function () { toast(staffState.exam + " marks saved for " + cls.key + "."); route(); }, function (err) { btn.disabled = false; $("#m-err").textContent = err.message; $("#m-err").hidden = false; });
           });
         });
         return html;
@@ -372,13 +382,23 @@
           '<form id="n-form"><div class="field"><label for="n-title">Title</label><input id="n-title" required maxlength="120"></div>' +
           '<div class="field"><label for="n-tag">Type</label><select id="n-tag"><option>Circular</option><option>Event</option><option>PTM</option><option>Fees</option><option>Holiday</option><option>Exam</option></select></div>' +
           '<div class="field"><label for="n-body">Message</label><textarea id="n-body" required rows="4" maxlength="600" style="width:100%;border:1px solid var(--border);border-radius:6px;padding:8px 12px;font:inherit"></textarea></div>' +
+          (LIVE ? '<label class="check" style="margin-bottom:12px"><input type="checkbox" id="n-public" checked> Also show on the public website (untick for parents and staff only)</label>' : "") +
           '<button class="btn btn-primary" type="submit">Publish notice</button></form>');
         later(function () {
           $("#n-form").addEventListener("submit", function (e) {
             e.preventDefault();
             var t = $("#n-title").value.trim(), b = $("#n-body").value.trim();
             if (!t || !b) { toast("Add a title and a message first."); return; }
-            PortalAPI.postNotice({ title: t, body: b, tag: $("#n-tag").value }).then(function () { toast("Notice published."); route(); });
+            var sub = $("#n-form button[type=submit]"); sub.disabled = true;
+            PortalAPI.postNotice({ title: t, body: b, tag: $("#n-tag").value, isPublic: $("#n-public") ? $("#n-public").checked : true })
+              .then(function () { toast("Notice published."); route(); }, function (err) { sub.disabled = false; toast(err.message); });
+          });
+          $$("[data-del-notice]", view).forEach(function (b) {
+            b.addEventListener("click", function () {
+              if (!confirm("Delete this notice for everyone? This cannot be undone.")) return;
+              b.disabled = true;
+              PortalAPI.deleteNotice(b.getAttribute("data-del-notice")).then(function () { toast("Notice deleted."); route(); }, function (err) { b.disabled = false; toast(err.message); });
+            });
           });
         });
         return '<div class="grid grid-2">' + form + board + "</div>";
@@ -414,11 +434,12 @@
             if (!f || !t || !why) { err.textContent = "Fill in the dates and a reason."; err.hidden = false; return; }
             if (t < f) { err.textContent = "The end date is before the start date."; err.hidden = false; return; }
             err.hidden = true;
-            PortalAPI.applyLeave({ from: f, to: t, type: $("#l-type").value, reason: why }).then(function () { toast("Leave request submitted."); route(); });
+            PortalAPI.applyLeave({ from: f, to: t, type: $("#l-type").value, reason: why }).then(function () { toast("Leave request submitted."); route(); }, function (er) { err.textContent = er.message; err.hidden = false; });
           });
           $$("[data-leave]", view).forEach(function (b) {
             b.addEventListener("click", function () {
-              PortalAPI.setLeaveStatus(b.dataset.leave, b.dataset.to).then(function () { toast("Leave " + b.dataset.to + "."); route(); });
+              b.disabled = true;
+              PortalAPI.setLeaveStatus(b.dataset.leave, b.dataset.to).then(function () { toast("Leave " + b.dataset.to + "."); route(); }, function (er) { b.disabled = false; toast(er.message); });
             });
           });
         });
@@ -426,6 +447,17 @@
       });
     }
   };
+
+  /* ---------- office screens (js/admin.js, live mode only) ---------- */
+  if (isStaff && LIVE && typeof window.PortalAdmin === "function") {
+    var extra = window.PortalAdmin({ session: session, esc: esc, card: card, toast: toast, setTitle: setTitle, later: later,
+      route: function () { route(); }, $: $, $$: $$, fmtDate: fmtDate, inr: inr, badge: badge, view: view,
+      classes: function () { return CLASSES; }, classOptions: classOptions,
+      refreshClasses: function () { return PortalAPI.reloadClasses().then(function (c) { CLASSES = c; return c; }); } });
+    extra.nav.forEach(function (n) { NAV.push(n); });
+    Object.keys(extra.views).forEach(function (k) { staffViews[k] = extra.views[k]; });
+    $("#nav").innerHTML = NAV.map(function (n) { return '<a href="#' + n[0] + '">' + Icon(n[2]) + n[1] + "</a>"; }).join("");
+  }
 
   /* ---------- router ---------- */
   var VIEWS = isStaff ? staffViews : parentViews;
@@ -442,7 +474,8 @@
       if (!isStaff) bindParentActions();
     }).catch(function (e) {
       if (gen !== routeGen) return;
-      view.innerHTML = '<div class="card"><div class="alert alert-error">Something went wrong loading this page. ' + esc(e.message) + '</div><button class="btn btn-ghost" type="button" onclick="location.reload()">Try again</button></div>';
+      view.innerHTML = '<div class="card"><div class="alert alert-error" role="alert">Something went wrong loading this page. ' + esc(e.message) + '</div><button class="btn btn-ghost" type="button" id="retry">Try again</button></div>';
+      $("#retry").addEventListener("click", function () { route(); });
     });
   }
   function bindParentActions() {

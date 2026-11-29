@@ -44,7 +44,7 @@
       role = btn.getAttribute("data-role");
       document.querySelectorAll(".role-tabs button").forEach(function (b) { b.setAttribute("aria-selected", b === btn ? "true" : "false"); });
       $("#user-id").placeholder = placeholders[role];
-      $("#demo-id").textContent = placeholders[role].replace("e.g. ", "");
+      if ($("#demo-id")) $("#demo-id").textContent = placeholders[role].replace("e.g. ", "");
       $("#login-error").hidden = true;
     });
   });

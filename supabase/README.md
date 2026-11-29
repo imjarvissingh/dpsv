@@ -9,9 +9,21 @@ Without this, the portal runs as a demo that keeps sample data in each visitor's
 
 ## 2. Create the tables and security rules
 
-Open **SQL Editor → New query**, paste all of `supabase/schema.sql` and run it. It is safe to run again after an update.
+Open **SQL Editor → New query**, paste all of `supabase/schema.sql` and run it. Then do the same with `supabase/production.sql` (tighter access rules, audit log, bulk import). Both are safe to run again after an update; run them in that order.
+
+Then deploy the accounts function, which lets the office create sign-ins and reset passwords from the portal without the secret key ever reaching a browser:
+
+```sh
+supabase functions deploy admin-accounts --project-ref YOUR-PROJECT-REF --no-verify-jwt
+```
+
+(The function checks the caller's session itself and only acts for administrators. Supabase gives it the secret key automatically.)
 
 ## 3. Create accounts
+
+**From the portal (recommended):** the first administrator account has to come from the script below. After that, administrators create every other sign-in under **Accounts & sign-ins**, one at a time, or many at once with **Bulk import → Sign-in accounts**. New sign-ins get a random first password that is shown once.
+
+**From your computer (first administrator, or a large first batch):**
 
 Each person signs in with a User ID (admission number for parents, `S-…` for students, `T-…` for teachers, `A-…` for office staff). Behind each ID is a Supabase account.
 
@@ -33,11 +45,12 @@ Roles: `parent` and `student` see only their own children or themselves; `staff`
 ## 4. Add school data
 
 - **To try it with sample data:** after creating the five accounts in `accounts.demo.json`, run `supabase/seed-demo.sql` in the SQL Editor.
-- **For real use:** add classes, students, guardians (which parent account sees which student), staff, fee instalments and the timetable in **Table Editor**, or import CSV files there. Delete the sample rows first if you loaded them.
+- **For real use:** sign in as an administrator. Day-to-day records are added and corrected on the portal's own screens (Manage students, Classes & timetable, Fee setup, Homework, Marks entry, Notices). Past records come in through **Bulk import**: download a template, fill it from the old system's export, and the portal checks every row and runs a dry run before anything is saved. Remove the sample data first with `supabase/remove-demo-data.sql`.
+- Avoid editing in Supabase's Table Editor: it bypasses the portal's checks (the database rules and audit log still apply).
 
 ## 5. Point the website at the project
 
-**On Vercel (recommended):** in the Vercel project's **Settings → Environment Variables**, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the anon public key), then redeploy. The build writes them into `js/config.js`; nothing needs to be committed. See "Host it on Vercel" in the main README.
+**On Vercel (recommended):** in the Vercel project's **Settings → Environment Variables**, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the publishable key, `sb_publishable_…`; the older anon key also works until Supabase retires it), and optionally `ACCOUNT_EMAIL_DOMAIN` if sign-ins use a domain other than `portal.dpsvaranasi.invalid`, then redeploy. If you move to a different Supabase project, also update the `connect-src` address in `vercel.json`'s Content-Security-Policy. The build writes them into `js/config.js`; nothing needs to be committed. See "Host it on Vercel" in the main README.
 
 **Anywhere else:** edit `js/config.js`:
 
@@ -55,10 +68,12 @@ In **Authentication → URL Configuration**, set the Site URL to the address the
 ## Things to know
 
 - **Online fee payment** is not built in. In live mode the Fees page links to the school's existing payment page (`dpsvaranasi.com/payment`). The office records payments with the "Record payment" button.
-- **Password resets** are done by the office in **Authentication → Users** (Send password recovery, or set a new password).
+- **Password resets** are done by the office in the portal (**Accounts & sign-ins → Reset password**), which gives a new random password to hand over. Accounts can be switched off there too, for example when a student leaves.
 - **Admission enquiries:** the `enquiries` table accepts inserts from anyone, as a contact form should, but the website's form is not sending to it yet (it points people to admission.dpsvaranasi.com). When it is wired up, watch the table for spam and add a captcha (for example Cloudflare Turnstile) before advertising the form widely.
-- **User IDs are not secret.** Anyone who knows a User ID can look up the sign-in email behind it, so use emails on a domain you control (the `ACCOUNT_EMAIL_DOMAIN`) rather than parents' personal addresses.
-- **Backups:** the free plan has no point-in-time recovery. Export the tables regularly, or move to a paid plan before relying on it.
+- **Sign-in emails** are always `<user id>@ACCOUNT_EMAIL_DOMAIN` (lower case). They are never real mailboxes and are never shown to anyone; the database no longer answers "does this User ID exist?" to visitors.
+- **Audit log:** every change to school records is logged with who and when (Audit log & backup). Nobody can edit or delete the log from the portal.
+- **Backups:** see `docs/BACKUPS.md`. The free plan has no restorable backups; download the weekly backup from the portal and consider the Pro plan.
+- **Security settings to check in the Supabase dashboard:** Authentication → Sign In / Providers → Email: "Allow new users to sign up" **off**; Authentication → Rate limits: keep the defaults; Authentication → Passwords: minimum length 10 and, on paid plans, leaked-password protection on.
 
 ## Testing the security rules locally
 

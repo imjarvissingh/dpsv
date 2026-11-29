@@ -3,11 +3,11 @@
 // If SUPABASE_URL and SUPABASE_ANON_KEY are set, writes them into dist/js/config.js
 // so the portal runs in live mode; otherwise the portal stays in demo mode.
 
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 
 const OUT = "dist";
-const PARTS = ["index.html", "portal", "css", "js", "assets"];
+const PARTS = ["index.html", "privacy.html", "terms.html", "portal", "css", "js", "assets"];
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT);
@@ -15,6 +15,7 @@ for (const p of PARTS) await cp(p, `${OUT}/${p}`, { recursive: true });
 
 const url = (process.env.SUPABASE_URL || "").trim().replace(/\/$/, "");
 const key = (process.env.SUPABASE_ANON_KEY || "").trim();
+const domain = (process.env.ACCOUNT_EMAIL_DOMAIN || "portal.dpsvaranasi.invalid").trim().toLowerCase();
 
 function isSecretKey(k) {
   if (k.startsWith("sb_secret_")) return true;
@@ -29,10 +30,23 @@ if (url || key) {
   if (!url || !key) throw new Error("Set both SUPABASE_URL and SUPABASE_ANON_KEY, or neither.");
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)) throw new Error("SUPABASE_URL should look like https://xxxx.supabase.co");
   if (isSecretKey(key)) throw new Error("SUPABASE_ANON_KEY is a secret (service_role) key. Use the anon / publishable key; the secret key must never reach the browser.");
+  if (!/^[a-z0-9.-]+\.[a-z]+$/.test(domain)) throw new Error("ACCOUNT_EMAIL_DOMAIN should be a domain such as portal.dpsvaranasi.com");
   await writeFile(`${OUT}/js/config.js`,
-    "// Written at build time from the SUPABASE_URL and SUPABASE_ANON_KEY environment variables.\n" +
-    "window.DPSV_CONFIG = " + JSON.stringify({ supabaseUrl: url, supabaseAnonKey: key }, null, 2) + ";\n");
-  console.log("Portal: live mode (" + url + ")");
+    "// Written at build time from the SUPABASE_URL, SUPABASE_ANON_KEY and ACCOUNT_EMAIL_DOMAIN environment variables.\n" +
+    "window.DPSV_CONFIG = " + JSON.stringify({ supabaseUrl: url, supabaseAnonKey: key, accountEmailDomain: domain }, null, 2) + ";\n");
+
+  // Live site: no demo layer, no demo banners or demo sign-in hints anywhere.
+  await rm(`${OUT}/js/portal-data.js`, { force: true });
+  for (const f of await readdir(`${OUT}/portal`)) {
+    if (!f.endsWith(".html")) continue;
+    const path = `${OUT}/portal/${f}`;
+    const html = (await readFile(path, "utf8"))
+      .replace(/\s*<div class="alert alert-info demo-banner"[^>]*>[\s\S]*?<\/div>/g, "")
+      .replace(/\s*<p class="demo-hint">[\s\S]*?<\/p>/g, "");
+    if (/demo-banner|demo-hint|demo123/.test(html)) throw new Error("Demo text left in " + path);
+    await writeFile(path, html);
+  }
+  console.log("Portal: live mode (" + url + "), demo content removed");
 } else {
   console.log("Portal: demo mode (no Supabase environment variables set)");
 }

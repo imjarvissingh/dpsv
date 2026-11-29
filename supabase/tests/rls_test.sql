@@ -116,8 +116,14 @@ do $$ begin
   begin perform 1 from students; raise exception 'FAILED: anon read students';
   exception when insufficient_privilege then raise notice 'ok: anon cannot read students'; end;
 end $$;
-select pg_temp.expect(login_email('dpsv1001') = 'dpsv1001@x.test', 'login_email maps a User ID (any case) to its email');
-select pg_temp.expect(login_email('NOPE') is null, 'unknown User ID gives null');
+do $$ begin
+  begin perform login_email('dpsv1001'); raise exception 'FAILED: anon looked up a sign-in email';
+  exception when insufficient_privilege then raise notice 'ok: visitors cannot look up sign-in emails'; end;
+  begin perform is_admin(); raise exception 'FAILED: anon called a helper';
+  exception when insufficient_privilege then raise notice 'ok: visitors cannot call helper functions'; end;
+  begin perform 1 from audit_log; raise exception 'FAILED: anon read audit log';
+  exception when insufficient_privilege then raise notice 'ok: visitors cannot read the audit log'; end;
+end $$;
 insert into enquiries (child_name, class_applying, parent_name, phone) values ('Child', 'IV', 'Parent', '9876543210');
 select pg_temp.expect(true, 'website visitor can submit an enquiry');
 do $$ begin
@@ -136,6 +142,59 @@ reset role;
 select pg_temp.act_as('T-0042');
 set role authenticated;
 select pg_temp.expect((select count(*) from enquiries) = 1, 'staff read enquiries');
+reset role;
+
+-- ---------- production hardening ----------
+-- an auth account with no school profile (e.g. from an accidental public sign-up) sees nothing
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000ff', 'stranger@x.test');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000ff', false);
+set role authenticated;
+select pg_temp.expect(not exists (select 1 from notices where not is_public), 'account without profile cannot read internal notices');
+select pg_temp.expect((select count(*) from holidays) = 0, 'account without profile cannot read holidays');
+select pg_temp.expect((select count(*) from students) = 0 and (select count(*) from profiles) = 0, 'account without profile sees no people');
+do $$ begin
+  begin insert into profiles (id, login_id, role, full_name) values (auth.uid(), 'X-1', 'admin', 'Me');
+        raise exception 'FAILED: stranger created a profile';
+  exception when insufficient_privilege then raise notice 'ok: stranger cannot create their own profile'; end;
+  begin perform import_rows('students', '[]'::jsonb, true); raise exception 'FAILED: stranger imported';
+  exception when raise_exception then if sqlerrm like 'FAILED%' then raise; end if; raise notice 'ok: stranger cannot import'; end;
+end $$;
+reset role;
+
+-- staff cannot import, read the audit log, or delete notices
+select pg_temp.act_as('T-0042');
+set role authenticated;
+select pg_temp.expect((select count(*) from audit_log) = 0, 'staff cannot read the audit log');
+do $$ begin
+  begin perform import_rows('holidays', '[{"date":"2026-12-25","name":"Christmas"}]'::jsonb, true); raise exception 'FAILED: staff imported';
+  exception when raise_exception then if sqlerrm like 'FAILED%' then raise; end if; raise notice 'ok: staff cannot import'; end;
+  begin truncate students; raise exception 'FAILED: truncate';
+  exception when insufficient_privilege then raise notice 'ok: nobody can truncate'; end;
+end $$;
+reset role;
+
+-- admin: dry run keeps nothing, errors are reported per row, commit is all-or-nothing
+select pg_temp.act_as('A-0005');
+set role authenticated;
+select pg_temp.expect((import_rows('students', '[{"student_id":"s-50001","full_name":"New Child","class_id":"ix-b","roll_no":"30"}]'::jsonb, false))->>'inserted' = '1', 'dry run reports one new student');
+select pg_temp.expect(not exists (select 1 from students where id = 'S-50001'), 'dry run saved nothing');
+select pg_temp.expect(jsonb_array_length((import_rows('students', '[{"student_id":"S-50001","full_name":"Ok","class_id":"IX-B","roll_no":"30"},{"student_id":"S-50002","full_name":"Bad","class_id":"XII-Z","roll_no":"1"}]'::jsonb, true))->'errors') = 1, 'bad row reported');
+select pg_temp.expect(not exists (select 1 from students where id = 'S-50001'), 'one bad row means nothing is imported');
+select pg_temp.expect((import_rows('students', '[{"student_id":"S-50001","full_name":"Ok","class_id":"IX-B","roll_no":"30"}]'::jsonb, true, 'students.csv'))->>'committed' = 'true', 'clean import commits');
+select pg_temp.expect((import_rows('students', '[{"student_id":"S-50001","full_name":"Ok Renamed","class_id":"IX-B","roll_no":"30"}]'::jsonb, true))->>'updated' = '1', 're-import updates instead of duplicating');
+select pg_temp.expect((select full_name from students where id = 'S-50001') = 'Ok Renamed', 'update applied');
+select pg_temp.expect((import_rows('attendance', '[{"student_id":"S-50001","date":"2026-07-01","status":"p"}]'::jsonb, true))->>'committed' = 'true', 'attendance history imports');
+select pg_temp.expect((import_rows('marks', '[{"student_id":"S-50001","exam":"Half-Yearly 2025","subject":"English","score":"120","out_of":"100"}]'::jsonb, true))->>'committed' = 'false', 'marks above maximum rejected in import');
+select pg_temp.expect((select count(*) from import_batches) = 3, 'each committed import is logged');
+select pg_temp.expect(exists (select 1 from audit_log where table_name = 'students' and row_key = 'S-50001' and op = 'UPDATE' and actor = '00000000-0000-0000-0000-000000000004'), 'changes are in the audit log with who made them');
+update notices set title = 'Edited' where title = 'Winter uniform';
+select pg_temp.expect(exists (select 1 from notices where title = 'Edited'), 'admin can edit a notice');
+do $$ begin
+  begin update profiles set role = 'staff' where login_id = 'A-0005'; raise exception 'FAILED: admin demoted self';
+  exception when raise_exception then if sqlerrm like 'FAILED%' then raise; end if; raise notice 'ok: admin cannot change own role'; end;
+  begin delete from audit_log; raise exception 'FAILED: audit deleted';
+  exception when insufficient_privilege then raise notice 'ok: audit log cannot be deleted'; end;
+end $$;
 reset role;
 
 select 'ALL RLS TESTS PASSED';
