@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parent Portal Login · DPS Varanasi</title>
+  <meta name="description" content="Log in to the DPS Varanasi parent portal for attendance, homework, fees, results and school notices.">
+  <meta name="theme-color" content="#14325c">
+  <link rel="icon" href="../assets/crest.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<main class="login-page">
+  <section class="showcase" aria-label="School highlights">
+    <a class="showcase-brand" href="../index.html" style="color:inherit;text-decoration:none">
+      <img src="../assets/crest.svg" alt="">
+      <div><strong>DPS Varanasi</strong><span>Back to school website</span></div>
+    </a>
+    <div class="slides" id="slides">
+      <article class="slide is-active" style="--slide-bg: linear-gradient(135deg, #14325c 0%, #24508f 100%)">
+        <span class="tag">Admissions 2027–28</span>
+        <h2>Admissions are open for Nursery to Class IX and XI</h2>
+        <p>Register online, book a campus visit and track your application from this portal.</p>
+      </article>
+      <article class="slide" style="--slide-bg: linear-gradient(135deg, #0c2342 0%, #1f6f6a 100%)">
+        <span class="tag">Everything in one place</span>
+        <h2>Attendance, homework and fees, updated every day</h2>
+        <p>See what your child did in class today, what is due tomorrow and what is pending.</p>
+      </article>
+      <article class="slide" style="--slide-bg: linear-gradient(135deg, #3b1f4f 0%, #14325c 100%)">
+        <span class="tag">Annual Sports Meet</span>
+        <h2>12 December 2026, school ground</h2>
+        <p>Parents are warmly invited. Event schedule and house standings are on the notice board.</p>
+      </article>
+    </div>
+    <div class="slide-dots" role="tablist" aria-label="Choose a highlight" id="dots"></div>
+  </section>
+
+  <section class="login-side">
+    <div class="login-inner">
+      <div class="school-head">
+        <img src="../assets/crest.svg" alt="DPS Varanasi crest">
+        <div>
+          <h1>Delhi Public School, Varanasi</h1>
+          <p>School ERP · Parent &amp; Student Portal</p>
+        </div>
+      </div>
+
+      <h2 class="login-title">Sign in</h2>
+      <p class="login-sub">Welcome back. Choose who is signing in and enter your details.</p>
+
+      <div class="role-tabs" role="tablist" aria-label="Sign in as">
+        <button type="button" role="tab" aria-selected="true" data-role="parent">Parent</button>
+        <button type="button" role="tab" aria-selected="false" data-role="student">Student</button>
+        <button type="button" role="tab" aria-selected="false" data-role="staff">Staff</button>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="alert alert-error" id="login-error" role="alert" hidden></div>
+        <div class="field">
+          <label for="user-id">User ID</label>
+          <input id="user-id" name="userId" autocomplete="username" required placeholder="e.g. DPSV1001">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" class="toggle-pass" aria-controls="password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <div class="row-between field">
+          <label class="check"><input type="checkbox" name="remember"> Keep me signed in</label>
+          <a class="forgot" href="#" id="forgot-link">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="login-btn">Sign in</button>
+        <p class="demo-hint">Demo: User ID <code id="demo-id">DPSV1001</code>, password <code>demo123</code>. Sample data only.</p>
+      </form>
+
+      <div class="alert alert-info" id="forgot-info" hidden>
+        Password resets are handled by the school office. Call or email the helpline below with your child's admission number.
+      </div>
+
+      <div class="help-card">
+        <h2>Parent helpline</h2>
+        <ul>
+          <li><span data-icon="phone"></span><a href="tel:+910000000000">+91 00000 00000</a></li>
+          <li><span data-icon="mail"></span><a href="mailto:portal@dpsvaranasi.example">portal@dpsvaranasi.example</a></li>
+          <li><span data-icon="clock"></span>Monday to Saturday, 8:30 AM to 4:00 PM</li>
+        </ul>
+      </div>
+
+      <div class="app-row" aria-label="Mobile app">
+        <a class="store-badge" href="#" aria-label="Get the app on Google Play (link coming soon)"><span data-icon="play"></span><span>Get it on<strong>Google Play</strong></span></a>
+        <a class="store-badge" href="#" aria-label="Download on the App Store (link coming soon)"><span data-icon="apple"></span><span>Download on the<strong>App Store</strong></span></a>
+      </div>
+      <p class="app-code">Using the mobile app? Your school code is <strong>DPSVNS</strong>.</p>
+
+      <div class="login-foot">
+        <span>© <span id="year">2026</span> DPS Varanasi · <a href="#">User guide</a></span>
+        <nav class="socials" aria-label="Social media">
+          <a href="#" aria-label="Facebook"><span data-icon="facebook"></span></a>
+          <a href="#" aria-label="Instagram"><span data-icon="instagram"></span></a>
+          <a href="#" aria-label="YouTube"><span data-icon="youtube"></span></a>
+          <a href="#" aria-label="X"><span data-icon="x"></span></a>
+        </nav>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside class="install-bar" id="install-bar" hidden aria-label="Install the app">
+  <img src="../assets/crest.svg" alt="">
+  <p><strong>Add the portal to your phone</strong>Sign in faster and get notices as soon as they are posted.</p>
+  <div class="actions">
+    <button class="btn btn-ghost" type="button" id="install-later">Not now</button>
+    <button class="btn btn-primary" type="button" id="install-now">Install</button>
+  </div>
+</aside>
+
+<script src="../js/icons.js"></script>
+<script src="../js/portal-data.js"></script>
+<script src="../js/login.js"></script>
+</body>
+</html>
