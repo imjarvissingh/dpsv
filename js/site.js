@@ -56,9 +56,48 @@
     var email = $("#e-email").value.trim();
     ok = setErr("e-email", !email || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "" : "That email doesn't look right.") && ok;
     if (!ok) { var first = form.querySelector(".invalid input, .invalid select"); if (first) first.focus(); return; }
+    if ($("#e-company") && $("#e-company").value) { return; } // honeypot
     var done = $("#e-done");
-    done.textContent = "Thank you. Your enquiry for " + $("#e-child").value.trim() + " (Class " + $("#e-class").value + ") is ready, but this form is not connected yet, so nothing was sent. Please register at admission.dpsvaranasi.com or call +91 89295 91954.";
-    done.hidden = false;
-    form.reset();
+    var btn = form.querySelector('[type="submit"]');
+    var payload = {
+      child_name: $("#e-child").value.trim(),
+      class_applying: $("#e-class").value,
+      parent_name: $("#e-parent").value.trim(),
+      phone: phone,
+      email: email || null,
+      message: ($("#e-msg").value.trim() || null)
+    };
+    function finish(msg, okSend) {
+      done.className = "alert " + (okSend ? "alert-info" : "alert-error");
+      done.textContent = msg;
+      done.hidden = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Send enquiry"; }
+      if (okSend) form.reset();
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
+    done.hidden = true;
+    var cfg = window.DPSV_CONFIG || {};
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+      finish("Thank you. This preview is not connected to the school office, so the enquiry was not stored. Please call +91 89295 91954, or try again once the site is live.", false);
+      done.className = "alert alert-info";
+      done.hidden = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Send enquiry"; }
+      return;
+    }
+    fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/enquiries", {
+      method: "POST",
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: "Bearer " + cfg.supabaseAnonKey,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (b) { throw new Error(b || r.statusText); });
+      finish("Thank you. We have received your enquiry for " + payload.child_name + " (Class " + payload.class_applying + "). The school office will be in touch.", true);
+    }).catch(function () {
+      finish("We could not send the enquiry just now. Please call +91 89295 91954 and try again later.", false);
+    });
   });
 })();

@@ -1,82 +1,83 @@
 # DPS Varanasi website and school ERP
 
-A public website for Delhi Public School, Varanasi plus a parent, student and staff ERP portal.
-Plain HTML, CSS and JavaScript: no build step, no dependencies.
+A standalone public website and parent, student and staff portal for Delhi Public School, Varanasi. Plain HTML, CSS and JavaScript, with optional live data on Supabase. This platform does not send visitors to any other school website or third-party ERP.
 
 ## Run it
-
-Open `index.html` in a browser, or serve the folder:
 
 ```bash
 python3 -m http.server 8000   # then visit http://localhost:8000
 ```
 
+Or: `npm run build` and serve the `dist/` folder.
+
 ## What's in it
 
 | Page | What it does |
 | --- | --- |
-| `index.html` | School website: hero, about, academics, admissions steps and enquiry form, campus, news (edit `js/site-content.js`), gallery, ERP links, contact, footer |
-| `portal/index.html` | ERP sign-in with Parent / Student / Staff tabs, helpline, app badges, highlights slider, phone install prompt |
-| `portal/dashboard.html` | The ERP itself. Menus change with the role that signed in |
+| `index.html` | School website: about, academics, admissions enquiry, campus, news, gallery, portal links, contact |
+| `portal/index.html` | Sign-in for parents, students and staff |
+| `portal/dashboard.html` | The ERP. Menus change with the role that signed in |
+| `disclosures.html`, `brochure.html` | In-platform pages for CBSE disclosures and the e-brochure |
+| `404.html`, `error.html` | Basic error pages |
 
-**Parent / student modules:** overview, attendance calendar, homework, fees (with demo "Pay now"), results with CBSE grades, timetable, notice board, student profile, switch between children.
+**Parent / student modules:** overview, attendance, homework, fees (instalments, receipts, and an in-platform payment flow when Razorpay is configured), results, timetable, notices, student profile, switch between children.
 
-**Staff modules:** overview, student register with search, mark attendance by class and date, fee collection (overdue list, record counter payment), marks entry with validation, publish notices (they appear in the parent and student portal), staff directory, leave balance, apply for leave, approve or reject leave.
+**Staff modules:** overview, student register for assigned classes, mark attendance, marks entry, notices, staff directory and leave. Teachers cannot see fee records.
 
-### Demo logins (demo mode only, sample data)
+**Office (admin) modules:** admission enquiries, manage students, classes and timetable, fee setup and counter payments, accounts, bulk import, audit log and backup.
 
-| Role | User ID | Password |
-| --- | --- | --- |
-| Parent | `DPSV1001` | `demo123` |
-| Student | `S-24017` | `demo123` |
-| Staff | `T-0042` | `demo123` |
+## Demo and live modes
+
+The portal runs in **demo mode** when `js/config.js` has empty Supabase values (the default in git). Sample data stays in the browser. Sign-in hints appear only on the local/demo build; a live build strips them.
+
+**Live mode** uses Supabase: real accounts, one shared database, and row level security (`supabase/schema.sql` plus `supabase/production.sql`). Staff see only the classes they are assigned to (class teacher or `staff_classes`). Fee data is visible only to the office and to a student's own family.
+
+Never commit Supabase keys, Razorpay secrets, passwords, or real student data. This repository is public. Configure secrets in the host (Vercel, Supabase function secrets, GitHub Actions secrets if a workflow needs them).
 
 ## Host it on Vercel
 
-`vercel.json` tells Vercel to run `node scripts/build.mjs`, which copies only the public files (`index.html`, `portal`, `css`, `js`, `assets`) into `dist/` and, when the Supabase variables are set, writes them into `js/config.js` so the portal runs live. The build refuses a `service_role` / secret key.
+`vercel.json` tells Vercel to run `node scripts/build.mjs`, which copies only the public files into `dist/` and, when the environment variables are set, writes them into `js/config.js`. The build refuses a `service_role` / secret key.
 
-1. Go to [vercel.com/new](https://vercel.com/new), choose **Import Git Repository** and pick `imjarvissingh/dpsv` (allow the Vercel GitHub app to see it if asked).
-2. Leave **Framework Preset** as **Other**. Build command, output folder and headers come from `vercel.json`.
-3. Under **Environment Variables**, add for Production (and Preview if you like):
-   - `SUPABASE_URL` = `https://YOUR-PROJECT.supabase.co`
-   - `SUPABASE_ANON_KEY` = the **anon public** (or publishable) key from Supabase **Project Settings → API**
-   Leave both out to publish the portal in demo mode.
-4. Click **Deploy**. Every push to `main` then redeploys; other branches and pull requests get preview links.
-5. In Supabase **Authentication → URL Configuration**, set **Site URL** to your Vercel address (for example `https://dpsv.vercel.app`).
+1. Import this repository in Vercel. Framework preset: **Other**.
+2. Set environment variables for Production (and Preview if you like):
+   - `SUPABASE_URL` — `https://YOUR-PROJECT.supabase.co`
+   - `SUPABASE_ANON_KEY` — the **anon public** key only
+   - `ACCOUNT_EMAIL_DOMAIN` — optional; default `portal.dpsvaranasi.invalid`
+   - `PAYMENTS_ENABLED` — `true` only when you are ready to take fees online
+   - `RAZORPAY_KEY_ID` — publishable key, injected only when payments are enabled
+3. Deploy. After each environment-variable change, redeploy.
+4. In Supabase **Authentication → URL Configuration**, set **Site URL** to your site address.
 
-Changing an environment variable only takes effect after a redeploy (**Deployments → … → Redeploy**).
+Razorpay **secret** and **webhook secret** must be set only on the Edge Functions (`RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`), never in Vercel build variables that end up in the browser. Also set `ALLOWED_ORIGIN` (or `SITE_URL`) on the functions to your site origin, for example `https://www.example.in`.
 
 ### Custom domain
 
-In Vercel, open the project's **Settings → Domains**, add the domain (for example `www.example-school.in`) and create the DNS record Vercel shows at your registrar (usually a `CNAME` for `www` to `cname.vercel-dns.com`). HTTPS is set up automatically. Update the Supabase Site URL to match.
+Add the domain in Vercel **Settings → Domains** and create the DNS record shown there. Update the Supabase Site URL and `ALLOWED_ORIGIN` to match.
 
-### GitHub Pages (optional alternative)
+### GitHub Pages (optional)
 
-`.github/workflows/pages.yml` can publish the same build to GitHub Pages. It runs only when started by hand from the **Actions** tab, so it never clashes with Vercel. To use it: **Settings → Pages → Source: GitHub Actions**, add repository variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` for live mode, then run **Deploy to GitHub Pages**.
-
-### What is safe to publish now
-
-- **Needs the school's approval first:** the site uses the school's name and published details, and DPS Varanasi already has an official site and an Edunext ERP. Get written permission before publishing it as the school's site.
-- **Demo mode (default):** the demo logins are printed on the page, so anyone can sign in, including as staff, and data stays in each visitor's browser. Fine for showing the design; never enter real records.
-- **Live mode:** safe for real records once Supabase is set up as in [supabase/README.md](supabase/README.md). Only the public anon key is ever sent to the browser.
+`.github/workflows/pages.yml` can publish the same build when started by hand. Prefer repository **secrets** (not variables) if you ever store a key there; the anon key is meant to be public, but a secret key must never be used in this workflow.
 
 ## Live mode with Supabase
 
-The public website and the portal are separate: the website (`index.html`) never loads portal code or data, and the portal lives under `portal/`.
+Follow [supabase/README.md](supabase/README.md): create the project, run `schema.sql` then `production.sql`, deploy the `admin-accounts`, `payments` and `payments-webhook` functions, create the first administrator, then add school data from the office screens. Remove sample data with `supabase/remove-demo-data.sql` before real use.
 
-The portal runs in one of two modes, chosen by `js/config.js`:
+`accounts.demo.json` is a **shape only**. Passwords are the placeholder `<generate>`. The script `supabase/create-accounts.mjs` creates a random first password and prints it once; do not commit the output.
 
-- **Demo** (the default, config left empty): sample data kept in each visitor's browser (`js/portal-data.js`).
-- **Live** (Supabase URL and anon key filled in): real accounts and one shared database (`js/portal-supabase.js`). Who can see and change what is enforced by row level security in `supabase/schema.sql`.
+## Payments
 
-Follow [supabase/README.md](supabase/README.md) to set it up: create the project, run the schema, create accounts with `supabase/create-accounts.mjs`, then fill in `js/config.js`.
-
-Still not built: online fee payment (live mode links to the school's existing payment page) and sending the website's enquiry form anywhere.
+By default, parents see instalments and a **pay at the school office** notice. When `PAYMENTS_ENABLED=true` and Razorpay keys are configured, the Fees page starts a Razorpay order through the `payments` function; the `payments-webhook` function verifies the webhook signature and marks the instalment paid. Counter payments in the office still work as before.
 
 ## Content
 
-School facts on the website come from the school's own published pages. [content/SOURCES.md](content/SOURCES.md) lists each source, what could not be confirmed, and what still needs the school: the official logo, photos and a map link.
+School facts on the website are listed, with open questions, in [content/SOURCES.md](content/SOURCES.md). The official logo, photos and a map link still need to come from the school.
 
-## How it was made
+## Scripts
 
-`replica/recon.md` explains how the three reference tools were used and what was studied from edunexttech.com.
+```bash
+npm run build   # node scripts/build.mjs
+npm test        # bash supabase/tests/run.sh  (needs a local PostgreSQL 16+)
+npm run ci      # build + tests
+```
+
+GitHub Actions runs the same checks on pull requests, with no secrets and no uploaded artifacts.

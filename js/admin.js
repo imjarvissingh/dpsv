@@ -14,7 +14,7 @@
     var nav = [["homework", "Homework", "book"]];
     var views = {};
     if (isAdmin) {
-      nav.push(["manage-students", "Manage students", "user"], ["classes", "Classes & timetable", "clock"],
+      nav.push(["enquiries", "Enquiries", "bell"], ["manage-students", "Manage students", "user"], ["classes", "Classes & timetable", "clock"],
         ["fee-setup", "Fee setup", "wallet"], ["accounts", "Accounts & sign-ins", "shield"],
         ["import", "Bulk import", "arrow"], ["audit", "Audit log & backup", "check"]);
     }
@@ -129,7 +129,61 @@
 
     if (!isAdmin) return { nav: nav, views: views };
 
-    /* ======================================================================
+
+    /* ---------- Enquiries (admin) ---------- */
+    views.enquiries = function () {
+      ui.setTitle("Admission enquiries", "Enquiries sent from the public website");
+      var filter = (ui.hash && 0) || "";
+      return sb.from("enquiries").select("*").order("created_at", { ascending: false }).limit(200).then(check).then(function (rows) {
+        rows = rows || [];
+        var counts = { all: rows.length, new: 0, contacted: 0, closed: 0 };
+        rows.forEach(function (r) { if (counts[r.status] != null) counts[r.status]++; });
+        function chip(status, label) {
+          return '<button class="btn btn-ghost" type="button" data-eq-filter="' + status + '"' + SM + ">" + label + " (" + counts[status === "all" ? "all" : status] + ")</button>";
+        }
+        var html = card("Inbox",
+          '<div class="row-between" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">' +
+          chip("all", "All") + chip("new", "New") + chip("contacted", "Contacted") + chip("closed", "Closed") + "</div>" +
+          (rows.length ? '<div class="table-wrap"><table><thead><tr><th>Received</th><th>Child</th><th>Class</th><th>Parent</th><th>Phone</th><th>Status</th></tr></thead><tbody id="eq-rows"></tbody></table></div>'
+            : '<p class="empty">No enquiries yet.</p>'));
+        function render(status) {
+          var list = status && status !== "all" ? rows.filter(function (r) { return r.status === status; }) : rows;
+          var body = document.getElementById("eq-rows");
+          if (!body) return;
+          body.innerHTML = list.map(function (r) {
+            var when = (r.created_at || "").slice(0, 10);
+            return "<tr><td>" + esc(when) + "</td><td>" + esc(r.child_name) + (r.message ? '<div class="muted" style="font-size:13px;white-space:normal">' + esc(r.message) + "</div>" : "") +
+              "</td><td>" + esc(r.class_applying) + "</td><td>" + esc(r.parent_name) + (r.email ? '<div class="muted" style="font-size:13px">' + esc(r.email) + "</div>" : "") +
+              '</td><td><a href="tel:+91' + esc(r.phone) + '">' + esc(r.phone) + '</a></td><td>' +
+              '<label class="visually-hidden" for="eq-st-' + r.id + '">Status</label>' +
+              '<select id="eq-st-' + r.id + '" data-eq-status="' + r.id + '"' + SM + ">" +
+              ["new", "contacted", "closed"].map(function (s) { return opt(s, s[0].toUpperCase() + s.slice(1), r.status); }).join("") +
+              "</select></td></tr>";
+          }).join("");
+          $$("[data-eq-status]", body).forEach(function (sel) {
+            sel.addEventListener("change", function () {
+              var id = Number(sel.getAttribute("data-eq-status"));
+              var status = sel.value;
+              sel.disabled = true;
+              sb.from("enquiries").update({ status: status }).eq("id", id).then(check).then(function () {
+                rows.forEach(function (r) { if (r.id === id) r.status = status; });
+                toast("Enquiry updated.");
+                sel.disabled = false;
+              }, function (er) { toast(er.message); sel.disabled = false; });
+            });
+          });
+        }
+        later(function () {
+          render("all");
+          $$("[data-eq-filter]").forEach(function (b) {
+            b.addEventListener("click", function () { render(b.getAttribute("data-eq-filter")); });
+          });
+        });
+        return html;
+      });
+    };
+
+    /*======================================================================
        Manage students (admin)
        ====================================================================== */
     var stState = { q: "", cls: "", inactive: false, edit: null };

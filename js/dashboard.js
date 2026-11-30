@@ -47,10 +47,10 @@
     ["notices", "Notice board", "bell"], ["profile", "Student profile", "user"]
   ];
   var STAFF_NAV = [
-    ["overview", "Overview", "home"], ["students", "Students", "user"], ["attendance", "Mark attendance", "calendar"],
-    ["fees", "Fee collection", "wallet"], ["results", "Marks entry", "award"], ["notices", "Notices", "bell"],
-    ["staff", "Staff & leave", "shield"]
+    ["overview", "Overview", "home"], ["students", "Students", "user"], ["attendance", "Mark attendance", "calendar"]
   ];
+  if (session.canAdmin) STAFF_NAV.push(["fees", "Fee collection", "wallet"]);
+  STAFF_NAV.push(["results", "Marks entry", "award"], ["notices", "Notices", "bell"], ["staff", "Staff & leave", "shield"]);
   var isStaff = session.role === "staff";
   var NAV = isStaff ? STAFF_NAV : PARENT_NAV;
   $("#role-label").textContent = isStaff ? "Staff ERP" : session.role === "student" ? "Student portal" : "Parent portal";
@@ -158,15 +158,25 @@
       var paid = child.fees.filter(function (f) { return f.paid; }).reduce(function (s, f) { return s + f.amount; }, 0);
       var rows = child.fees.map(function (f) {
         var st = f.paid ? badge("Paid " + fmtDate(f.paid), "success") : f.due < now ? badge("Overdue", "danger") : badge("Upcoming", "warning");
-        var act = f.paid ? '<span class="muted">' + esc(f.receipt || "") + "</span>" : LIVE ? '<a class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" href="https://dpsvaranasi.com/payment" rel="noopener">Pay online</a>' : '<button class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" data-pay="' + esc(f.term) + '">Pay now</button>';
+        var paymentsOn = LIVE && window.DPSV_CONFIG && DPSV_CONFIG.payments && DPSV_CONFIG.payments.enabled;
+        var act;
+        if (f.paid) act = '<span class="muted">' + esc(f.receipt || "") + "</span>";
+        else if (!LIVE) act = '<button class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" data-pay="' + esc(f.term) + '">Pay now</button>';
+        else if (paymentsOn && f.id) act = '<button class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" data-pay-id="' + esc(f.id) + '">Pay online</button>';
+        else act = '<span class="muted">Pay at the school office</span>';
         return "<tr><td>" + esc(f.term) + '</td><td class="num">' + inr(f.amount) + "</td><td>" + fmtDate(f.due) + "</td><td>" + st + "</td><td>" + act + "</td></tr>";
       }).join("");
+      var note = !LIVE
+        ? "Demo only: \"Pay now\" marks the instalment paid in this browser."
+        : (window.DPSV_CONFIG && DPSV_CONFIG.payments && DPSV_CONFIG.payments.enabled)
+          ? "Pay online here. The receipt appears once the payment is confirmed. You can also pay at the school office."
+          : "Online payments are not configured yet. Please pay this instalment at the school office. Receipts for counter payments appear here once the accounts office records them.";
       return Promise.resolve('<div class="grid grid-4" style="margin-bottom:16px">' +
         '<div class="card stat"><div class="label">Annual fee</div><div class="value">' + inr(total) + "</div></div>" +
         '<div class="card stat"><div class="label">Paid</div><div class="value">' + inr(paid) + "</div></div>" +
         '<div class="card stat"><div class="label">Balance</div><div class="value">' + inr(total - paid) + "</div></div>" +
         '<div class="card stat"><div class="label">Transport</div><div class="value" style="font-size:16px">' + esc(child.transport) + "</div></div></div>" +
-        card("Instalments", '<div class="table-wrap"><table><thead><tr><th>Term</th><th class="num">Amount</th><th>Due date</th><th>Status</th><th>Receipt</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + (LIVE ? '<p class="muted" style="margin-top:12px;font-size:14px">Online payments open the school\'s payment page. Receipts for counter payments appear here once the accounts office records them.</p>' : '<p class="muted" style="margin-top:12px;font-size:14px">Demo only: "Pay now" marks the instalment paid.</p>')));
+        card("Instalments", '<div class="table-wrap"><table><thead><tr><th>Term</th><th class="num">Amount</th><th>Due date</th><th>Status</th><th>Receipt</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="muted" style="margin-top:12px;font-size:14px">' + note + "</p>"));
     },
     results: function () {
       setTitle("Results", child.name);
@@ -478,18 +488,64 @@
       $("#retry").addEventListener("click", function () { route(); });
     });
   }
+  function loadRazorpay() {
+    if (window.Razorpay) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://checkout.razorpay.com/v1/checkout.js";
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error("Could not load the payment form. Please pay at the school office.")); };
+      document.head.appendChild(s);
+    });
+  }
   function bindParentActions() {
     $$("[data-pay]", view).forEach(function (b) {
       b.addEventListener("click", function () {
         b.disabled = true; b.textContent = "Processing…";
         var payingChild = child;
         PortalAPI.payFee(payingChild.id, b.getAttribute("data-pay")).then(function (res) {
-          if (!res.ok) { toast("That instalment is already paid."); return; }
+          if (!res.ok) { toast(res.error || "That instalment is already paid."); b.disabled = false; b.textContent = "Pay now"; return; }
           return PortalAPI.student(payingChild.id).then(function (fresh) {
             payingChild.fees = fresh.fees;
             toast("Payment received. Receipt " + res.fee.receipt + ".");
             route();
           });
+        });
+      });
+    });
+    $$("[data-pay-id]", view).forEach(function (b) {
+      b.addEventListener("click", function () {
+        b.disabled = true; b.textContent = "Starting…";
+        var payingChild = child;
+        PortalAPI.payFee(payingChild.id, b.getAttribute("data-pay-id")).then(function (res) {
+          if (!res.ok) { toast(res.error || "Could not start the payment."); b.disabled = false; b.textContent = "Pay online"; return; }
+          var order = res.order;
+          return loadRazorpay().then(function () {
+            return new Promise(function (resolve) {
+              var rzp = new window.Razorpay({
+                key: order.key_id,
+                amount: order.amount,
+                currency: order.currency || "INR",
+                order_id: order.order_id,
+                name: "DPS Varanasi",
+                description: order.term || "School fee",
+                handler: function () { resolve({ ok: true }); },
+                modal: { ondismiss: function () { resolve({ ok: false, cancelled: true }); } }
+              });
+              rzp.on("payment.failed", function () { resolve({ ok: false }); });
+              rzp.open();
+            });
+          }).then(function (pay) {
+            if (!pay.ok) { toast(pay.cancelled ? "Payment cancelled." : "Payment was not completed."); b.disabled = false; b.textContent = "Pay online"; return; }
+            toast("Payment received. The receipt will appear here in a moment.");
+            return PortalAPI.student(payingChild.id).then(function (fresh) {
+              payingChild.fees = fresh.fees;
+              route();
+            });
+          });
+        }).catch(function (e) {
+          toast(e.message || "Could not start the payment.");
+          b.disabled = false; b.textContent = "Pay online";
         });
       });
     });

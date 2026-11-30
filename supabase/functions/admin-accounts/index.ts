@@ -29,13 +29,24 @@ const ROLES = ["parent", "student", "staff", "admin"];
 const LOGIN_RE = /^[A-Z0-9][A-Z0-9._-]{1,31}$/;
 const PHONE_RE = /^[6-9][0-9]{9}$/;
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-function reply(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+function allowOrigin(req: Request): string | null {
+  const allowed = (Deno.env.get("ALLOWED_ORIGIN") || Deno.env.get("SITE_URL") || "").replace(/\/$/, "");
+  const origin = (req.headers.get("Origin") || "").replace(/\/$/, "");
+  if (allowed && origin && origin === allowed) return origin;
+  return null;
+}
+function corsHeaders(req: Request) {
+  const origin = allowOrigin(req);
+  const h: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+  if (origin) h["Access-Control-Allow-Origin"] = origin;
+  return h;
+}
+function reply(req: Request, body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
 }
 
 function newPassword(): string {
@@ -46,21 +57,21 @@ function newPassword(): string {
 const emailFor = (loginId: string) => `${loginId.toLowerCase()}@${DOMAIN}`;
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return reply({ error: "Use POST" }, 405);
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
+  if (req.method !== "POST") return reply(req, { error: "Use POST" }, 405);
 
   const admin = createClient(URL_, secretKey(), { auth: { persistSession: false, autoRefreshToken: false } });
 
   // Who is calling? Must be a signed-in administrator.
   const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!jwt) return reply({ error: "Sign in first." }, 401);
+  if (!jwt) return reply(req, { error: "Sign in first." }, 401);
   const { data: u, error: ue } = await admin.auth.getUser(jwt);
-  if (ue || !u?.user) return reply({ error: "Your session has expired. Sign in again." }, 401);
+  if (ue || !u?.user) return reply(req, { error: "Your session has expired. Sign in again." }, 401);
   const { data: me } = await admin.from("profiles").select("id, role, login_id").eq("id", u.user.id).maybeSingle();
-  if (!me || me.role !== "admin") return reply({ error: "Only the school office (administrators) can manage accounts." }, 403);
+  if (!me || me.role !== "admin") return reply(req, { error: "Only the school office (administrators) can manage accounts." }, 403);
 
   let body: any;
-  try { body = await req.json(); } catch { return reply({ error: "Send JSON." }, 400); }
+  try { body = await req.json(); } catch { return reply(req, { error: "Send JSON." }, 400); }
 
   async function profileByLogin(loginId: unknown) {
     const id = String(loginId || "").trim().toUpperCase();
@@ -74,12 +85,12 @@ Deno.serve(async (req) => {
     if (body.action === "auth_settings") {
       const r = await fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: publishableKey() } });
       const s = await r.json();
-      return reply({ signup_disabled: !!s.disable_signup, email_enabled: !!s.external?.email });
+      return reply(req, { signup_disabled: !!s.disable_signup, email_enabled: !!s.external?.email });
     }
 
     if (body.action === "create") {
       const list = Array.isArray(body.accounts) ? body.accounts : [];
-      if (!list.length || list.length > 200) return reply({ error: "Send between 1 and 200 accounts at a time." }, 400);
+      if (!list.length || list.length > 200) return reply(req, { error: "Send between 1 and 200 accounts at a time." }, 400);
       const results = [];
       for (const a of list) {
         const login_id = String(a.login_id || "").trim().toUpperCase();
@@ -112,27 +123,27 @@ Deno.serve(async (req) => {
           results.push({ login_id, ok: false, error: (e as Error).message });
         }
       }
-      return reply({ results });
+      return reply(req, { results });
     }
 
     if (body.action === "reset_password") {
       const p = await profileByLogin(body.login_id);
       const password = body.password ? String(body.password) : newPassword();
-      if (password.length < 10) return reply({ error: "Passwords must be at least 10 characters." }, 400);
+      if (password.length < 10) return reply(req, { error: "Passwords must be at least 10 characters." }, 400);
       const { error } = await admin.auth.admin.updateUserById(p.id, { password });
       if (error) throw new Error(error.message);
       await admin.from("audit_log").insert({ actor: me.id, table_name: "auth.users", op: "PASSWORD_RESET", row_key: p.login_id });
-      return reply({ ok: true, login_id: p.login_id, password });
+      return reply(req, { ok: true, login_id: p.login_id, password });
     }
 
     if (body.action === "set_disabled") {
       const p = await profileByLogin(body.login_id);
-      if (p.id === me.id) return reply({ error: "You cannot disable your own account." }, 400);
+      if (p.id === me.id) return reply(req, { error: "You cannot disable your own account." }, 400);
       const disabled = !!body.disabled;
       const { error } = await admin.auth.admin.updateUserById(p.id, { ban_duration: disabled ? "876000h" : "none" });
       if (error) throw new Error(error.message);
       await admin.from("audit_log").insert({ actor: me.id, table_name: "auth.users", op: disabled ? "DISABLED" : "ENABLED", row_key: p.login_id });
-      return reply({ ok: true, login_id: p.login_id, disabled });
+      return reply(req, { ok: true, login_id: p.login_id, disabled });
     }
 
     if (body.action === "list_status") {
@@ -144,11 +155,11 @@ Deno.serve(async (req) => {
         for (const x of data.users) out[x.id] = !!(x.banned_until && new Date(x.banned_until) > new Date());
         if (data.users.length < 1000) break;
       }
-      return reply({ disabled: out });
+      return reply(req, { disabled: out });
     }
 
-    return reply({ error: "Unknown action." }, 400);
+    return reply(req, { error: "Unknown action." }, 400);
   } catch (e) {
-    return reply({ error: (e as Error).message }, 400);
+    return reply(req, { error: (e as Error).message }, 400);
   }
 });

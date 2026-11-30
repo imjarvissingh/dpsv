@@ -148,7 +148,7 @@
             attendance: { present: att.filter(function (a) { return a.status !== "A"; }).length, total: att.length },
             month: { label: MONTHS[m] + " " + y, startDow: new Date(y, m, 1).getDay(), days: days },
             homework: hw.map(function (h) { return { subject: h.subject, title: h.title, due: h.due_on, status: statusOf[h.id] || "pending" }; }),
-            fees: fees.map(function (f) { return { term: f.term, amount: f.amount, due: f.due_on, paid: f.paid_on, receipt: f.receipt_no }; }),
+            fees: fees.map(function (f) { return { id: f.id, term: f.term, amount: f.amount, due: f.due_on, paid: f.paid_on, receipt: f.receipt_no }; }),
             results: exams,
             timetable: tt.map(function (t) { var p = (t.periods || []).slice(0, 6); while (p.length < 6) p.push(""); return [DAYS[t.weekday - 1]].concat(p); })
           };
@@ -160,7 +160,24 @@
       return sb.from("notices").select("id, posted_on, title, body, tag, is_public").order("posted_on", { ascending: false }).order("id", { ascending: false }).limit(50).then(check)
         .then(function (r) { return r.map(function (n) { return { id: n.id, date: n.posted_on, title: n.title, body: n.body, tag: n.tag, isPublic: n.is_public }; }); });
     },
-    payFee: function () { return Promise.resolve({ ok: false, error: "Online fee payment is not connected yet." }); },
+    payFee: function (studentId, instalmentId) {
+      var payments = (cfg.payments || {});
+      if (!payments.enabled || !payments.razorpayKeyId) {
+        return Promise.resolve({ ok: false, unconfigured: true, error: "Online payments are not configured yet. Please pay at the school office." });
+      }
+      return sb.functions.invoke("payments", { body: { instalment_id: Number(instalmentId) } }).then(function (r) {
+        if (r.error) {
+          var ctx = r.error.context;
+          if (ctx && typeof ctx.json === "function") {
+            return ctx.json().then(function (b) { return { ok: false, error: (b && b.error) || r.error.message }; }, function () { return { ok: false, error: r.error.message }; });
+          }
+          return { ok: false, error: friendly(r.error) };
+        }
+        var d = r.data || {};
+        if (d.error) return { ok: false, error: d.error };
+        return { ok: true, order: d };
+      });
+    },
 
     /* ---------- staff side ---------- */
     staffMe: function () {

@@ -3,7 +3,7 @@
 //
 //   SUPABASE_URL=https://xxxx.supabase.co \
 //   SUPABASE_SERVICE_ROLE_KEY=... \
-//   ACCOUNT_EMAIL_DOMAIN=portal.dpsvaranasi.com \
+//   ACCOUNT_EMAIL_DOMAIN=portal.dpsvaranasi.invalid \
 //   node supabase/create-accounts.mjs supabase/accounts.demo.json
 //
 // The accounts file is a JSON list of
@@ -43,13 +43,20 @@ const accounts = JSON.parse(await readFile(file, "utf8"));
 let ok = 0, failed = 0;
 for (const a of accounts) {
   try {
-    if (!a.login_id || !a.password || !ROLES.includes(a.role)) throw new Error("needs login_id, password and a valid role");
-    if (a.password.length < 8) throw new Error("password must be at least 8 characters");
+    if (!a.login_id || !ROLES.includes(a.role)) throw new Error("needs login_id and a valid role");
+    let password = a.password && a.password !== "<generate>" ? String(a.password) : "";
+    if (password && password.length < 10) throw new Error("password must be at least 10 characters");
+    const generated = !password;
+    if (generated) {
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+      const bytes = crypto.getRandomValues(new Uint8Array(12));
+      password = "Dps-" + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+    }
     const email = (a.email || `${a.login_id.toLowerCase()}@${domain}`).toLowerCase();
     let id;
     const r = await fetch(`${url}/auth/v1/admin/users`, {
       method: "POST", headers,
-      body: JSON.stringify({ email, password: a.password, email_confirm: true }),
+      body: JSON.stringify({ email, password, email_confirm: true }),
     });
     if (r.ok) id = (await r.json()).id;
     else {
@@ -64,7 +71,7 @@ for (const a of accounts) {
       body: JSON.stringify({ id, login_id: a.login_id.toUpperCase(), role: a.role, full_name: a.full_name || a.login_id, phone: a.phone || null }),
     });
     if (!p.ok) throw new Error("profile: " + p.status + " " + (await p.text()));
-    console.log("ok  ", a.login_id, a.role);
+    console.log("ok  ", a.login_id, a.role, generated ? "first password (store privately, do not commit): " + password : "(existing password kept if the account already existed)");
     ok++;
   } catch (e) {
     console.error("fail", a.login_id, e.message);

@@ -24,7 +24,8 @@ alter default privileges in schema public revoke truncate, references, trigger o
 revoke execute on all functions in schema public from public, anon;
 alter default privileges in schema public revoke execute on functions from public, anon;
 grant execute on function public.my_role(), public.is_staff(), public.is_admin(),
-  public.my_student_ids(), public.my_class_ids() to authenticated;
+  public.my_student_ids(), public.my_class_ids(),
+  public.my_staff_class_ids(), public.my_staff_student_ids() to authenticated;
 grant execute on function public.record_fee_payment(text) to authenticated;
 -- 3. sign-in no longer looks up emails by User ID
 revoke execute on function public.login_email(text) from authenticated;
@@ -163,7 +164,10 @@ do $$ declare t record; begin
       ('leave_requests', 'update or delete', array['id']),
       ('holidays', 'insert or update or delete', array['day']),
       ('timetable', 'insert or update or delete', array['class_id', 'weekday']),
-      ('homework', 'update or delete', array['id'])
+      ('homework', 'update or delete', array['id']),
+      ('staff_classes', 'insert or update or delete', array['staff_id', 'class_id']),
+      ('payments', 'insert or update or delete', array['id']),
+      ('enquiries', 'update or delete', array['id'])
     ) v(tbl, ops, keys)
   loop
     if not exists (select 1 from pg_trigger where tgname = 'audit_' || t.tbl) then
@@ -323,3 +327,8 @@ begin
 end $$;
 revoke execute on function public.import_rows(text, jsonb, boolean, text) from public, anon;
 grant execute on function public.import_rows(text, jsonb, boolean, text) to authenticated;
+
+-- Payments are written by the payments Edge Function (service role), not from the browser.
+revoke insert, update, delete, truncate on public.payments from anon, authenticated;
+grant select on public.payments to authenticated;
+revoke all on public.staff_classes from anon;

@@ -1,0 +1,10 @@
+{
+  "name": "dpsv",
+  "private": true,
+  "description": "DPS Varanasi website and school ERP portal",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "bash supabase/tests/run.sh",
+    "ci": "npm run build && npm test"
+  }
+}

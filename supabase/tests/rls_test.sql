@@ -74,14 +74,31 @@ select pg_temp.act_as('S-24017');
 set role authenticated;
 select pg_temp.expect((select count(*) from students) = 1 and (select id from students) = 'S-24017', 'student sees only themselves');
 select pg_temp.expect((select count(*) from guardians) = 0, 'student cannot list guardians');
+select pg_temp.expect((select count(*) from fee_instalments) > 0 and not exists (select 1 from fee_instalments where student_id <> 'S-24017'), 'student sees only their own fees');
 reset role;
 
 -- ---------- staff ----------
 select pg_temp.act_as('T-0042');
 set role authenticated;
-select pg_temp.expect((select count(*) from students) = 5, 'staff see every student');
+select pg_temp.expect((select count(*) from students) = 4, 'staff see only students in their assigned classes');
+select pg_temp.expect(not exists (select 1 from students where class_id = 'IV-A'), 'staff cannot see another section');
+select pg_temp.expect((select count(*) from fee_instalments) = 0, 'staff cannot read fee records');
 insert into attendance (student_id, day, status, marked_by) values ('S-99999', '2026-11-30', 'A', '00000000-0000-0000-0000-000000000004');
 select pg_temp.expect((select marked_by from attendance where student_id = 'S-99999' and day = '2026-11-30') = '00000000-0000-0000-0000-000000000003', 'attendance stamped with the real marker');
+reset role;
+select pg_temp.act_as('T-0017');
+set role authenticated;
+do $$ begin
+  begin insert into attendance (student_id, day, status) values ('S-99999', '2026-12-01', 'P');
+        raise exception 'FAILED: other-class teacher marked attendance';
+  exception when others then
+    if sqlerrm like 'FAILED%' then raise; end if;
+    raise notice 'ok: staff cannot mark attendance outside assigned classes';
+  end;
+end $$;
+reset role;
+select pg_temp.act_as('T-0042');
+set role authenticated;
 insert into marks values ('S-99999', 'Unit Test 2', 'English', 18, 20);
 insert into notices (title, body, tag) values ('Winter uniform', 'From Monday', 'Circular');
 insert into leave_requests (staff_id, leave_type, from_day, to_day, reason, status)
@@ -141,7 +158,11 @@ select pg_temp.expect((select count(*) from enquiries) = 0, 'parents cannot read
 reset role;
 select pg_temp.act_as('T-0042');
 set role authenticated;
-select pg_temp.expect((select count(*) from enquiries) = 1, 'staff read enquiries');
+select pg_temp.expect((select count(*) from enquiries) = 0, 'staff cannot read enquiries');
+reset role;
+select pg_temp.act_as('A-0005');
+set role authenticated;
+select pg_temp.expect((select count(*) from enquiries) = 1, 'office can read enquiries');
 reset role;
 
 -- ---------- production hardening ----------
