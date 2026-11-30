@@ -1,0 +1,31 @@
+# Lean CI for a public repository: no secrets in the workflow, no uploaded artifacts,
+# short run, and no dependency install (the site has no npm packages).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build
+        run: node scripts/build.mjs
+      - name: Install PostgreSQL
+        run: sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql
+      - name: RLS tests
+        run: bash supabase/tests/run.sh
