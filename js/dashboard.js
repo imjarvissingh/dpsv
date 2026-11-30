@@ -32,9 +32,13 @@
     var t = $("#toast"); t.textContent = msg; t.hidden = false;
     clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.hidden = true; }, 2800);
   }
-  // Each route() bumps routeGen; later() runs a view's event wiring only if that view is still current.
+  // Each route() bumps routeGen. laterFor(gen) binds events only if that route is still current.
+  // Capture gen at the start of a view, not when later() is called — a late response can otherwise
+  // bind the previous page's handlers onto the page that is now on screen.
   var routeGen = 0;
-  function later(fn) { var g = routeGen; setTimeout(function () { if (g === routeGen) fn(); }); }
+  function laterFor(g) {
+    return function (fn) { setTimeout(function () { if (g === routeGen) fn(); }); };
+  }
   function loading() { view.innerHTML = '<div class="card"><p class="empty">Loading…</p></div>'; }
   function card(title, body, link) {
     return '<section class="card"><div class="card-head"><h2>' + title + "</h2>" + (link || "") + "</div>" + body + "</section>";
@@ -47,10 +51,10 @@
     ["notices", "Notice board", "bell"], ["profile", "Student profile", "user"]
   ];
   var STAFF_NAV = [
-    ["overview", "Overview", "home"], ["students", "Students", "user"], ["attendance", "Mark attendance", "calendar"],
-    ["fees", "Fee collection", "wallet"], ["results", "Marks entry", "award"], ["notices", "Notices", "bell"],
-    ["staff", "Staff & leave", "shield"]
+    ["overview", "Overview", "home"], ["students", "Students", "user"], ["attendance", "Mark attendance", "calendar"]
   ];
+  if (session.canAdmin) STAFF_NAV.push(["fees", "Fee collection", "wallet"]);
+  STAFF_NAV.push(["results", "Marks entry", "award"], ["notices", "Notices", "bell"], ["staff", "Staff & leave", "shield"]);
   var isStaff = session.role === "staff";
   var NAV = isStaff ? STAFF_NAV : PARENT_NAV;
   $("#role-label").textContent = isStaff ? "Staff ERP" : session.role === "student" ? "Student portal" : "Parent portal";
@@ -78,6 +82,7 @@
 
   /* ---------- parent / student ---------- */
   var children = [], child = null;
+  var pendingPays = {};
   function setTitle(t, sub) { $("#page-title").textContent = t; $("#page-sub").textContent = sub || ""; document.title = t + " · DPS Varanasi Portal"; }
 
   function renderSwitcher() {
@@ -107,7 +112,11 @@
         var due = child.fees.filter(function (f) { return !f.paid; });
         var nextDue = due[0];
         var latest = child.results[0];
-        var avg = latest ? Math.round(latest.subjects.reduce(function (s, x) { return s + x[1]; }, 0) / latest.subjects.length) : 0;
+        var avg = 0;
+        if (latest && latest.subjects.length) {
+          var tot = latest.subjects.reduce(function (s, x) { return s + x[1]; }, 0);
+          avg = pct(tot, (latest.outOf || 100) * latest.subjects.length);
+        }
         var stats =
           '<div class="grid grid-4">' +
           '<div class="card stat"><div class="label">Attendance</div><div class="value">' + p + '%</div><div class="meta">' + a.present + " of " + a.total + ' days</div><div class="bar"><span style="width:' + p + '%"></span></div></div>' +
@@ -158,15 +167,26 @@
       var paid = child.fees.filter(function (f) { return f.paid; }).reduce(function (s, f) { return s + f.amount; }, 0);
       var rows = child.fees.map(function (f) {
         var st = f.paid ? badge("Paid " + fmtDate(f.paid), "success") : f.due < now ? badge("Overdue", "danger") : badge("Upcoming", "warning");
-        var act = f.paid ? '<span class="muted">' + esc(f.receipt || "") + "</span>" : LIVE ? '<a class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" href="https://dpsvaranasi.com/payment" rel="noopener">Pay online</a>' : '<button class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" data-pay="' + esc(f.term) + '">Pay now</button>';
+        var paymentsOn = LIVE && window.DPSV_CONFIG && DPSV_CONFIG.payments && DPSV_CONFIG.payments.enabled;
+        var act;
+        if (f.paid) act = '<span class="muted">' + esc(f.receipt || "") + "</span>";
+        else if (!LIVE) act = '<button class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" data-pay="' + esc(f.term) + '">Pay now</button>';
+        else if (paymentsOn && f.id && pendingPays[f.id]) act = '<span class="muted">Confirming payment…</span>';
+        else if (paymentsOn && f.id) act = '<button class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:14px" data-pay-id="' + esc(f.id) + '">Pay online</button>';
+        else act = '<span class="muted">Pay at the school office</span>';
         return "<tr><td>" + esc(f.term) + '</td><td class="num">' + inr(f.amount) + "</td><td>" + fmtDate(f.due) + "</td><td>" + st + "</td><td>" + act + "</td></tr>";
       }).join("");
+      var note = !LIVE
+        ? "Demo only: \"Pay now\" marks the instalment paid in this browser."
+        : (window.DPSV_CONFIG && DPSV_CONFIG.payments && DPSV_CONFIG.payments.enabled)
+          ? "Pay online here. The receipt appears once the payment is confirmed. You can also pay at the school office."
+          : "Online payments are not configured yet. Please pay this instalment at the school office. Receipts for counter payments appear here once the accounts office records them.";
       return Promise.resolve('<div class="grid grid-4" style="margin-bottom:16px">' +
         '<div class="card stat"><div class="label">Annual fee</div><div class="value">' + inr(total) + "</div></div>" +
         '<div class="card stat"><div class="label">Paid</div><div class="value">' + inr(paid) + "</div></div>" +
         '<div class="card stat"><div class="label">Balance</div><div class="value">' + inr(total - paid) + "</div></div>" +
         '<div class="card stat"><div class="label">Transport</div><div class="value" style="font-size:16px">' + esc(child.transport) + "</div></div></div>" +
-        card("Instalments", '<div class="table-wrap"><table><thead><tr><th>Term</th><th class="num">Amount</th><th>Due date</th><th>Status</th><th>Receipt</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + (LIVE ? '<p class="muted" style="margin-top:12px;font-size:14px">Online payments open the school\'s payment page. Receipts for counter payments appear here once the accounts office records them.</p>' : '<p class="muted" style="margin-top:12px;font-size:14px">Demo only: "Pay now" marks the instalment paid.</p>')));
+        card("Instalments", '<div class="table-wrap"><table><thead><tr><th>Term</th><th class="num">Amount</th><th>Due date</th><th>Status</th><th>Receipt</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="muted" style="margin-top:12px;font-size:14px">' + note + "</p>"));
     },
     results: function () {
       setTitle("Results", child.name);
@@ -216,15 +236,23 @@
   var staffViews = {
     overview: function () {
       setTitle("Good day, " + session.name, "Staff ERP overview");
-      return Promise.all([PortalAPI.roster(), PortalAPI.feeReport(), PortalAPI.leaves(), PortalAPI.attendanceFor(staffState.date, staffState.classKey), PortalAPI.notices(), PortalAPI.staffMe()]).then(function (r) {
-        var roster = r[0], fees = r[1], leaves = r[2], att = r[3], notices = r[4], me = r[5];
-        var outstanding = fees.reduce(function (s, f) { return s + f.outstanding; }, 0);
-        var defaulters = fees.filter(function (f) { return f.outstanding > 0; }).length;
+      var jobs = [PortalAPI.roster(), PortalAPI.leaves(), PortalAPI.attendanceFor(staffState.date, staffState.classKey), PortalAPI.notices(), PortalAPI.staffMe()];
+      if (session.canAdmin) jobs.splice(1, 0, PortalAPI.feeReport());
+      return Promise.all(jobs).then(function (r) {
+        var roster = r[0];
+        var fees = session.canAdmin ? r[1] : null;
+        var rest = session.canAdmin ? r.slice(2) : r.slice(1);
+        var leaves = rest[0], att = rest[1], notices = rest[2], me = rest[3];
+        var outstanding = fees ? fees.reduce(function (s, f) { return s + f.outstanding; }, 0) : 0;
+        var defaulters = fees ? fees.filter(function (f) { return f.outstanding > 0; }).length : 0;
         var pendingLeaves = leaves.filter(function (l) { return l.status === "pending"; }).length;
         var marked = att ? Object.keys(att).length : 0;
+        var feeStat = session.canAdmin
+          ? '<div class="card stat"><div class="label">Fees outstanding</div><div class="value">' + inr(outstanding) + '</div><div class="meta">' + defaulters + " students overdue</div></div>"
+          : '<div class="card stat"><div class="label">Classes</div><div class="value">' + CLASSES.length + '</div><div class="meta">Fee totals are shown only to the office</div></div>';
         return '<div class="grid grid-4">' +
           '<div class="card stat"><div class="label">Students</div><div class="value">' + roster.length + '</div><div class="meta">' + CLASSES.length + " sections</div></div>" +
-          '<div class="card stat"><div class="label">Fees outstanding</div><div class="value">' + inr(outstanding) + '</div><div class="meta">' + defaulters + " students overdue</div></div>" +
+          feeStat +
           '<div class="card stat"><div class="label">Today, ' + esc(staffState.classKey) + '</div><div class="value">' + (marked ? "Marked" : "Not marked") + '</div><div class="meta">' + (marked ? marked + " students recorded" : "Attendance pending") + "</div></div>" +
           '<div class="card stat"><div class="label">Leave requests</div><div class="value">' + pendingLeaves + '</div><div class="meta">Waiting for approval</div></div></div>' +
           '<div class="grid grid-2" style="margin-top:16px">' +
@@ -240,6 +268,7 @@
       });
     },
     students: function () {
+      var later = laterFor(routeGen);
       setTitle("Students", "Search and filter the student register");
       return PortalAPI.roster().then(function (roster) {
         var html = card("Student register",
@@ -261,6 +290,7 @@
       });
     },
     attendance: function () {
+      var later = laterFor(routeGen);
       setTitle("Mark attendance", "Choose a class and date, then save");
       return Promise.all([PortalAPI.roster(staffState.classKey), PortalAPI.attendanceFor(staffState.date, staffState.classKey)]).then(function (r) {
         var roster = r[0], saved = r[1] || {};
@@ -302,6 +332,7 @@
       });
     },
     fees: function () {
+      var later = laterFor(routeGen);
       setTitle("Fee collection", "Outstanding dues and counter payments");
       return PortalAPI.feeReport().then(function (rep) {
         var collected = rep.reduce(function (s, f) { return s + f.paid; }, 0);
@@ -328,6 +359,7 @@
       });
     },
     results: function () {
+      var later = laterFor(routeGen);
       var cls = CLASSES.filter(function (c) { return c.key === staffState.classKey; })[0];
       if (!cls) return noClasses();
       return Promise.all([PortalAPI.roster(cls.key), PortalAPI.marksFor(staffState.exam, cls.key), PortalAPI.exams ? PortalAPI.exams() : Promise.resolve([])]).then(function (r) {
@@ -355,27 +387,36 @@
         later(function () {
           $("#m-class").addEventListener("change", function (e) { staffState.classKey = e.target.value; route(); });
           $("#m-exam").addEventListener("change", function (e) { var v = e.target.value.trim(); if (!v) { e.target.value = staffState.exam; return; } staffState.exam = v; staffState.outOf = null; route(); });
-          if ($("#m-out")) $("#m-out").addEventListener("change", function (e) { var n = Math.round(Number(e.target.value)); if (n >= 1 && n <= 999) { staffState.outOf = n; route(); } else e.target.value = outOf; });
+          if ($("#m-out")) $("#m-out").addEventListener("change", function (e) {
+            var n = Math.round(Number(e.target.value));
+            if (n >= 1 && n <= 999) {
+              staffState.outOf = n;
+              $$("input[data-s]", view).forEach(function (i) { i.max = n; });
+              setTitle("Marks entry", "Enter marks out of " + n + " for " + staffState.exam);
+            } else e.target.value = staffState.outOf || outOf;
+          });
           $("#m-save").addEventListener("click", function () {
+            var max = staffState.outOf || outOf;
             var marks = {}, bad = 0;
             $$("input[data-s]", view).forEach(function (i) {
               if (i.value === "") return;
               var n = Number(i.value);
-              if (isNaN(n) || n < 0 || n > outOf) { bad++; i.style.borderColor = "var(--danger)"; i.setAttribute("aria-invalid", "true"); i.setAttribute("aria-describedby", "m-err"); return; }
+              if (isNaN(n) || n < 0 || n > max) { bad++; i.style.borderColor = "var(--danger)"; i.setAttribute("aria-invalid", "true"); i.setAttribute("aria-describedby", "m-err"); return; }
               i.style.borderColor = ""; i.removeAttribute("aria-invalid"); i.removeAttribute("aria-describedby");
               marks[i.dataset.s] = marks[i.dataset.s] || {};
               marks[i.dataset.s][i.dataset.sub] = n;
             });
-            if (bad) { $("#m-err").textContent = bad + " mark" + (bad > 1 ? "s are" : " is") + " outside 0 to " + outOf + ". Fix the highlighted boxes."; $("#m-err").hidden = false; return; }
+            if (bad) { $("#m-err").textContent = bad + " mark" + (bad > 1 ? "s are" : " is") + " outside 0 to " + max + ". Fix the highlighted boxes."; $("#m-err").hidden = false; return; }
             $("#m-err").hidden = true;
             var btn = $("#m-save"); btn.disabled = true;
-            PortalAPI.saveMarks(staffState.exam, cls.key, marks, outOf).then(function () { toast(staffState.exam + " marks saved for " + cls.key + "."); route(); }, function (err) { btn.disabled = false; $("#m-err").textContent = err.message; $("#m-err").hidden = false; });
+            PortalAPI.saveMarks(staffState.exam, cls.key, marks, max).then(function () { toast(staffState.exam + " marks saved for " + cls.key + "."); route(); }, function (err) { btn.disabled = false; $("#m-err").textContent = err.message; $("#m-err").hidden = false; });
           });
         });
         return html;
       });
     },
     notices: function () {
+      var later = laterFor(routeGen);
       return noticeBoard().then(function (board) {
         setTitle("Notices", "Post a circular to every parent and student");
         var form = card("New notice",
@@ -405,6 +446,7 @@
       });
     },
     staff: function () {
+      var later = laterFor(routeGen);
       setTitle("Staff & leave", "Directory, leave balance and approvals");
       return Promise.all([PortalAPI.staffList(), PortalAPI.leaves(), PortalAPI.staffMe()]).then(function (r) {
         var staff = r[0], leaves = r[1], me = r[2];
@@ -450,7 +492,7 @@
 
   /* ---------- office screens (js/admin.js, live mode only) ---------- */
   if (isStaff && LIVE && typeof window.PortalAdmin === "function") {
-    var extra = window.PortalAdmin({ session: session, esc: esc, card: card, toast: toast, setTitle: setTitle, later: later,
+    var extra = window.PortalAdmin({ session: session, esc: esc, card: card, toast: toast, setTitle: setTitle, laterFor: function () { return laterFor(routeGen); },
       route: function () { route(); }, $: $, $$: $$, fmtDate: fmtDate, inr: inr, badge: badge, view: view,
       classes: function () { return CLASSES; }, classOptions: classOptions,
       refreshClasses: function () { return PortalAPI.reloadClasses().then(function (c) { CLASSES = c; return c; }); } });
@@ -478,18 +520,81 @@
       $("#retry").addEventListener("click", function () { route(); });
     });
   }
+  function loadRazorpay() {
+    if (window.Razorpay) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://checkout.razorpay.com/v1/checkout.js";
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error("Could not load the payment form. Please pay at the school office.")); };
+      document.head.appendChild(s);
+    });
+  }
   function bindParentActions() {
     $$("[data-pay]", view).forEach(function (b) {
       b.addEventListener("click", function () {
         b.disabled = true; b.textContent = "Processing…";
         var payingChild = child;
         PortalAPI.payFee(payingChild.id, b.getAttribute("data-pay")).then(function (res) {
-          if (!res.ok) { toast("That instalment is already paid."); return; }
+          if (!res.ok) { toast(res.error || "That instalment is already paid."); b.disabled = false; b.textContent = "Pay now"; return; }
           return PortalAPI.student(payingChild.id).then(function (fresh) {
             payingChild.fees = fresh.fees;
             toast("Payment received. Receipt " + res.fee.receipt + ".");
             route();
           });
+        });
+      });
+    });
+    $$("[data-pay-id]", view).forEach(function (b) {
+      b.addEventListener("click", function () {
+        b.disabled = true; b.textContent = "Starting…";
+        var payingChild = child;
+        var instId = b.getAttribute("data-pay-id");
+        PortalAPI.payFee(payingChild.id, instId).then(function (res) {
+          if (!res.ok) { toast(res.error || "Could not start the payment."); b.disabled = false; b.textContent = "Pay online"; return; }
+          var order = res.order;
+          return loadRazorpay().then(function () {
+            return new Promise(function (resolve) {
+              var rzp = new window.Razorpay({
+                key: order.key_id,
+                amount: order.amount,
+                currency: order.currency || "INR",
+                order_id: order.order_id,
+                name: "DPS Varanasi",
+                description: order.term || "School fee",
+                handler: function () { resolve({ ok: true }); },
+                modal: { ondismiss: function () { resolve({ ok: false, cancelled: true }); } }
+              });
+              rzp.on("payment.failed", function () { resolve({ ok: false }); });
+              rzp.open();
+            });
+          }).then(function (pay) {
+            if (!pay.ok) { toast(pay.cancelled ? "Payment cancelled." : "Payment was not completed."); b.disabled = false; b.textContent = "Pay online"; return; }
+            pendingPays[instId] = true;
+            toast("Payment submitted. Waiting for confirmation…");
+            function poll(left) {
+              return PortalAPI.student(payingChild.id).then(function (fresh) {
+                payingChild.fees = fresh.fees;
+                var fee = fresh.fees.filter(function (f) { return String(f.id) === String(instId); })[0];
+                if (fee && fee.paid) {
+                  delete pendingPays[instId];
+                  toast("Payment received. Receipt " + (fee.receipt || "") + ".");
+                  route();
+                  return;
+                }
+                if (left <= 0) {
+                  toast("Payment was submitted. The receipt will appear on Fees once the school confirms it.");
+                  route();
+                  return;
+                }
+                return new Promise(function (r) { setTimeout(r, 2000); }).then(function () { return poll(left - 1); });
+              });
+            }
+            return poll(8);
+          });
+        }).catch(function (e) {
+          toast(e.message || "Could not start the payment.");
+          b.disabled = false; b.textContent = "Pay online";
         });
       });
     });

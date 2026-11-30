@@ -1,7 +1,7 @@
 [
-  { "login_id": "DPSV1001", "password": "ChangeMe-Parent1", "role": "parent", "full_name": "Sample Parent", "phone": "9000000001" },
-  { "login_id": "S-24017", "password": "ChangeMe-Student1", "role": "student", "full_name": "Aarav Sharma (sample)" },
-  { "login_id": "T-0042", "password": "ChangeMe-Teacher1", "role": "staff", "full_name": "Sample Teacher (IX-B)" },
-  { "login_id": "T-0017", "password": "ChangeMe-Teacher2", "role": "staff", "full_name": "Sample Teacher (IV-A)" },
-  { "login_id": "A-0005", "password": "ChangeMe-Office1", "role": "admin", "full_name": "Sample Accounts Officer" }
+  { "login_id": "DPSV1001", "password": "<generate>", "role": "parent", "full_name": "Sample Parent", "phone": "9000000001" },
+  { "login_id": "S-24017", "password": "<generate>", "role": "student", "full_name": "Aarav Sharma (sample)" },
+  { "login_id": "T-0042", "password": "<generate>", "role": "staff", "full_name": "Sample Teacher (IX-B)" },
+  { "login_id": "T-0017", "password": "<generate>", "role": "staff", "full_name": "Sample Teacher (IV-A)" },
+  { "login_id": "A-0005", "password": "<generate>", "role": "admin", "full_name": "Sample Accounts Officer" }
 ]

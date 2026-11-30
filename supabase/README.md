@@ -11,13 +11,15 @@ Without this, the portal runs as a demo that keeps sample data in each visitor's
 
 Open **SQL Editor → New query**, paste all of `supabase/schema.sql` and run it. Then do the same with `supabase/production.sql` (tighter access rules, audit log, bulk import). Both are safe to run again after an update; run them in that order.
 
-Then deploy the accounts function, which lets the office create sign-ins and reset passwords from the portal without the secret key ever reaching a browser:
+Then deploy the Edge Functions. They check the caller's session themselves (except the Razorpay webhook, which checks a signature). Set `ALLOWED_ORIGIN` (your site origin, no trailing slash) on `admin-accounts` and `payments`. If you set `ACCOUNT_EMAIL_DOMAIN` when creating the first accounts (and in the Vercel build), set the **same** value on the `admin-accounts` function; otherwise later sign-ins created in the portal will use the default `portal.dpsvaranasi.invalid` and will not match the browser. Never put `service_role` or Razorpay secrets in git.
 
 ```sh
 supabase functions deploy admin-accounts --project-ref YOUR-PROJECT-REF --no-verify-jwt
+supabase functions deploy payments --project-ref YOUR-PROJECT-REF --no-verify-jwt
+supabase functions deploy payments-webhook --project-ref YOUR-PROJECT-REF --no-verify-jwt
 ```
 
-(The function checks the caller's session itself and only acts for administrators. Supabase gives it the secret key automatically.)
+Supabase gives each function the service role key automatically. For payments, also set `PAYMENTS_ENABLED=true`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` on `payments`, and `RAZORPAY_WEBHOOK_SECRET` on `payments-webhook`. Point Razorpay's webhook at `/functions/v1/payments-webhook`.
 
 ## 3. Create accounts
 
@@ -27,20 +29,20 @@ supabase functions deploy admin-accounts --project-ref YOUR-PROJECT-REF --no-ver
 
 Each person signs in with a User ID (admission number for parents, `S-…` for students, `T-…` for teachers, `A-…` for office staff). Behind each ID is a Supabase account.
 
-1. Copy `accounts.demo.json` to a file outside the repository, for example `~/dpsv-accounts.json`, and fill in real IDs, names and first passwords (at least 8 characters). Never commit this file.
+1. Copy `accounts.demo.json` to a file outside the repository, for example `~/dpsv-accounts.json`, and fill in real IDs and names. Leave `password` as `<generate>` (or omit it) so the script prints a random first password once. Never commit real passwords or that output.
 2. In **Project Settings → API**, copy the project URL and the `service_role` key.
 3. On your own computer, with Node 18 or newer:
 
    ```sh
    SUPABASE_URL=https://YOUR-PROJECT.supabase.co \
    SUPABASE_SERVICE_ROLE_KEY=YOUR-SERVICE-ROLE-KEY \
-   ACCOUNT_EMAIL_DOMAIN=portal.dpsvaranasi.com \
+   ACCOUNT_EMAIL_DOMAIN=portal.dpsvaranasi.invalid \
    node supabase/create-accounts.mjs ~/dpsv-accounts.json
    ```
 
    Running it again updates names and roles; it does not change existing passwords.
 
-Roles: `parent` and `student` see only their own children or themselves; `staff` see their own classes and can mark attendance, enter marks and post notices; `admin` (the office) also records fee payments and approves leave.
+Roles: `parent` and `student` see only their own children or themselves; `staff` see only assigned classes/sections and can mark attendance, enter marks and post notices (they cannot read fees); `admin` (the office) sees fees and payments, approves leave, and manages people and enquiries.
 
 ## 4. Add school data
 
@@ -67,9 +69,9 @@ In **Authentication → URL Configuration**, set the Site URL to the address the
 
 ## Things to know
 
-- **Online fee payment** is not built in. In live mode the Fees page links to the school's existing payment page (`dpsvaranasi.com/payment`). The office records payments with the "Record payment" button.
+- **Online fee payment** runs on this platform. If `PAYMENTS_ENABLED` is not true, parents are asked to pay at the school office. When it is enabled, Razorpay orders are created by the `payments` function and confirmed by the signed webhook. The office can still record counter payments.
 - **Password resets** are done by the office in the portal (**Accounts & sign-ins → Reset password**), which gives a new random password to hand over. Accounts can be switched off there too, for example when a student leaves.
-- **Admission enquiries:** the `enquiries` table accepts inserts from anyone, as a contact form should, but the website's form is not sending to it yet (it points people to admission.dpsvaranasi.com). When it is wired up, watch the table for spam and add a captcha (for example Cloudflare Turnstile) before advertising the form widely.
+- **Admission enquiries:** the public form writes to the `enquiries` table (anonymous insert only). The office reads and updates them under **Enquiries**. Watch the table for spam and add a captcha (for example Cloudflare Turnstile) before advertising the form widely.
 - **Sign-in emails** are always `<user id>@ACCOUNT_EMAIL_DOMAIN` (lower case). They are never real mailboxes and are never shown to anyone; the database no longer answers "does this User ID exist?" to visitors.
 - **Audit log:** every change to school records is logged with who and when (Audit log & backup). Nobody can edit or delete the log from the portal.
 - **Backups:** see `docs/BACKUPS.md`. The free plan has no restorable backups; download the weekly backup from the portal and consider the Pro plan.

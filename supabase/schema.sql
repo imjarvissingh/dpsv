@@ -5,8 +5,9 @@
 -- Roles (profiles.role):
 --   parent   sees only the children linked to them in `guardians`
 --   student  sees only their own record
---   staff    sees the whole school, marks attendance, enters marks, posts notices, applies for leave
---   admin    staff plus: records fee payments, approves leave, manages people and classes
+--   staff    sees only assigned classes/sections (class teacher or staff_classes), marks attendance and
+--            enters marks for those classes, posts notices, applies for leave. Cannot read fee records.
+--   admin    office: all classes, fee records and payments, leave approval, people and classes
 --
 -- Every table has row level security on. The browser only ever holds the public "anon" key,
 -- so these policies are what keeps one family's data away from another.
@@ -64,6 +65,13 @@ create table if not exists public.staff (
   earned_leave  integer not null default 0
 );
 
+-- Extra class/section assignments beyond class_teacher (subject teachers, co-teachers).
+create table if not exists public.staff_classes (
+  staff_id   uuid not null references public.profiles (id) on delete cascade,
+  class_id   text not null references public.classes (id) on delete cascade,
+  primary key (staff_id, class_id)
+);
+
 -- ---------- school day ----------
 create table if not exists public.attendance (
   student_id  text not null references public.students (id) on delete cascade,
@@ -115,6 +123,29 @@ create table if not exists public.fee_instalments (
   recorded_by uuid references public.profiles (id),
   unique (student_id, term)
 );
+
+-- Online fee payments (Razorpay). Rows are written by the payments Edge Function (service role).
+create table if not exists public.payments (
+  id                  bigint generated always as identity primary key,
+  instalment_id       bigint not null references public.fee_instalments (id) on delete restrict,
+  student_id          text not null references public.students (id) on delete cascade,
+  amount              integer not null check (amount > 0),
+  currency            text not null default 'INR',
+  provider            text not null default 'razorpay',
+  provider_order_id   text unique,
+  provider_payment_id text,
+  status              text not null default 'created'
+                      check (status in ('created', 'pending', 'captured', 'failed', 'cancelled')),
+  created_at          timestamptz not null default now(),
+  updated_at          timestamptz not null default now(),
+  recorded_by         uuid references public.profiles (id)
+);
+
+-- At most one open Razorpay order per instalment (captured/failed/cancelled rows may repeat).
+create unique index if not exists payments_one_open_per_instalment
+  on public.payments (instalment_id)
+  where status in ('created', 'pending');
+
 
 -- ---------- results ----------
 create table if not exists public.marks (
@@ -194,6 +225,19 @@ $$;
 create or replace function public.my_class_ids() returns setof text
 language sql stable security definer set search_path = public as $$
   select distinct class_id from public.students where id in (select public.my_student_ids())
+$$;
+
+-- Classes a staff member is assigned to: class teacher or an explicit staff_classes row.
+create or replace function public.my_staff_class_ids() returns setof text
+language sql stable security definer set search_path = public as $$
+  select id from public.classes where class_teacher = auth.uid()
+  union
+  select class_id from public.staff_classes where staff_id = auth.uid()
+$$;
+
+create or replace function public.my_staff_student_ids() returns setof text
+language sql stable security definer set search_path = public as $$
+  select id from public.students where class_id in (select public.my_staff_class_ids())
 $$;
 
 -- Sign-in by User ID: the login page sends a User ID, Supabase Auth needs an email.
@@ -276,6 +320,8 @@ alter table public.marks            enable row level security;
 alter table public.notices          enable row level security;
 alter table public.leave_requests   enable row level security;
 alter table public.enquiries        enable row level security;
+alter table public.staff_classes    enable row level security;
+alter table public.payments         enable row level security;
 
 -- Drop and recreate every policy so a re-run matches this file exactly.
 do $$ declare r record; begin
@@ -291,23 +337,27 @@ create policy profiles_read on public.profiles for select to authenticated
 create policy profiles_admin on public.profiles for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- classes and timetables: families see their own classes, staff see all
+-- classes and timetables: families see their own; staff see assigned classes only; office sees all
 create policy classes_read on public.classes for select to authenticated
-  using (public.is_staff() or id in (select public.my_class_ids()));
+  using (public.is_admin() or id in (select public.my_class_ids())
+         or id in (select public.my_staff_class_ids()));
 create policy classes_admin on public.classes for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 create policy timetable_read on public.timetable for select to authenticated
-  using (public.is_staff() or class_id in (select public.my_class_ids()));
+  using (public.is_admin() or class_id in (select public.my_class_ids())
+         or class_id in (select public.my_staff_class_ids()));
 create policy timetable_admin on public.timetable for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- students and guardians
+-- students and guardians: families see their own; staff see assigned classes only
 create policy students_read on public.students for select to authenticated
-  using (public.is_staff() or id in (select public.my_student_ids()));
+  using (public.is_admin() or id in (select public.my_student_ids())
+         or id in (select public.my_staff_student_ids()));
 create policy students_admin on public.students for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 create policy guardians_read on public.guardians for select to authenticated
-  using (public.is_staff() or parent_id = auth.uid());
+  using (public.is_admin() or parent_id = auth.uid()
+         or student_id in (select public.my_staff_student_ids()));
 create policy guardians_admin on public.guardians for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
@@ -316,39 +366,59 @@ create policy staff_read on public.staff for select to authenticated using (publ
 create policy staff_admin on public.staff for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- attendance: families read their own, staff read and mark
+-- attendance: families read their own; staff read and mark only assigned classes
 create policy attendance_read on public.attendance for select to authenticated
-  using (public.is_staff() or student_id in (select public.my_student_ids()));
-create policy attendance_insert on public.attendance for insert to authenticated with check (public.is_staff());
+  using (public.is_admin() or student_id in (select public.my_student_ids())
+         or student_id in (select public.my_staff_student_ids()));
+create policy attendance_insert on public.attendance for insert to authenticated
+  with check (public.is_admin() or student_id in (select public.my_staff_student_ids()));
 create policy attendance_update on public.attendance for update to authenticated
-  using (public.is_staff()) with check (public.is_staff());
+  using (public.is_admin() or student_id in (select public.my_staff_student_ids()))
+  with check (public.is_admin() or student_id in (select public.my_staff_student_ids()));
 
 create policy holidays_read on public.holidays for select to authenticated using (true);
 create policy holidays_admin on public.holidays for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- homework: families read their classes, staff set it
+-- homework: families read their classes; staff set it only for assigned classes
 create policy homework_read on public.homework for select to authenticated
-  using (public.is_staff() or class_id in (select public.my_class_ids()));
+  using (public.is_admin() or class_id in (select public.my_class_ids())
+         or class_id in (select public.my_staff_class_ids()));
 create policy homework_write on public.homework for all to authenticated
-  using (public.is_staff()) with check (public.is_staff());
+  using (public.is_admin() or class_id in (select public.my_staff_class_ids()))
+  with check (public.is_admin() or class_id in (select public.my_staff_class_ids()));
 create policy homework_status_read on public.homework_status for select to authenticated
-  using (public.is_staff() or student_id in (select public.my_student_ids()));
+  using (public.is_admin() or student_id in (select public.my_student_ids())
+         or student_id in (select public.my_staff_student_ids()));
 create policy homework_status_write on public.homework_status for all to authenticated
-  using (public.is_staff()) with check (public.is_staff());
+  using (public.is_admin() or student_id in (select public.my_staff_student_ids()))
+  with check (public.is_admin() or student_id in (select public.my_staff_student_ids()));
 
--- fees: families read their own; payments only through record_fee_payment() or by an admin
+-- fees: only the office and the student's own family. Staff (teachers) cannot read fees.
 create policy fees_read on public.fee_instalments for select to authenticated
-  using (public.is_staff() or student_id in (select public.my_student_ids()));
+  using (public.is_admin() or student_id in (select public.my_student_ids()));
 create policy fees_admin on public.fee_instalments for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- marks: families read their own, staff enter them
+create policy payments_read on public.payments for select to authenticated
+  using (public.is_admin() or student_id in (select public.my_student_ids()));
+-- Inserts and status changes are done by the payments Edge Function with the service role.
+
+create policy staff_classes_read on public.staff_classes for select to authenticated
+  using (public.is_admin() or staff_id = auth.uid()
+         or class_id in (select public.my_staff_class_ids()));
+create policy staff_classes_admin on public.staff_classes for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- marks: families read their own; staff enter them only for assigned classes
 create policy marks_read on public.marks for select to authenticated
-  using (public.is_staff() or student_id in (select public.my_student_ids()));
-create policy marks_insert on public.marks for insert to authenticated with check (public.is_staff());
+  using (public.is_admin() or student_id in (select public.my_student_ids())
+         or student_id in (select public.my_staff_student_ids()));
+create policy marks_insert on public.marks for insert to authenticated
+  with check (public.is_admin() or student_id in (select public.my_staff_student_ids()));
 create policy marks_update on public.marks for update to authenticated
-  using (public.is_staff()) with check (public.is_staff());
+  using (public.is_admin() or student_id in (select public.my_staff_student_ids()))
+  with check (public.is_admin() or student_id in (select public.my_staff_student_ids()));
 
 -- notices: public ones are readable by anyone (the website shows them), staff post
 create policy notices_public on public.notices for select to anon, authenticated using (is_public or auth.uid() is not null);
@@ -361,11 +431,11 @@ create policy leave_insert on public.leave_requests for insert to authenticated 
 create policy leave_decide on public.leave_requests for update to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- enquiries: anyone may submit a new one; only staff can read and follow up
+-- enquiries: anyone may submit a new one; only the office can read and follow up
 create policy enquiries_submit on public.enquiries for insert to anon, authenticated with check (status = 'new');
-create policy enquiries_read on public.enquiries for select to authenticated using (public.is_staff());
+create policy enquiries_read on public.enquiries for select to authenticated using (public.is_admin());
 create policy enquiries_update on public.enquiries for update to authenticated
-  using (public.is_staff()) with check (public.is_staff());
+  using (public.is_admin()) with check (public.is_admin());
 
 -- ---------- grants ----------
 grant usage on schema public to anon, authenticated;
@@ -377,4 +447,5 @@ revoke all on function public.record_fee_payment(text) from public, anon;
 grant execute on function public.record_fee_payment(text) to authenticated;
 grant execute on function public.login_email(text) to anon, authenticated;
 grant execute on function public.my_role(), public.is_staff(), public.is_admin(),
-  public.my_student_ids(), public.my_class_ids() to authenticated;
+  public.my_student_ids(), public.my_class_ids(),
+  public.my_staff_class_ids(), public.my_staff_student_ids() to authenticated;

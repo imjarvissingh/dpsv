@@ -7,7 +7,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 
 const OUT = "dist";
-const PARTS = ["index.html", "privacy.html", "terms.html", "portal", "css", "js", "assets"];
+const PARTS = ["index.html", "privacy.html", "terms.html", "404.html", "error.html", "disclosures.html", "brochure.html", "portal", "css", "js", "assets"];
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT);
@@ -30,10 +30,21 @@ if (url || key) {
   if (!url || !key) throw new Error("Set both SUPABASE_URL and SUPABASE_ANON_KEY, or neither.");
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)) throw new Error("SUPABASE_URL should look like https://xxxx.supabase.co");
   if (isSecretKey(key)) throw new Error("SUPABASE_ANON_KEY is a secret (service_role) key. Use the anon / publishable key; the secret key must never reach the browser.");
-  if (!/^[a-z0-9.-]+\.[a-z]+$/.test(domain)) throw new Error("ACCOUNT_EMAIL_DOMAIN should be a domain such as portal.dpsvaranasi.com");
+  if (!/^[a-z0-9.-]+\.[a-z]+$/.test(domain)) throw new Error("ACCOUNT_EMAIL_DOMAIN should be a domain such as portal.example.school");
+  const paymentsEnabled = (process.env.PAYMENTS_ENABLED || "").toLowerCase() === "true";
+  const razorpayKeyId = (process.env.RAZORPAY_KEY_ID || "").trim();
+  if (paymentsEnabled && !razorpayKeyId) {
+    throw new Error("PAYMENTS_ENABLED is true, but RAZORPAY_KEY_ID is missing. The secret key must stay in Edge Function secrets, not here.");
+  }
+  const config = {
+    supabaseUrl: url,
+    supabaseAnonKey: key,
+    accountEmailDomain: domain,
+    payments: { enabled: paymentsEnabled && !!razorpayKeyId, razorpayKeyId: paymentsEnabled ? razorpayKeyId : "" }
+  };
   await writeFile(`${OUT}/js/config.js`,
-    "// Written at build time from the SUPABASE_URL, SUPABASE_ANON_KEY and ACCOUNT_EMAIL_DOMAIN environment variables.\n" +
-    "window.DPSV_CONFIG = " + JSON.stringify({ supabaseUrl: url, supabaseAnonKey: key, accountEmailDomain: domain }, null, 2) + ";\n");
+    "// Written at build time from environment variables. Never commit real keys.\n" +
+    "window.DPSV_CONFIG = " + JSON.stringify(config, null, 2) + ";\n");
 
   // Live site: no demo layer, no demo banners or demo sign-in hints anywhere.
   await rm(`${OUT}/js/portal-data.js`, { force: true });
