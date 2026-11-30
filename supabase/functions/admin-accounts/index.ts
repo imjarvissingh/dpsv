@@ -56,6 +56,15 @@ function newPassword(): string {
 }
 const emailFor = (loginId: string) => `${loginId.toLowerCase()}@${DOMAIN}`;
 
+async function linkProfile(admin: ReturnType<typeof createClient>, userId: string, role: string, loginId: string) {
+  if (role === "staff" || role === "admin") {
+    await admin.from("staff").upsert({ profile_id: userId }, { onConflict: "profile_id", ignoreDuplicates: true });
+  }
+  if (role === "student") {
+    await admin.from("students").update({ profile_id: userId }).eq("id", loginId).is("profile_id", null);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
   if (req.method !== "POST") return reply(req, { error: "Use POST" }, 405);
@@ -104,10 +113,14 @@ Deno.serve(async (req) => {
           if (!full_name || full_name.length > 100) throw new Error("Full name is required (up to 100 characters).");
           if (phone && !PHONE_RE.test(phone)) throw new Error("Phone must be a 10-digit Indian mobile number.");
           if (password && password.length < 10) throw new Error("Passwords must be at least 10 characters.");
-          const { data: existing } = await admin.from("profiles").select("id").eq("login_id", login_id).maybeSingle();
+          const { data: existing } = await admin.from("profiles").select("id, role").eq("login_id", login_id).maybeSingle();
           if (existing) {
+            if (existing.id === me.id && role !== existing.role) {
+              throw new Error("You cannot change your own role.");
+            }
             const { error } = await admin.from("profiles").update({ full_name, phone, role }).eq("id", existing.id);
             if (error) throw new Error(error.message);
+            await linkProfile(admin, existing.id, role, login_id);
             results.push({ login_id, ok: true, created: false });
             continue;
           }
@@ -116,8 +129,7 @@ Deno.serve(async (req) => {
           if (ce || !cu?.user) throw new Error(ce?.message || "Could not create the sign-in.");
           const { error: pe } = await admin.from("profiles").insert({ id: cu.user.id, login_id, role, full_name, phone });
           if (pe) { await admin.auth.admin.deleteUser(cu.user.id); throw new Error(pe.message); }
-          if (role === "staff" || role === "admin") await admin.from("staff").upsert({ profile_id: cu.user.id }, { onConflict: "profile_id", ignoreDuplicates: true });
-          if (role === "student") await admin.from("students").update({ profile_id: cu.user.id }).eq("id", login_id).is("profile_id", null);
+          await linkProfile(admin, cu.user.id, role, login_id);
           results.push({ login_id, ok: true, created: true, password });
         } catch (e) {
           results.push({ login_id, ok: false, error: (e as Error).message });

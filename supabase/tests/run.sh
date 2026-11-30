@@ -6,10 +6,18 @@ BIN=${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)
 DATA=$(mktemp -d)
 PORT=${PG_PORT:-55432}
 RUN_AS=()
+started=0
+cleanup() {
+  if [ "$started" = 1 ]; then
+    "${RUN_AS[@]}" "$BIN/pg_ctl" -D "$DATA" stop -m immediate >/dev/null 2>&1 || true
+  fi
+  rm -rf "$DATA" || true
+}
+trap cleanup EXIT
 if [ "$(id -u)" = 0 ]; then chown -R postgres "$DATA"; RUN_AS=(runuser -u postgres --); fi
 "${RUN_AS[@]}" "$BIN/initdb" -D "$DATA" -A trust -U postgres >/dev/null
-"${RUN_AS[@]}" "$BIN/pg_ctl" -D "$DATA" -o "-p $PORT -k $DATA" -l "$DATA/log" start >/dev/null
-trap '"${RUN_AS[@]}" "$BIN/pg_ctl" -D "$DATA" stop -m immediate >/dev/null; rm -rf "$DATA"' EXIT
+"${RUN_AS[@]}" "$BIN/pg_ctl" -D "$DATA" -o "-p $PORT -k $DATA -c listen_addresses=" -l "$DATA/log" start >/dev/null
+started=1
 PSQL=("$BIN/psql" -h "$DATA" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -c 'create database erp'
 "${PSQL[@]}" -d erp -f supabase/tests/supabase_stub.sql

@@ -30,6 +30,10 @@ function timingSafeEqual(a: string, b: string): boolean {
   return out === 0;
 }
 
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Use POST", { status: 405 });
   const secret = (Deno.env.get("RAZORPAY_WEBHOOK_SECRET") || "").trim();
@@ -54,37 +58,60 @@ Deno.serve(async (req) => {
   if (eventName === "payment.captured" || eventName === "order.paid") {
     const orderId = entity.order_id || entity.id;
     const paymentId = entity.id && String(entity.id).startsWith("pay_") ? entity.id : entity.payment_id || null;
-    if (!orderId) return new Response(JSON.stringify({ ok: true, ignored: true }), { headers: { "Content-Type": "application/json" } });
+    if (!orderId) return json({ ok: true, ignored: true });
 
-    const { data: row } = await admin.from("payments").select("id, instalment_id, status").eq("provider_order_id", orderId).maybeSingle();
-    if (!row) return new Response(JSON.stringify({ ok: true, ignored: "unknown order" }), { headers: { "Content-Type": "application/json" } });
-    if (row.status === "captured") return new Response(JSON.stringify({ ok: true, already: true }), { headers: { "Content-Type": "application/json" } });
+    const { data: row, error: le } = await admin.from("payments")
+      .select("id, instalment_id, status, amount")
+      .eq("provider_order_id", orderId)
+      .maybeSingle();
+    if (le) return json({ error: "payment lookup failed" }, 500);
+    if (!row) return json({ ok: true, ignored: "unknown order" });
 
-    await admin.from("payments").update({
-      status: "captured",
-      provider_payment_id: paymentId,
-      updated_at: new Date().toISOString(),
-    }).eq("id", row.id);
+    const capturedPaise = Number(entity.amount);
+    const capturedRupees = Number.isFinite(capturedPaise) && capturedPaise > 0
+      ? capturedPaise / 100
+      : Number(row.amount);
 
-    const { data: inst } = await admin.from("fee_instalments").select("id, paid_on").eq("id", row.instalment_id).maybeSingle();
-    if (inst && !inst.paid_on) {
-      const receipt = "RCPT-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + inst.id;
-      await admin.from("fee_instalments").update({ paid_on: new Date().toISOString().slice(0, 10), receipt_no: receipt }).eq("id", inst.id).is("paid_on", null);
+    if (row.status !== "captured") {
+      const { error: ue } = await admin.from("payments").update({
+        status: "captured",
+        provider_payment_id: paymentId,
+        updated_at: new Date().toISOString(),
+      }).eq("id", row.id);
+      if (ue) return json({ error: "payment update failed" }, 500);
     }
-    return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json" } });
+
+    const { data: inst, error: ie } = await admin.from("fee_instalments")
+      .select("id, paid_on, amount")
+      .eq("id", row.instalment_id)
+      .maybeSingle();
+    if (ie) return json({ error: "instalment lookup failed" }, 500);
+    if (inst && !inst.paid_on) {
+      if (capturedRupees + 1e-9 < Number(inst.amount)) {
+        return json({ ok: true, underpaid: true, captured: capturedRupees, due: inst.amount });
+      }
+      const receipt = "RCPT-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + inst.id;
+      const { error: se } = await admin.from("fee_instalments")
+        .update({ paid_on: new Date().toISOString().slice(0, 10), receipt_no: receipt })
+        .eq("id", inst.id)
+        .is("paid_on", null);
+      if (se) return json({ error: "instalment update failed" }, 500);
+    }
+    return json({ ok: true });
   }
 
   if (eventName === "payment.failed") {
     const orderId = entity.order_id;
     if (orderId) {
-      await admin.from("payments").update({
+      const { error: fe } = await admin.from("payments").update({
         status: "failed",
         provider_payment_id: entity.id || null,
         updated_at: new Date().toISOString(),
       }).eq("provider_order_id", orderId).in("status", ["created", "pending"]);
+      if (fe) return json({ error: "payment update failed" }, 500);
     }
-    return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json" } });
+    return json({ ok: true });
   }
 
-  return new Response(JSON.stringify({ ok: true, ignored: eventName }), { headers: { "Content-Type": "application/json" } });
+  return json({ ok: true, ignored: eventName });
 });

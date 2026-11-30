@@ -56,7 +56,7 @@ Add the domain in Vercel **Settings → Domains** and create the DNS record show
 
 ### GitHub Pages (optional)
 
-`.github/workflows/pages.yml` can publish the same build when started by hand. Prefer repository **secrets** (not variables) if you ever store a key there; the anon key is meant to be public, but a secret key must never be used in this workflow.
+`.github/workflows/pages.yml` can publish the same build when started by hand. The workflow reads repository **variables** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and optionally `ACCOUNT_EMAIL_DOMAIN` — not `secrets.*`. The anon key is publishable; never put the service role key in this workflow. If you use a custom sign-in domain, set the `ACCOUNT_EMAIL_DOMAIN` variable so the Pages build matches the accounts you created.
 
 ## Live mode with Supabase
 

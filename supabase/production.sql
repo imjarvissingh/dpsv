@@ -106,6 +106,9 @@ do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'marks_exam_length') then
     alter table public.marks add constraint marks_exam_length check (length(exam) between 1 and 60 and length(subject) between 1 and 60) not valid;
   end if;
+  if not exists (select 1 from pg_constraint where conname = 'marks_finite') then
+    alter table public.marks add constraint marks_finite check (score = score and out_of = out_of) not valid;
+  end if;
   if not exists (select 1 from pg_constraint where conname = 'homework_subject_length') then
     alter table public.homework add constraint homework_subject_length check (length(subject) between 1 and 60) not valid;
   end if;
@@ -287,6 +290,11 @@ begin
           returning (xmax = 0) into was_insert;
 
         elsif p_kind = 'marks' then
+          if (r->>'score')::numeric <> (r->>'score')::numeric
+             or (r->>'out_of')::numeric <> (r->>'out_of')::numeric
+             or (r->>'out_of')::numeric <= 0 then
+            raise exception 'marks must be ordinary numbers and out_of must be greater than 0';
+          end if;
           insert into marks (student_id, exam, subject, score, out_of)
           values (upper(r->>'student_id'), r->>'exam', r->>'subject', (r->>'score')::numeric, (r->>'out_of')::numeric)
           on conflict (student_id, exam, subject) do update set score = excluded.score, out_of = excluded.out_of

@@ -13,6 +13,7 @@
 // The service role key bypasses all security rules: keep it out of git and out of js/config.js.
 
 import { readFile } from "node:fs/promises";
+import { randomBytes } from "node:crypto";
 
 const url = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -21,6 +22,10 @@ const file = process.argv[2];
 
 if (!url || !key || !file) {
   console.error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, and pass the accounts JSON file.");
+  process.exit(1);
+}
+if (!/^https:\/\//i.test(url)) {
+  console.error("SUPABASE_URL must be an https:// address.");
   process.exit(1);
 }
 
@@ -49,7 +54,7 @@ for (const a of accounts) {
     const generated = !password;
     if (generated) {
       const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-      const bytes = crypto.getRandomValues(new Uint8Array(12));
+      const bytes = randomBytes(12);
       password = "Dps-" + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
     }
     const email = (a.email || `${a.login_id.toLowerCase()}@${domain}`).toLowerCase();
@@ -58,7 +63,8 @@ for (const a of accounts) {
       method: "POST", headers,
       body: JSON.stringify({ email, password, email_confirm: true }),
     });
-    if (r.ok) id = (await r.json()).id;
+    let createdAuth = false;
+    if (r.ok) { id = (await r.json()).id; createdAuth = true; }
     else {
       const body = await r.text();
       if (r.status !== 422 && !/already/i.test(body)) throw new Error("create: " + r.status + " " + body);
@@ -71,7 +77,13 @@ for (const a of accounts) {
       body: JSON.stringify({ id, login_id: a.login_id.toUpperCase(), role: a.role, full_name: a.full_name || a.login_id, phone: a.phone || null }),
     });
     if (!p.ok) throw new Error("profile: " + p.status + " " + (await p.text()));
-    console.log("ok  ", a.login_id, a.role, generated ? "first password (store privately, do not commit): " + password : "(existing password kept if the account already existed)");
+    if (createdAuth && generated) {
+      console.log("ok  ", a.login_id, a.role, "first password (store privately, do not commit): " + password);
+    } else if (createdAuth) {
+      console.log("ok  ", a.login_id, a.role, "(password as provided in the file)");
+    } else {
+      console.log("ok  ", a.login_id, a.role, "(existing account reused; password unchanged — use an explicit reset if you need a new one)");
+    }
     ok++;
   } catch (e) {
     console.error("fail", a.login_id, e.message);

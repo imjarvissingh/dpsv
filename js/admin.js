@@ -9,7 +9,7 @@
 
   window.PortalAdmin = function (ui) {
     var sb = PortalAPI.raw.sb, check = PortalAPI.raw.check;
-    var esc = ui.esc, card = ui.card, toast = ui.toast, $ = ui.$, $$ = ui.$$, later = ui.later, view = ui.view;
+    var esc = ui.esc, card = ui.card, toast = ui.toast, $ = ui.$, $$ = ui.$$, view = ui.view;
     var isAdmin = !!ui.session.canAdmin;
     var nav = [["homework", "Homework", "book"]];
     var views = {};
@@ -51,11 +51,20 @@
     }
     function toCSV(cols, rows) { return "﻿" + [cols.join(",")].concat(rows.map(function (r) { return cols.map(function (c) { return csvCell(r[c]); }).join(","); })).join("\r\n"); }
     // Pages through a whole table (PostgREST returns at most 1000 rows per request).
+    var PAGE_ORDER = {
+      profiles: ["id"], classes: ["id"], students: ["id"], guardians: ["parent_id", "student_id"],
+      staff: ["profile_id"], staff_classes: ["staff_id", "class_id"], attendance: ["student_id", "day"],
+      holidays: ["day"], homework: ["id"], homework_status: ["homework_id", "student_id"],
+      timetable: ["class_id", "weekday"], fee_instalments: ["id"], payments: ["id"],
+      marks: ["student_id", "exam", "subject"], notices: ["id"], leave_requests: ["id"],
+      enquiries: ["id"], import_batches: ["id"], audit_log: ["id"]
+    };
     function fetchAll(tbl, select, order) {
       var out = [], size = 1000;
+      var cols = order ? (Array.isArray(order) ? order : [order]) : (PAGE_ORDER[tbl] || ["id"]);
       function page(from) {
         var q = sb.from(tbl).select(select || "*").range(from, from + size - 1);
-        if (order) q = q.order(order);
+        cols.forEach(function (c) { q = q.order(c); });
         return q.then(check).then(function (r) { out = out.concat(r); return r.length === size ? page(from + size) : out; });
       }
       return page(0);
@@ -86,6 +95,7 @@
        ====================================================================== */
     var hwState = { classKey: "" };
     views.homework = function () {
+      var later = ui.laterFor();
       ui.setTitle("Homework", "Set work for a class; parents and students see it straight away");
       var classes = ui.classes();
       if (!classes.length) return Promise.resolve(card("Homework", '<p class="empty">No classes yet. An administrator adds them under Classes & timetable.</p>'));
@@ -132,6 +142,7 @@
 
     /* ---------- Enquiries (admin) ---------- */
     views.enquiries = function () {
+      var later = ui.laterFor();
       ui.setTitle("Admission enquiries", "Enquiries sent from the public website");
       var filter = (ui.hash && 0) || "";
       return sb.from("enquiries").select("*").order("created_at", { ascending: false }).limit(200).then(check).then(function (rows) {
@@ -188,6 +199,7 @@
        ====================================================================== */
     var stState = { q: "", cls: "", inactive: false, edit: null };
     views["manage-students"] = function () {
+      var later = ui.laterFor();
       ui.setTitle("Manage students", "Add, correct or deactivate student records and link parents");
       return fetchAll("students", "id, full_name, class_id, roll_no, admission_no, active", "id").then(function (all) {
         var classes = ui.classes();
@@ -326,6 +338,7 @@
        ====================================================================== */
     var clState = { edit: null, tt: "" };
     views.classes = function () {
+      var later = ui.laterFor();
       ui.setTitle("Classes & timetable", "Sections, fees, subjects, class teachers, timetables and holidays");
       var sessionStart = (function () { var d = new Date(); return (d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1) + "-04-01"; })();
       return Promise.all([
@@ -434,6 +447,7 @@
        ====================================================================== */
     var feeState = { student: "" };
     views["fee-setup"] = function () {
+      var later = ui.laterFor();
       ui.setTitle("Fee setup", "Create instalments, correct amounts and record counter payments");
       var classForm = card("Add an instalment to a whole class",
         '<form id="fc-form" novalidate><div class="grid grid-2">' +
@@ -508,6 +522,7 @@
        ====================================================================== */
     var acState = { role: "", q: "" };
     views.accounts = function () {
+      var later = ui.laterFor();
       ui.setTitle("Accounts & sign-ins", "Create sign-ins, reset passwords and switch accounts off");
       return Promise.all([
         fetchAll("profiles", "id, login_id, role, full_name, phone", "login_id"),
@@ -684,6 +699,7 @@
 
     var imp = { kind: "students", file: "", rows: [], report: null, phase: "" };
     views["import"] = function () {
+      var later = ui.laterFor();
       ui.setTitle("Bulk import", "Bring in past records from spreadsheets, safely");
       return sb.from("import_batches").select("at, kind, file_name, total, inserted, updated, profiles:imported_by(login_id)").order("at", { ascending: false }).limit(15).then(check).then(function (hist) {
         var t = TYPES[imp.kind];
@@ -741,14 +757,15 @@
     }
     function stripLine(r) { var o = {}; for (var k in r) if (k !== "__line") o[k] = r[k]; return o; }
     function runServer(commit) {
-      var size = imp.kind === "accounts" ? 100 : 1000;
-      var parts = chunks(imp.rows, size), agg = { inserted: 0, updated: 0, errors: [], done: 0, passwords: [] };
+      var kind = imp.kind, file = imp.file, rows = imp.rows;
+      var size = kind === "accounts" ? 100 : 1000;
+      var parts = chunks(rows, size), agg = { inserted: 0, updated: 0, errors: [], done: 0, passwords: [] };
       function step(i) {
         if (i >= parts.length) return Promise.resolve(agg);
-        imp.phase = (commit ? "Importing" : "Checking") + " rows " + (i * size + 1) + " to " + Math.min((i + 1) * size, imp.rows.length) + " of " + imp.rows.length + "…";
+        imp.phase = (commit ? "Importing" : "Checking") + " rows " + (i * size + 1) + " to " + Math.min((i + 1) * size, rows.length) + " of " + rows.length + "…";
         renderReport();
         var part = parts[i], p;
-        if (imp.kind === "accounts") {
+        if (kind === "accounts") {
           p = commit ? PortalAPI.accounts({ action: "create", accounts: part.map(stripLine) }).then(function (r) {
                 r.results.forEach(function (x, j) {
                   if (!x.ok) agg.errors.push({ line: part[j].__line, message: x.error });
@@ -760,7 +777,7 @@
                 part.forEach(function (x) { if (have[x.login_id]) agg.updated++; else agg.inserted++; });
               });
         } else {
-          p = sb.rpc("import_rows", { p_kind: imp.kind, p_rows: part.map(stripLine), p_commit: commit, p_file_name: imp.file }).then(check).then(function (r) {
+          p = sb.rpc("import_rows", { p_kind: kind, p_rows: part.map(stripLine), p_commit: commit, p_file_name: file }).then(check).then(function (r) {
             agg.inserted += r.inserted; agg.updated += r.updated;
             r.errors.forEach(function (x) { agg.errors.push({ line: part[x.row - 1].__line, message: x.message }); });
             if (commit && !r.committed) throw Object.assign(new Error("stopped"), { partial: true });
@@ -794,7 +811,9 @@
       var errs = rep.local.length ? rep.local : rep.server ? rep.server.errors : [];
       if (imp.phase) html += '<div class="alert alert-info" role="status">' + esc(imp.phase) + "</div>";
       if (errs.length) {
-        html += '<div class="alert alert-error" role="alert"><strong>' + errs.length + " row" + (errs.length > 1 ? "s need" : " needs") + " fixing.</strong> Nothing has been imported. Correct the file and pick it again.</div>" +
+        var alreadySaved = rep.committed && (rep.committed.inserted || rep.committed.updated || (rep.committed.passwords && rep.committed.passwords.length));
+        html += '<div class="alert alert-error" role="alert"><strong>' + errs.length + " row" + (errs.length > 1 ? "s need" : " needs") + " fixing.</strong> " +
+          (alreadySaved ? "Earlier rows in this file were saved. Download the sign-in sheet below if accounts were created, then correct the rest and import again (re-importing is safe)." : "Nothing has been imported. Correct the file and pick it again.") + "</div>" +
           table(["Line", "Problem"], errs.slice(0, 100).map(function (e) { return '<tr><td class="num">' + e.line + "</td><td>" + esc(e.message) + "</td></tr>"; })) +
           (errs.length > 100 ? '<p class="muted" style="font-size:14px">First 100 shown.</p>' : "") +
           '<button class="btn btn-ghost" type="button" id="im-errcsv" style="margin-top:8px">Download the problem list</button>';
@@ -814,8 +833,12 @@
         e.target.disabled = true;
         runServer(true).then(function (agg) {
           imp.phase = "";
-          if (agg.errors.length) { rep.server = agg; rep.server.errors.unshift({ line: 0, message: "Stopped after " + agg.done + " of " + chunks(imp.rows, imp.kind === "accounts" ? 100 : 1000).length + " parts. Earlier parts were saved; re-importing the corrected file is safe." }); }
-          else rep.committed = agg;
+          if (agg.errors.length) {
+            rep.server = agg;
+            var partsN = chunks(imp.rows, imp.kind === "accounts" ? 100 : 1000).length;
+            rep.server.errors.unshift({ line: 0, message: "Stopped after " + agg.done + " of " + partsN + " parts. Earlier parts were saved; re-importing the corrected file is safe." });
+            if (agg.inserted || agg.updated || agg.passwords.length) rep.committed = agg;
+          } else rep.committed = agg;
           renderReport();
         }, function (er) { imp.phase = ""; e.target.disabled = false; showErr("im-err", er.message); renderReport(); });
       });
@@ -825,8 +848,9 @@
        Audit log and backup (admin)
        ====================================================================== */
     var auState = { table: "" };
-    var BACKUP_TABLES = ["profiles", "classes", "students", "guardians", "staff", "attendance", "holidays", "homework", "homework_status", "timetable", "fee_instalments", "marks", "notices", "leave_requests", "enquiries", "import_batches", "audit_log"];
+    var BACKUP_TABLES = ["profiles", "classes", "students", "guardians", "staff", "staff_classes", "attendance", "holidays", "homework", "homework_status", "timetable", "fee_instalments", "payments", "marks", "notices", "leave_requests", "enquiries", "import_batches", "audit_log"];
     views.audit = function () {
+      var later = ui.laterFor();
       ui.setTitle("Audit log & backup", "Who changed what, and a full copy of the school's records");
       var q = sb.from("audit_log").select("at, actor, table_name, op, row_key, old_row, new_row").order("at", { ascending: false }).limit(200);
       if (auState.table) q = q.eq("table_name", auState.table);

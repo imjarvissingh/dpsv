@@ -78,6 +78,31 @@ Deno.serve(async (req) => {
   if (!inst) return reply(req, { error: "That instalment was not found, or you do not have access to it." }, 404);
   if (inst.paid_on) return reply(req, { error: "This instalment is already paid." }, 409);
 
+  const { data: openRows, error: oe } = await admin.from("payments")
+    .select("id, amount, provider_order_id, status")
+    .eq("instalment_id", inst.id)
+    .in("status", ["created", "pending"]);
+  if (oe) return reply(req, { error: "Could not check existing payment attempts." }, 500);
+  const open = (openRows || []).find((r: { provider_order_id: string | null }) => r.provider_order_id);
+  if (open && open.amount === inst.amount) {
+    return reply(req, {
+      ok: true,
+      order_id: open.provider_order_id,
+      amount: inst.amount * 100,
+      currency: "INR",
+      key_id: cfg.keyId,
+      instalment_id: inst.id,
+      term: inst.term,
+    });
+  }
+  if (open) {
+    const { error: ce } = await admin.from("payments").update({
+      status: "cancelled",
+      updated_at: new Date().toISOString(),
+    }).eq("id", open.id).in("status", ["created", "pending"]);
+    if (ce) return reply(req, { error: "Could not replace an earlier payment attempt." }, 500);
+  }
+
   const receipt = ("inst-" + inst.id).slice(0, 40);
   const amountPaise = inst.amount * 100;
   const auth = btoa(cfg.keyId + ":" + cfg.keySecret);

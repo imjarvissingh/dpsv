@@ -141,6 +141,12 @@ create table if not exists public.payments (
   recorded_by         uuid references public.profiles (id)
 );
 
+-- At most one open Razorpay order per instalment (captured/failed/cancelled rows may repeat).
+create unique index if not exists payments_one_open_per_instalment
+  on public.payments (instalment_id)
+  where status in ('created', 'pending');
+
+
 -- ---------- results ----------
 create table if not exists public.marks (
   student_id  text not null references public.students (id) on delete cascade,

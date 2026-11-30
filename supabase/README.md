@@ -11,7 +11,7 @@ Without this, the portal runs as a demo that keeps sample data in each visitor's
 
 Open **SQL Editor → New query**, paste all of `supabase/schema.sql` and run it. Then do the same with `supabase/production.sql` (tighter access rules, audit log, bulk import). Both are safe to run again after an update; run them in that order.
 
-Then deploy the Edge Functions. They check the caller's session themselves (except the Razorpay webhook, which checks a signature). Set `ALLOWED_ORIGIN` (your site origin, no trailing slash) on `admin-accounts` and `payments`. Never put `service_role` or Razorpay secrets in git.
+Then deploy the Edge Functions. They check the caller's session themselves (except the Razorpay webhook, which checks a signature). Set `ALLOWED_ORIGIN` (your site origin, no trailing slash) on `admin-accounts` and `payments`. If you set `ACCOUNT_EMAIL_DOMAIN` when creating the first accounts (and in the Vercel build), set the **same** value on the `admin-accounts` function; otherwise later sign-ins created in the portal will use the default `portal.dpsvaranasi.invalid` and will not match the browser. Never put `service_role` or Razorpay secrets in git.
 
 ```sh
 supabase functions deploy admin-accounts --project-ref YOUR-PROJECT-REF --no-verify-jwt
