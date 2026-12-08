@@ -2,11 +2,11 @@
 -- migration, on a scratch database:  psql -v ON_ERROR_STOP=1 -f supabase/tests/t20_test.sql
 set role anon;
 insert into public.t20_registrations (ref, email, school_name, school_address, principal_name, coach_name, coach_whatsapp, coach_email,
-  manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations)
+  manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations, client_token_hash)
 values ('T20-ABC123', 'form@x.test', 'Test School', '1 Test Road', 'Test Principal', 'Test Coach', '9876543210', 'coach@x.test',
-  'Test Manager', '9876543211', 'Under 14', 13, true, true);
+  'Test Manager', '9876543211', 'Under 14', 13, true, true, '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
 do $$ begin
-  raise notice 'ok: visitor can submit a registration (payment details empty)';
+  raise notice 'ok: visitor can submit a registration (payment pending)';
   begin perform 1 from public.t20_registrations; raise exception 'FAILED: anon read registrations';
   exception when insufficient_privilege then raise notice 'ok: visitors cannot read registrations'; end;
   begin update public.t20_registrations set payment_status = 'paid'; raise exception 'FAILED: anon update';
@@ -17,28 +17,28 @@ do $$ begin
         raise exception 'FAILED: anon set payment_status';
   exception when insufficient_privilege then raise notice 'ok: visitors cannot set payment status'; end;
   begin insert into public.t20_registrations (ref, email, school_name, school_address, principal_name, coach_name, coach_whatsapp, coach_email,
-          manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations)
-        values ('T20-ABC125', 'a@x.test', 'S', 'A', 'P', 'C', '12345', 'c@x.test', 'M', '9876543210', 'Under 14', 11, true, true);
+          manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations, client_token_hash)
+        values ('T20-ABC125', 'a@x.test', 'S', 'A', 'P', 'C', '12345', 'c@x.test', 'M', '9876543210', 'Under 14', 11, true, true, '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
         raise exception 'FAILED: bad coach WhatsApp accepted';
   exception when check_violation then raise notice 'ok: invalid coach WhatsApp rejected'; end;
   begin insert into public.t20_registrations (ref, email, school_name, school_address, principal_name, coach_name, coach_whatsapp, coach_email,
-          manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations)
-        values ('T20-ABC126', 'a@x.test', 'S', 'A', 'P', 'C', '9876543210', 'c@x.test', 'M', '9876543210', 'Under 14', 16, true, true);
+          manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations, client_token_hash)
+        values ('T20-ABC126', 'a@x.test', 'S', 'A', 'P', 'C', '9876543210', 'c@x.test', 'M', '9876543210', 'Under 14', 16, true, true, '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
         raise exception 'FAILED: squad of 16 accepted';
   exception when check_violation then raise notice 'ok: squad size outside 11-15 rejected'; end;
   begin insert into public.t20_registrations (ref, email, school_name, school_address, principal_name, coach_name, coach_whatsapp, coach_email,
-          manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations)
-        values ('T20-ABC127', 'not-an-email', 'S', 'A', 'P', 'C', '9876543210', 'c@x.test', 'M', '9876543210', 'Under 14', 11, true, true);
+          manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations, client_token_hash)
+        values ('T20-ABC127', 'not-an-email', 'S', 'A', 'P', 'C', '9876543210', 'c@x.test', 'M', '9876543210', 'Under 14', 11, true, true, '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
         raise exception 'FAILED: bad email accepted';
   exception when check_violation then raise notice 'ok: invalid email rejected'; end;
   begin insert into public.t20_registrations (ref, email, school_name, school_address, principal_name, coach_name, coach_whatsapp, coach_email,
           manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations, payment_screenshot_url)
-        values ('T20-ABC128', 'a@x.test', 'S', 'A', 'P', 'C', '9876543210', 'c@x.test', 'M', '9876543210', 'Under 14', 11, true, true, 'javascript:alert(1)');
-        raise exception 'FAILED: non-http screenshot link accepted';
-  exception when check_violation then raise notice 'ok: non-http screenshot link rejected'; end;
+        values ('T20-ABC128', 'a@x.test', 'S', 'A', 'P', 'C', '9876543210', 'c@x.test', 'M', '9876543210', 'Under 14', 11, true, true, 'https://drive.google.com/x');
+        raise exception 'FAILED: visitor set payment details at insert';
+  exception when insufficient_privilege then raise notice 'ok: payment details cannot be set at registration (pay-first RPC only)'; end;
   begin insert into public.t20_registrations (ref, email, school_name, school_address, principal_name, coach_name, coach_whatsapp, coach_email,
-          manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations)
-        values ('T20-ABC123', 'a@x.test', 'S', 'A', 'P', 'C', '9876543210', 'c@x.test', 'M', '9876543210', 'Under 14', 11, true, true);
+          manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations, client_token_hash)
+        values ('T20-ABC123', 'a@x.test', 'S', 'A', 'P', 'C', '9876543210', 'c@x.test', 'M', '9876543210', 'Under 14', 11, true, true, '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
         raise exception 'FAILED: duplicate ref accepted';
   exception when unique_violation then raise notice 'ok: duplicate reference rejected'; end;
 end $$;
@@ -111,3 +111,71 @@ do $$ declare n int; begin
 end $$;
 reset role;
 select 'T20 TESTS PASSED';
+-- ---------- pay-first + tracking ----------
+update public.t20_registrations set payment_status = 'pending', payment_txn_id = null where ref = 'T20-ABC123';
+set role anon;
+do $$ declare r text; j jsonb; begin
+  begin perform public.t20_submit_payment('T20-ABC123', 'wrong-token-0123456789abcdef0123456789', 'UTR123456', current_date, 'https://drive.google.com/x');
+        raise exception 'FAILED: wrong token accepted';
+  exception when raise_exception then if sqlerrm like 'FAILED%' then raise; end if; raise notice 'ok: payment needs the registering browser''s token'; end;
+  begin perform public.t20_submit_payment('T20-ABC123', 'test-token-0123456789abcdef0123456789', 'bad utr!', current_date, 'https://drive.google.com/x');
+        raise exception 'FAILED: bad UTR accepted';
+  exception when raise_exception then if sqlerrm like 'FAILED%' then raise; end if; raise notice 'ok: invalid UTR rejected'; end;
+  begin perform public.t20_submit_payment('T20-ABC123', 'test-token-0123456789abcdef0123456789', 'UTR123456', current_date, 'javascript:alert(1)');
+        raise exception 'FAILED: bad link accepted';
+  exception when raise_exception then if sqlerrm like 'FAILED%' then raise; end if; raise notice 'ok: non-https screenshot link rejected'; end;
+  j := public.t20_registration_state('T20-ABC123', 'test-token-0123456789abcdef0123456789');
+  if (j->>'payment_submitted')::boolean then raise exception 'FAILED: state before payment'; end if;
+  r := public.t20_submit_payment('T20-ABC123', 'test-token-0123456789abcdef0123456789', 'UTR123456', current_date, 'https://drive.google.com/x');
+  if r <> 'submitted' then raise exception 'FAILED: submit payment returned %', r; end if;
+  j := public.t20_registration_state('T20-ABC123', 'test-token-0123456789abcdef0123456789');
+  if not (j->>'payment_submitted')::boolean then raise exception 'FAILED: state after payment'; end if;
+  raise notice 'ok: registering browser can add payment details and read its own state';
+  if public.t20_registration_state('T20-ABC123', 'wrong-token-0123456789abcdef0123456789') is not null then raise exception 'FAILED: state leaked'; end if;
+  raise notice 'ok: state not readable without the token';
+
+  insert into public.t20_events (session_id, event, device, referrer, path) values ('11111111-1111-1111-1111-111111111111', 'page_view', 'mobile', 'https://wa.me/', '/t20/');
+  raise notice 'ok: visitors can record events';
+  begin insert into public.t20_events (session_id, event) values ('11111111-1111-1111-1111-111111111111', 'hacked'); raise exception 'FAILED: unknown event';
+  exception when check_violation then raise notice 'ok: unknown event names rejected'; end;
+  begin perform 1 from public.t20_events; raise exception 'FAILED: anon read events';
+  exception when insufficient_privilege then raise notice 'ok: visitors cannot read events'; end;
+  begin perform public.t20_funnel(); raise exception 'FAILED: anon funnel';
+  exception when insufficient_privilege then raise notice 'ok: visitors cannot read the funnel'; end;
+
+  perform public.t20_save_draft('22222222-2222-2222-2222-222222222222', 'draft-token-0123456789abcdef01234567', 1, 'school',
+          '{"school_name":"Draft School","coach_whatsapp":"9876543210","evil":"x"}', null, 'mobile', null);
+  perform public.t20_save_draft('22222222-2222-2222-2222-222222222222', 'draft-token-0123456789abcdef01234567', 2, 'declare',
+          '{"coach_name":"Draft Coach"}', null, 'mobile', null);
+  -- someone else trying to overwrite the same draft id without the token: silently ignored
+  perform public.t20_save_draft('22222222-2222-2222-2222-222222222222', 'other-token-0123456789abcdef012345678', 1, 'x',
+          '{"school_name":"Hijacked"}', null, 'mobile', null);
+  begin perform 1 from public.t20_drafts; raise exception 'FAILED: anon read drafts';
+  exception when insufficient_privilege then raise notice 'ok: visitors cannot read drafts'; end;
+  begin update public.t20_drafts set data = '{}'; raise exception 'FAILED: anon update drafts';
+  exception when insufficient_privilege then raise notice 'ok: visitors cannot update drafts directly'; end;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a3', false);
+set role authenticated;
+do $$ declare n int; begin
+  select count(*) into n from public.t20_drafts; if n <> 0 then raise exception 'FAILED: non-admin saw drafts'; end if;
+  select count(*) into n from public.t20_events; if n <> 0 then raise exception 'FAILED: non-admin saw events'; end if;
+  begin perform public.t20_funnel(); raise exception 'FAILED: non-admin funnel';
+  exception when raise_exception then if sqlerrm like 'FAILED%' then raise; end if; raise notice 'ok: non-admins cannot read drafts, events or funnel'; end;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+set role authenticated;
+do $$ declare d record; n int; begin
+  select * into d from public.t20_drafts where session_id = '22222222-2222-2222-2222-222222222222';
+  if d.data->>'school_name' <> 'Draft School' or d.data->>'coach_name' <> 'Draft Coach' or d.data ? 'evil' or d.last_step <> 2 then
+    raise exception 'FAILED: draft content %', d.data; end if;
+  raise notice 'ok: draft merged, whitelisted keys only, not hijackable; admin can read it';
+  select sessions into n from public.t20_funnel() where event = 'page_view';
+  if n <> 1 then raise exception 'FAILED: funnel'; end if;
+  raise notice 'ok: T20 admin can read the funnel';
+end $$;
+reset role;
+select 'T20 PAY-FIRST + TRACKING TESTS PASSED';
+

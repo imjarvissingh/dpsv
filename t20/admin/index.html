@@ -7,6 +7,7 @@
   <title>T20 Admin · DPS Varanasi T20 Championship</title>
   <meta name="theme-color" content="#0c2342">
   <link rel="icon" href="../../assets/crest.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap">
   <link rel="stylesheet" href="../../css/styles.css">
@@ -20,7 +21,7 @@
 <header class="site-header adm-header">
   <div class="container">
     <a class="logo" href="./">
-      <img src="../../assets/crest.svg" alt="">
+      <img src="../../assets/crest.svg" alt="DPS Varanasi logo" width="40" height="45">
       <div><strong>DPS Varanasi T20 Championship</strong><span>Admin dashboard</span></div>
     </a>
     <div class="adm-header-right">
@@ -37,6 +38,7 @@
     <div class="container adm-login-wrap">
       <form class="adm-login-card scoreboard" id="login-form" novalidate aria-labelledby="login-title">
         <div class="sb-head"><span class="sb-led" aria-hidden="true"></span>DPS Varanasi T20 · ADMIN</div>
+        <img class="adm-login-logo" src="../../assets/crest.svg" alt="DPS Varanasi logo" width="52" height="58">
         <h1 id="login-title">Admin sign in</h1>
         <p class="adm-login-note" id="login-mode-note"></p>
         <div class="adm-field">
@@ -70,6 +72,12 @@
         <p class="adm-who" id="who"></p>
       </div>
 
+      <div class="adm-tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" role="tab" id="tab-reg" aria-controls="panel-reg" aria-selected="true">Registrations</button>
+        <button type="button" role="tab" id="tab-fun" aria-controls="panel-fun" aria-selected="false" tabindex="-1">Funnel &amp; drop-offs</button>
+      </div>
+
+      <div id="panel-reg" role="tabpanel" aria-labelledby="tab-reg">
       <section class="adm-tiles" aria-label="Summary">
         <div class="adm-tile"><span class="adm-tile-label">Teams registered</span><b><span id="t-reg">0</span><em>/</em><span id="t-max">8</span></b></div>
         <div class="adm-tile green"><span class="adm-tile-label">Slots left</span><b id="t-left">8</b></div>
@@ -87,7 +95,7 @@
           <label for="f-status">Payment</label>
           <select id="f-status">
             <option value="all">All payments</option>
-            <option value="notpaid">Not paid</option>
+            <option value="notpaid">Payment pending (not paid)</option>
             <option value="submitted">Submitted</option>
             <option value="verified">Verified</option>
             <option value="rejected">Rejected</option>
@@ -121,6 +129,29 @@
       <div class="adm-cards" id="reg-cards"></div>
       <p class="adm-empty" id="empty-msg" hidden>No registrations match.</p>
       <p class="adm-foot">Queue number # is the first-come, first-served order. Only the first <span id="foot-max">8</span> teams get a place.</p>
+      </div>
+
+      <div id="panel-fun" role="tabpanel" aria-labelledby="tab-fun" hidden>
+        <section class="adm-toolbar" aria-label="Funnel period">
+          <div class="adm-select">
+            <label for="fun-range">Period</label>
+            <select id="fun-range">
+              <option value="all">All time</option>
+              <option value="7">Last 7 days</option>
+              <option value="1">Last 24 hours</option>
+            </select>
+          </div>
+          <button class="btn btn-ghost" type="button" id="fun-refresh">Refresh</button>
+          <button class="btn btn-primary" type="button" id="drop-csv">Export drop-offs CSV</button>
+        </section>
+        <p class="adm-count" id="fun-status" role="status" aria-live="polite"></p>
+        <h3 class="adm-h3">Registration funnel <small>(unique visitors)</small></h3>
+        <ol class="adm-funnel" id="funnel"></ol>
+        <p class="adm-hint">Counted from anonymous, first-party events on the registration page (no third-party trackers). "Drop" is the share lost since the previous stage.</p>
+        <h3 class="adm-h3">Left without finishing <small id="drop-count"></small></h3>
+        <p class="adm-hint">People who started the form but have not registered yet, with the last step they reached and any contact details they typed. Teams that registered but have not paid are in the Registrations tab under "Payment pending".</p>
+        <div class="adm-drops" id="drops"></div>
+      </div>
     </div>
   </div>
 </main>

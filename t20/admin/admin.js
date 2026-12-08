@@ -47,7 +47,7 @@
     (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
     return n;
   }
-  var STATUS_LABEL = { notpaid: "Not paid", submitted: "Submitted", verified: "Verified", rejected: "Rejected" };
+  var STATUS_LABEL = { notpaid: "Payment pending", submitted: "Submitted", verified: "Verified", rejected: "Rejected" };
   function derived(r) {
     if (r.payment_status === "verified") return "verified";
     if (r.payment_status === "rejected") return "rejected";
@@ -162,7 +162,7 @@
     $("#t-reg").textContent = total; $("#t-max").textContent = MAX; $("#foot-max").textContent = MAX;
     $("#t-left").textContent = Math.max(0, MAX - total);
     $("#t-sub").textContent = counts.submitted + counts.verified + counts.rejected;
-    $("#t-notpaid").textContent = counts.notpaid + " not paid yet";
+    $("#t-notpaid").textContent = counts.notpaid + " registered, not paid yet";
     $("#t-ver").textContent = counts.verified;
     $("#t-pend").textContent = counts.submitted;
     $("#t-rej").textContent = counts.rejected + " rejected";
@@ -233,6 +233,7 @@
     ["Payment screenshot (Google Drive link)", function (r) { return r.payment_screenshot_url ? linkEl(r.payment_screenshot_url, "Open screenshot in a new tab") : "Not provided"; }],
     ["Security deposit confirmation (₹5,000 cash)", function (r) { return yn(r.deposit_ack); }],
     ["Mandatory declaration (all 7 agreed)", function (r) { return yn(r.declarations); }],
+    ["Payment details submitted at", function (r) { return r.payment_submitted_at ? fmtTime(r.payment_submitted_at) : "Not yet"; }],
     ["Review note", function (r) { return r.office_note || "None"; }],
     ["Reviewed at", function (r) { return r.reviewed_at ? fmtTime(r.reviewed_at) : "Not reviewed"; }]
   ];
@@ -325,8 +326,10 @@
       return userOk && diff === 0;
     });
   }
-  function loginLive(email, pass) {
+  function loginEmail(u) { u = u.trim().toLowerCase(); return u.indexOf("@") >= 0 ? u : u + "@" + (AC.ADMIN_EMAIL_DOMAIN || "t20.dpsvaranasi.invalid"); }
+  function loginLive(user, pass) {
     if (!base || !anon) return Promise.reject(new Error("config"));
+    var email = loginEmail(user);
     return fetch(base + "/auth/v1/token?grant_type=password", { method: "POST", headers: { apikey: anon, "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim(), password: pass }) })
       .then(function (r) { if (!r.ok) throw new Error("bad"); return r.json(); })
       .then(function (a) {
@@ -337,12 +340,15 @@
               fetch(base + "/auth/v1/logout", { method: "POST", headers: authHeaders(a.access_token) }).catch(function () {});
               var e = new Error("notadmin"); throw e;
             }
-            return { token: a.access_token, exp: Date.now() + (a.expires_in || 3600) * 1000, email: email.trim() };
+            return { token: a.access_token, exp: Date.now() + (a.expires_in || 3600) * 1000, email: user.trim().indexOf("@") >= 0 ? email : user.trim().toLowerCase() };
           });
       });
   }
 
-  var fails = 0, lockUntil = 0;
+  var LOCK_KEY = "t20_admin_lock";
+  var lk = (function () { try { return JSON.parse(localStorage.getItem(LOCK_KEY) || "{}"); } catch (e) { return {}; } })();
+  var fails = lk.fails || 0, lockUntil = lk.until || 0, rounds = lk.rounds || 0;
+  function saveLock() { try { localStorage.setItem(LOCK_KEY, JSON.stringify({ fails: fails, until: lockUntil, rounds: rounds })); } catch (e) {} }
   function showError(msg) { var e = $("#login-error"); e.textContent = msg; e.hidden = false; }
   function showLogin(msg) {
     $("#app-view").hidden = true; $("#login-view").hidden = false; $("#logout-btn").hidden = true;
@@ -357,6 +363,7 @@
     var b = $("#mode-banner");
     if (MODE === "demo") { b.className = "adm-banner"; b.textContent = "Demo mode – sample data. Fictional teams only; decisions are saved in this browser only."; }
     else { b.className = "adm-banner live"; b.textContent = "Live registrations"; }
+    selectTab("reg");
     $("#who").textContent = who ? "Signed in as " + who : "";
     document.title = "T20 Admin · DPS Varanasi T20 Championship";
     load();
@@ -374,21 +381,25 @@
     ev.preventDefault();
     $("#login-error").hidden = true;
     var user = $("#login-user").value, pass = $("#login-pass").value;
-    if (!user.trim() || !pass) { showError(MODE === "live" ? "Enter your email and password." : "Enter the username and password."); return; }
-    if (Date.now() < lockUntil) { showError("Too many attempts. Wait a few seconds and try again."); return; }
+    if (!user.trim() || !pass) { showError("Enter the username and password."); return; }
+    if (Date.now() < lockUntil) { showError("Too many failed attempts. Try again in " + Math.ceil((lockUntil - Date.now()) / 60000) + " minute(s)."); return; }
     var btn = $("#login-btn"); btn.disabled = true; btn.textContent = "Signing in…";
     var p = MODE === "live" ? loginLive(user, pass) : checkDemo(user, pass);
     p.then(function (res) {
       if (!res) throw new Error("bad");
-      fails = 0;
+      fails = 0; rounds = 0; lockUntil = 0; saveLock();
       if (MODE === "live") { sessionStorage.setItem(SESSION_KEY, JSON.stringify(res)); showApp(res.email); }
       else { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ demo: true, exp: Date.now() + 8 * 3600 * 1000 })); showApp(AC.DEMO_USER + " (demo)"); }
     }).catch(function (e) {
-      fails++; if (fails >= 5) { lockUntil = Date.now() + 15000; fails = 0; }
+      if (!(e && (e.message === "config" || e.message === "crypto"))) {
+        fails++;
+        if (fails >= 5) { rounds++; lockUntil = Date.now() + Math.min(60, 2 * Math.pow(2, rounds - 1)) * 60000; fails = 0; }   // 2, 4, 8 … up to 60 minutes
+        saveLock();
+      }
       if (e && e.message === "notadmin") showError("This account is not allowed to use the T20 admin dashboard.");
       else if (e && e.message === "config") showError("Live mode is not configured on this site yet.");
       else if (e && e.message === "crypto") showError("This browser cannot check the demo login here. Open the page over https.");
-      else showError(MODE === "live" ? "Incorrect email or password." : "Incorrect username or password.");
+      else showError(Date.now() < lockUntil ? "Too many failed attempts. Sign-in is locked for a few minutes." : "Incorrect username or password.");
     }).then(function () { btn.disabled = false; btn.textContent = "Sign in"; $("#login-pass").value = ""; });
   });
   $("#pass-toggle").addEventListener("click", function () {
@@ -422,11 +433,98 @@
   $("#reject-btn").addEventListener("click", function () { review("rejected"); });
   $("#reset-btn").addEventListener("click", function () { review("pending"); });
 
+  /* ---------------- tabs, funnel and drop-offs ---------------- */
+  function selectTab(which) {
+    ["reg", "fun"].forEach(function (k) {
+      var on = k === which, t = $("#tab-" + k);
+      t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+      $("#panel-" + k).hidden = !on;
+    });
+    if (which === "fun") loadFunnel();
+  }
+  $("#tab-reg").addEventListener("click", function () { selectTab("reg"); });
+  $("#tab-fun").addEventListener("click", function () { selectTab("fun"); });
+  $(".adm-tabs").addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    var next = $("#tab-reg").getAttribute("aria-selected") === "true" ? "fun" : "reg"; selectTab(next); $("#tab-" + next).focus();
+  });
+  var STAGES = [["page_view", "Visited the page"], ["step_1", "Saw the form (step 1)"], ["form_start", "Started typing"], ["step_2", "Reached step 2 · declaration"],
+    ["step_3", "Registered · reached step 3 · payment"], ["pay_click", "Clicked Pay"], ["payment_submitted", "Submitted payment details"], ["completed", "Saw the success screen"]];
+  var SCREEN_LABEL = { school: "Step 1 · school", coach: "Step 1 · coach", team: "Step 1 · manager & squad", declare: "Step 2 · declaration", pay: "Step 3 · payment", done: "Finished" };
+  var drops = [];
+  function since() { var v = $("#fun-range").value; return v === "all" ? null : new Date(Date.now() - (+v) * 864e5).toISOString(); }
+  function loadFunnel() {
+    var st = $("#fun-status");
+    if (MODE !== "live") { st.textContent = "The funnel and drop-offs are recorded in live mode only."; $("#funnel").textContent = ""; $("#drops").textContent = ""; return; }
+    var s = session(); if (!s || !s.token) { signOut("Please sign in again."); return; }
+    st.textContent = "Loading…";
+    var h = authHeaders(s.token), sn = since();
+    var q = "/rest/v1/t20_drafts?select=*&completed_ref=is.null&order=updated_at.desc&limit=500" + (sn ? "&updated_at=gte." + encodeURIComponent(sn) : "");
+    Promise.all([
+      fetch(base + "/rest/v1/rpc/t20_funnel", { method: "POST", headers: h, body: JSON.stringify({ p_since: sn }) }),
+      fetch(base + q, { headers: h })
+    ]).then(function (rs) {
+      if (rs[0].status === 401 || rs[1].status === 401) { var e = new Error("expired"); e.expired = true; throw e; }
+      if (!rs[0].ok || !rs[1].ok) throw new Error("load");
+      return Promise.all([rs[0].json(), rs[1].json()]);
+    }).then(function (res) {
+      renderFunnel(res[0]); drops = res[1]; renderDrops();
+      st.textContent = "Updated " + fmtTime(new Date().toISOString()) + ".";
+    }).catch(function (e) {
+      if (e && e.expired) { signOut("Your session expired. Please sign in again."); return; }
+      st.textContent = "Could not load the funnel. Check the connection and press Refresh.";
+    });
+  }
+  function renderFunnel(list) {
+    var by = {}; (list || []).forEach(function (r) { by[r.event] = +r.sessions; });
+    var top = by.page_view || 0, prev = null, ol = $("#funnel"); ol.textContent = "";
+    STAGES.forEach(function (s) {
+      var n = by[s[0]] || 0, pct = top ? Math.round(n * 100 / top) : 0;
+      var drop = prev ? Math.max(0, Math.round((prev - n) * 100 / prev)) : null;
+      var bar = el("span", { class: "bar" }); bar.style.width = Math.max(2, pct) + "%";
+      ol.appendChild(el("li", { "data-stage": s[0] }, [
+        el("span", { class: "lbl", text: s[1] }),
+        el("span", { class: "track" }, [bar]),
+        el("span", { class: "num" }, [el("b", { text: String(n) }), el("small", { text: (top ? pct + "% of visitors" : "") + (drop !== null ? " · drop " + drop + "%" : "") })])
+      ]));
+      prev = n;
+    });
+  }
+  function waLink(p) { var d = String(p || "").replace(/\D/g, ""); if (d.length === 12 && d.indexOf("91") === 0) d = d.slice(2); return /^[6-9]\d{9}$/.test(d) ? "https://wa.me/91" + d : ""; }
+  function renderDrops() {
+    var box = $("#drops"); box.textContent = "";
+    $("#drop-count").textContent = "(" + drops.length + ")";
+    if (!drops.length) { box.appendChild(el("p", { class: "adm-empty", text: "Nobody has left part-way in this period." })); return; }
+    drops.forEach(function (d) {
+      var x = d.data || {}, wa = waLink(x.coach_whatsapp) || waLink(x.manager_phone);
+      var contact = [x.coach_name, fmtPhone(x.coach_whatsapp), x.coach_email || x.email, x.manager_name && ("Manager " + x.manager_name + (x.manager_phone ? " " + fmtPhone(x.manager_phone) : ""))].filter(Boolean).join(" · ");
+      box.appendChild(el("article", { class: "adm-drop" }, [
+        el("div", { class: "row1" }, [el("strong", { text: x.school_name || "School not entered yet" }), el("span", { class: "adm-badge notpaid", text: SCREEN_LABEL[d.last_screen] || ("Step " + d.last_step) })]),
+        el("div", { class: "meta", text: "Last active " + fmtTime(d.updated_at) + " · started " + fmtTime(d.created_at) + (d.device ? " · " + d.device : "") + (d.referrer ? " · from " + d.referrer : "") }),
+        el("div", { class: "meta", text: contact || "No contact details typed yet" }),
+        wa ? el("a", { class: "btn btn-ghost adm-wa", href: wa, target: "_blank", rel: "noopener noreferrer", text: "Follow up on WhatsApp" }) : null
+      ]));
+    });
+  }
+  function exportDrops() {
+    var head = ["Last active (IST)", "Started (IST)", "Last step reached", "School", "Email", "Coach", "Coach WhatsApp", "Coach email", "Manager", "Manager contact", "Squad size", "Device", "Came from"];
+    var lines = [head.map(function (h) { return csvCell(h); }).join(",")];
+    drops.forEach(function (d) { var x = d.data || {};
+      lines.push([fmtTime(d.updated_at), fmtTime(d.created_at), SCREEN_LABEL[d.last_screen] || d.last_step, x.school_name, x.email, x.coach_name, x.coach_whatsapp, x.coach_email, x.manager_name, x.manager_phone, x.squad_size, d.device, d.referrer]
+        .map(function (v, i) { return csvCell(v, i === 6 || i === 9); }).join(","));
+    });
+    var blob = new Blob(["\uFEFF" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    var a = el("a", { href: URL.createObjectURL(blob), download: "t20-dropoffs-" + new Date().toISOString().slice(0, 10) + ".csv" });
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  $("#fun-range").addEventListener("change", loadFunnel);
+  $("#fun-refresh").addEventListener("click", loadFunnel);
+  $("#drop-csv").addEventListener("click", exportDrops);
+
   /* ---------------- start ---------------- */
   if (MODE === "live") {
-    $("#login-user-label").textContent = "Email";
-    $("#login-user").setAttribute("type", "email");
-    $("#login-mode-note").textContent = "Sign in with your T20 admin account.";
+    $("#login-user-label").textContent = "Username";
+    $("#login-mode-note").textContent = "Sign in with your T20 admin username and password.";
   } else {
     $("#login-mode-note").appendChild(el("span", { class: "adm-pill", text: "Demo mode – sample data" }));
     $("#login-mode-note").appendChild(document.createTextNode("Sample teams only. Use the demo login shared by the IT team."));

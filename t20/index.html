@@ -7,6 +7,17 @@
   <meta name="description" content="DPS Varanasi T20 Championship: a three-day Under-14 boys' T-20 cricket tournament, 20–22 January 2027. Only 8 teams, first come, first served. Register your team online.">
   <meta name="theme-color" content="#0c2342">
   <link rel="icon" href="../assets/crest.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Delhi Public School, Varanasi">
+  <meta property="og:title" content="DPS Varanasi T20 Championship · Under-14 Boys · 20–22 January 2027">
+  <meta property="og:description" content="Only 8 teams, first come, first served. Registration fee ₹3,500 per team. Register your school's team online.">
+  <meta property="og:url" content="https://dps-varanasi-orcin.vercel.app/t20/">
+  <meta property="og:image" content="https://dps-varanasi-orcin.vercel.app/t20/og-t20.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DPS Varanasi T20 Championship, Under-14 Boys, 20–22 January 2027">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap">
   <link rel="stylesheet" href="../css/styles.css">
@@ -28,7 +39,7 @@
 <header class="site-header">
   <div class="container">
     <a class="logo" href="#top">
-      <img src="../assets/crest.svg" alt="">
+      <img src="../assets/crest.svg" alt="DPS Varanasi logo" width="40" height="45">
       <div><strong>DPS Varanasi T20 Championship</strong><span>Delhi Public School, Varanasi</span></div>
     </a>
     <button class="btn btn-ghost nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><span data-icon="menu"></span></button>
@@ -168,157 +179,180 @@
         <p class="lead" id="form-intro-tournament">Under-14 Boys · 20–22 January 2027 · Only 8 teams, strictly first come, first served · Registration fee ₹3,500 per team.</p>
         <p class="lead"><b>Please fill in all details carefully. Incomplete forms may not be considered.</b></p>
         <ol class="steps">
-          <li><div><b>Step 1: School &amp; team information</b><span>School, principal, coach and team manager.</span></div></li>
-          <li><div><b>Step 2: Registration fee &amp; payment details</b><span>Pay the ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> registration fee and enter the transaction details.</span></div></li>
-          <li><div><b>Step 3: Eligibility &amp; declaration</b><span>Agree to the conditions and submit.</span></div></li>
+          <li><div><b>Step 1: Team details</b><span>School, principal, coach and team manager. About 2 minutes.</span></div></li>
+          <li><div><b>Step 2: Declaration</b><span>Security deposit and eligibility. Your place is saved as <i>Payment pending</i>.</span></div></li>
+          <li><div><b>Step 3: Pay ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span></b><span>Pay online, then enter the transaction ID, date and screenshot link. Registration is complete only after payment.</span></div></li>
         </ol>
         <p class="muted t20-note"><i>*</i> Required</p>
       </div>
 
       <div class="form-card" id="t20-card">
+        <div class="t20-formhead"><img src="../assets/crest.svg" alt="DPS Varanasi logo" width="36" height="40"><div><b>DPS Varanasi T20 Championship</b><span>Team Registration Form</span></div></div>
+        <div id="t20-demo" class="alert alert-info" hidden>Preview mode: this page is not connected to the school's database. A submission is kept only in this browser.</div>
+
+        <div class="t20-resume" id="resume-box" role="status" hidden>
+          <p><b>Welcome back!</b> <span id="resume-text">Continue where you left off.</span></p>
+          <div class="t20-resume-btns"><button class="btn btn-primary" type="button" id="resume-go">Continue</button><button class="btn btn-ghost" type="button" id="resume-new">Start a new form</button></div>
+        </div>
+
+        <div class="t20-progress" id="progress" aria-hidden="false">
+          <div class="t20-progress-top"><span id="progress-label">Step 1 of 3 · 0%</span><span id="progress-name">Team details</span></div>
+          <div class="t20-progress-track" role="progressbar" aria-labelledby="progress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+            <div class="t20-progress-fill" id="progress-fill"></div>
+            <span class="t20-progress-ball" id="progress-ball" aria-hidden="true"></span>
+          </div>
+        </div>
+        <p class="visually-hidden" id="step-status" aria-live="polite"></p>
+
         <form id="t20-form" novalidate>
-          <div id="t20-demo" class="alert alert-info" hidden>Preview mode: this page is not connected to the school's database yet. A submission is kept only in this browser, so the school will not receive it.</div>
-
-          <ol class="t20-steps" id="stepper" aria-label="Form progress">
-            <li data-step="1" aria-current="step"><span class="sn">1</span><span class="st">School &amp; team</span></li>
-            <li data-step="2"><span class="sn">2</span><span class="st">Fee &amp; payment</span></li>
-            <li data-step="3"><span class="sn">3</span><span class="st">Declaration</span></li>
-          </ol>
-          <p class="visually-hidden" id="step-status" aria-live="polite"></p>
-
-          <!-- ============ STEP 1 ============ -->
-          <div class="t20-step" data-step="1">
+          <!-- ===== STEP 1 · screen 1: school ===== -->
+          <section class="t20-screen" data-screen="school" data-step="1" aria-labelledby="q-school">
+            <h3 class="t20-q" id="q-school" tabindex="-1">Which school is entering a team?</h3>
             <div class="field">
               <label for="f-email">Email <i>*</i></label>
-              <input id="f-email" name="email" type="email" maxlength="200" autocomplete="email" required>
+              <input id="f-email" name="email" type="email" inputmode="email" maxlength="200" autocomplete="email" autocapitalize="none" spellcheck="false" required>
             </div>
+            <div class="field">
+              <label for="f-school">1. Name of School <i>*</i></label>
+              <input id="f-school" maxlength="150" autocomplete="organization" required>
+            </div>
+            <div class="field">
+              <label for="f-address">2. Complete School Address <i>*</i></label>
+              <textarea id="f-address" rows="2" maxlength="500" autocomplete="street-address" required></textarea>
+            </div>
+            <div class="field">
+              <label for="f-principal">3. Name of Principal <i>*</i></label>
+              <input id="f-principal" maxlength="100" autocomplete="off" required>
+            </div>
+          </section>
 
-            <fieldset>
-              <legend>SECTION 1 – SCHOOL &amp; TEAM INFORMATION</legend>
-              <div class="field">
-                <label for="f-school">1. Name of School <i>*</i></label>
-                <input id="f-school" maxlength="150" autocomplete="organization" required>
-              </div>
-              <div class="field">
-                <label for="f-address">2. Complete School Address <i>*</i></label>
-                <textarea id="f-address" rows="3" maxlength="500" autocomplete="street-address" required></textarea>
-              </div>
-              <div class="field">
-                <label for="f-principal">3. Name of Principal <i>*</i></label>
-                <input id="f-principal" maxlength="100" required>
-              </div>
-              <div class="field">
-                <label for="f-coach">4. Name of Team Coach <i>*</i></label>
-                <input id="f-coach" maxlength="100" required>
-              </div>
-              <div class="field">
-                <label for="f-coach-wa">5. Coach's WhatsApp Number <i>*</i></label>
-                <input id="f-coach-wa" inputmode="tel" autocomplete="tel" maxlength="16" required aria-describedby="f-coach-wa-help">
-                <div class="hint" id="f-coach-wa-help">Enter a valid 10-digit mobile number.</div>
-              </div>
-              <div class="field">
-                <label for="f-coach-email">6. Coach Email ID <i>*</i></label>
-                <input id="f-coach-email" type="email" maxlength="200" required>
-              </div>
-              <div class="field">
-                <label for="f-alt">7. Alternate Contact Number</label>
-                <input id="f-alt" inputmode="tel" maxlength="16">
-              </div>
-              <div class="field">
-                <label for="f-manager">8. Team Manager Name <i>*</i></label>
-                <input id="f-manager" maxlength="100" required>
-              </div>
-              <div class="field">
-                <label for="f-manager-phone">9. Team Manager Contact Number <i>*</i></label>
-                <input id="f-manager-phone" inputmode="tel" maxlength="16" required>
-              </div>
-              <fieldset class="field choice" role="radiogroup" aria-labelledby="lbl-age">
-                <legend id="lbl-age">10. Age Category <i>*</i></legend>
-                <label class="check opt"><input type="radio" name="age_category" value="Under 14"> <span>Under 14</span></label>
-              </fieldset>
-              <fieldset class="field choice" role="radiogroup" aria-labelledby="lbl-squad">
-                <legend id="lbl-squad">11. Total Number of Players in Squad <i>*</i></legend>
-                <label class="check opt"><input type="radio" name="squad_size" value="11"> <span>11</span></label>
-                <label class="check opt"><input type="radio" name="squad_size" value="12"> <span>12</span></label>
-                <label class="check opt"><input type="radio" name="squad_size" value="13"> <span>13</span></label>
-                <label class="check opt"><input type="radio" name="squad_size" value="14"> <span>14</span></label>
-                <label class="check opt"><input type="radio" name="squad_size" value="15"> <span>15</span></label>
-              </fieldset>
+          <!-- ===== STEP 1 · screen 2: coach ===== -->
+          <section class="t20-screen" data-screen="coach" data-step="1" aria-labelledby="q-coach" hidden>
+            <h3 class="t20-q" id="q-coach" tabindex="-1">Who is the team coach?</h3>
+            <div class="field">
+              <label for="f-coach">4. Name of Team Coach <i>*</i></label>
+              <input id="f-coach" maxlength="100" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label for="f-coach-wa">5. Coach's WhatsApp Number <i>*</i></label>
+              <input id="f-coach-wa" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" required aria-describedby="f-coach-wa-help" placeholder="10-digit mobile number">
+              <div class="hint" id="f-coach-wa-help">We'll send updates on this WhatsApp number.</div>
+            </div>
+            <div class="field">
+              <label for="f-coach-email">6. Coach Email ID <i>*</i></label>
+              <input id="f-coach-email" type="email" inputmode="email" maxlength="200" autocapitalize="none" spellcheck="false" required>
+            </div>
+            <div class="field">
+              <label for="f-alt">7. Alternate Contact Number <span class="opt-tag">optional</span></label>
+              <input id="f-alt" type="tel" inputmode="tel" maxlength="16" autocomplete="off">
+            </div>
+          </section>
+
+          <!-- ===== STEP 1 · screen 3: manager & squad ===== -->
+          <section class="t20-screen" data-screen="team" data-step="1" aria-labelledby="q-team" hidden>
+            <h3 class="t20-q" id="q-team" tabindex="-1">Team manager and squad</h3>
+            <div class="field">
+              <label for="f-manager">8. Team Manager Name <i>*</i></label>
+              <input id="f-manager" maxlength="100" autocomplete="off" required>
+            </div>
+            <div class="field">
+              <label for="f-manager-phone">9. Team Manager Contact Number <i>*</i></label>
+              <input id="f-manager-phone" type="tel" inputmode="tel" maxlength="16" autocomplete="off" required placeholder="10-digit mobile number">
+              <label class="t20-same"><input type="checkbox" id="same-as-coach"> <span>Same as coach's WhatsApp number</span></label>
+            </div>
+            <fieldset class="field choice" id="fs-age">
+              <legend>10. Age Category <i>*</i></legend>
+              <div class="chips"><label class="chip"><input type="radio" name="age_category" value="Under 14" checked> <span>Under 14</span></label></div>
             </fieldset>
-          </div>
-
-          <!-- ============ STEP 2 ============ -->
-          <div class="t20-step" data-step="2" hidden>
-            <fieldset>
-              <legend>SECTION 2 – REGISTRATION FEE &amp; PAYMENT DETAILS</legend>
-
-              <div class="t20-info" id="fee-info">
-                <p class="t20-info-title">REGISTRATION FEE: ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> PER TEAM</p>
-                <p>Please complete the registration fee payment and provide the transaction details below.</p>
-                <button class="btn btn-accent" type="button" id="pay-btn" disabled><span>Pay ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span></span></button>
-                <p class="t20-pay-note" id="pay-note" role="status"></p>
-              </div>
-
-              <div class="field payfield">
-                <label for="f-txn">12. Payment Transaction ID / UTR Number <i class="preq">*</i></label>
-                <input id="f-txn" maxlength="60" autocomplete="off">
-              </div>
-              <div class="field payfield">
-                <label for="f-paydate">13. Date of Payment <i class="preq">*</i></label>
-                <input id="f-paydate" type="date" max="2027-01-22">
-              </div>
-              <div class="field payfield">
-                <label for="f-proof">14. Google Drive Link of Payment Screenshot <i class="preq">*</i></label>
-                <input id="f-proof" type="url" inputmode="url" maxlength="500" autocomplete="off" aria-describedby="f-proof-help">
-                <div class="hint" id="f-proof-help">Paste the Google Drive link of your ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> payment screenshot. Please ensure that the organising committee can access the file.</div>
-              </div>
-
-              <div class="t20-info t20-info-cash" id="deposit-info">
-                <p class="t20-info-title">SECURITY DEPOSIT: ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> (REFUNDABLE)</p>
-                <p>The refundable security deposit of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> must be deposited in <b>CASH</b> during the team meeting.</p>
-              </div>
-
-              <fieldset class="field choice" id="f-deposit">
-                <legend>15. Security Deposit Confirmation <i>*</i></legend>
-                <label class="check opt"><input type="checkbox" id="d-deposit" name="deposit_ack"> <span>We agree to deposit ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> in cash on the day of the team meeting.</span></label>
-              </fieldset>
-            </fieldset>
-          </div>
-
-          <!-- ============ STEP 3 ============ -->
-          <div class="t20-step" data-step="3" hidden>
-            <fieldset>
-              <legend>SECTION 3 – ELIGIBILITY &amp; DECLARATION</legend>
-              <fieldset class="field choice" id="f-declaration">
-                <legend>16. Mandatory Declaration <i>*</i></legend>
-                <p class="hint">Please agree to all the following conditions.</p>
-                <label class="check opt"><input type="checkbox" class="decl" id="d1"> <span>All participating players are bonafide students of the school.</span></label>
-                <label class="check opt"><input type="checkbox" class="decl" id="d2"> <span>All players fulfil the Under-14 age eligibility criteria.</span></label>
-                <label class="check opt"><input type="checkbox" class="decl" id="d3"> <span>We agree to submit valid age-proof documents for all players.</span></label>
-                <label class="check opt"><input type="checkbox" class="decl" id="d4"> <span>We understand that registration is on a first-come, first-served basis.</span></label>
-                <label class="check opt"><input type="checkbox" class="decl" id="d5"> <span>We agree to deposit the refundable security amount of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> in cash during the team meeting.</span></label>
-                <label class="check opt"><input type="checkbox" class="decl" id="d6"> <span>We agree to follow all tournament rules and regulations.</span></label>
-                <label class="check opt"><input type="checkbox" class="decl" id="d7"> <span>All information submitted in this form is true and correct.</span></label>
-              </fieldset>
-              <div class="field" aria-hidden="true" style="position:absolute;left:-9999px;height:0;overflow:hidden">
-                <label for="f-company">Company</label><input id="f-company" name="company" tabindex="-1" autocomplete="off">
+            <fieldset class="field choice" id="fs-squad">
+              <legend>11. Total Number of Players in Squad <i>*</i></legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="squad_size" value="11"> <span>11</span></label>
+                <label class="chip"><input type="radio" name="squad_size" value="12"> <span>12</span></label>
+                <label class="chip"><input type="radio" name="squad_size" value="13"> <span>13</span></label>
+                <label class="chip"><input type="radio" name="squad_size" value="14"> <span>14</span></label>
+                <label class="chip"><input type="radio" name="squad_size" value="15"> <span>15</span></label>
               </div>
             </fieldset>
-          </div>
+          </section>
+
+          <!-- ===== STEP 2: declaration ===== -->
+          <section class="t20-screen" data-screen="declare" data-step="2" aria-labelledby="q-declare" hidden>
+            <h3 class="t20-q" id="q-declare" tabindex="-1">Two quick confirmations</h3>
+            <div class="t20-info t20-info-cash" id="deposit-info">
+              <p class="t20-info-title">SECURITY DEPOSIT: ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> (REFUNDABLE)</p>
+              <p>Paid in <b>CASH</b> at the team meeting. It is not paid online.</p>
+            </div>
+            <fieldset class="field choice" id="f-deposit">
+              <legend>15. Security Deposit Confirmation <i>*</i></legend>
+              <label class="t20-agree"><input type="checkbox" id="d-deposit" name="deposit_ack"> <span>We agree to deposit ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> in cash on the day of the team meeting.</span></label>
+            </fieldset>
+            <fieldset class="field choice" id="f-declaration">
+              <legend>16. Mandatory Declaration <i>*</i></legend>
+              <label class="t20-agree"><input type="checkbox" id="d-all"> <span>We agree to <b>all 7</b> conditions below.</span></label>
+              <details class="t20-decl" id="decl-details">
+                <summary>Read the 7 conditions</summary>
+                <ol>
+                  <li>All participating players are bonafide students of the school.</li>
+                  <li>All players fulfil the Under-14 age eligibility criteria.</li>
+                  <li>We agree to submit valid age-proof documents for all players.</li>
+                  <li>We understand that registration is on a first-come, first-served basis.</li>
+                  <li>We agree to deposit the refundable security amount of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> in cash during the team meeting.</li>
+                  <li>We agree to follow all tournament rules and regulations.</li>
+                  <li>All information submitted in this form is true and correct.</li>
+                </ol>
+              </details>
+            </fieldset>
+            <div class="t20-review" id="review-box"></div>
+            <div class="field" aria-hidden="true" style="position:absolute;left:-9999px;height:0;overflow:hidden">
+              <label for="f-company">Company</label><input id="f-company" name="company" tabindex="-1" autocomplete="off">
+            </div>
+          </section>
+
+          <!-- ===== STEP 3: pay, then payment details ===== -->
+          <section class="t20-screen" data-screen="pay" data-step="3" aria-labelledby="q-pay" hidden>
+            <h3 class="t20-q" id="q-pay" tabindex="-1">Pay the registration fee</h3>
+            <p class="t20-saved-note" id="saved-note">Your details are saved. Reference <b class="t20-ref" id="pay-ref"></b> · status <b>Payment pending</b>.</p>
+            <div class="t20-info" id="fee-info">
+              <p class="t20-info-title">REGISTRATION FEE: ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> PER TEAM</p>
+              <p id="pay-intro">Pay online, then come back here and enter the transaction details. Your registration is complete only after this step.</p>
+              <button class="btn btn-accent btn-block" type="button" id="pay-btn" disabled><span>Pay ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> now</span></button>
+              <p class="t20-pay-note" id="pay-note" role="status"></p>
+            </div>
+            <div id="payfields">
+              <div class="field">
+                <label for="f-txn">12. Payment Transaction ID / UTR Number <i>*</i></label>
+                <input id="f-txn" inputmode="numeric" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="f-txn-help">
+                <div class="hint" id="f-txn-help">The 12-digit UTR / reference number from your payment receipt. <button type="button" class="t20-linkbtn" id="txn-letters">My ID has letters</button></div>
+              </div>
+              <div class="field">
+                <label for="f-paydate">13. Date of Payment <i>*</i></label>
+                <input id="f-paydate" type="date">
+              </div>
+              <div class="field">
+                <label for="f-proof">14. Google Drive Link of Payment Screenshot <i>*</i></label>
+                <input id="f-proof" type="url" inputmode="url" maxlength="500" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://drive.google.com/…" aria-describedby="f-proof-help">
+                <div class="hint" id="f-proof-help">Upload the screenshot to Google Drive, set sharing to "Anyone with the link", and paste the link here.</div>
+              </div>
+            </div>
+          </section>
 
           <div class="alert alert-error" id="form-error" role="alert" hidden>Please fix the highlighted fields and try again.</div>
-          <div class="t20-nav">
+          <p class="t20-privacy" id="privacy-note">Privacy: what you type is saved as you go (on this device and with the school's T20 desk) so we can help you finish your registration. It is used only for this tournament.</p>
+
+          <div class="t20-nav" id="t20-nav">
             <button class="btn btn-ghost" type="button" id="back-btn" hidden>Back</button>
-            <button class="btn btn-primary" type="button" id="next-btn">Next</button>
-            <button class="btn btn-primary" type="submit" id="submit-btn" hidden>Submit registration</button>
+            <button class="btn btn-primary" type="submit" id="next-btn">Next</button>
           </div>
         </form>
 
-        <div id="t20-done" tabindex="-1" hidden>
-          <div class="t20-done-head"><span data-icon="check"></span><div><h3>Registration received</h3><p class="muted">Reference: <b id="done-ref" class="t20-ref"></b></p></div></div>
-          <div id="done-demo" class="alert alert-info" hidden>Preview mode: this registration was kept only in this browser. It was not sent to the school.</div>
+        <div id="t20-done" class="t20-done" tabindex="-1" hidden>
+          <img class="t20-done-logo" src="../assets/crest.svg" alt="DPS Varanasi logo" width="48" height="54">
+          <div class="t20-done-anim" aria-hidden="true"><span class="stump"></span><span class="stump"></span><span class="stump"></span><span class="bail"></span><span class="bail b2"></span></div>
+          <div class="t20-done-head"><span data-icon="check"></span><div><h3>Payment received, under verification</h3><p class="muted">Reference: <b id="done-ref" class="t20-ref"></b></p></div></div>
+          <div id="done-demo" class="alert alert-info" hidden>Preview mode: kept only in this browser. It was not sent to the school.</div>
           <p id="done-summary"></p>
-          <div id="done-pay-later" class="alert alert-info" hidden>Online payment link will be activated shortly. Your registration is saved; we'll share the payment link.</div>
+          <p>The T20 desk will check your payment and confirm your place on WhatsApp. Places are given in the order payments are received.</p>
           <div class="t20-cash">
             <span data-icon="wallet"></span>
             <div><b>Please bring the ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> refundable security deposit in cash</b> to the team meeting. It is not paid online.</div>
@@ -371,5 +405,6 @@
 <script src="config.js"></script>
 <script src="../js/icons.js"></script>
 <script src="t20.js"></script>
+<script src="form.js"></script>
 </body>
 </html>
