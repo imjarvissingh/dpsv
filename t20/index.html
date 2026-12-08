@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DPSV T20 Championship · Under-14 Boys · DPS Varanasi</title>
-  <meta name="description" content="DPSV T20 Championship at Delhi Public School, Varanasi: a three-day Under-14 boys' T-20 cricket tournament, 20–22 January 2027. Only 8 teams, first come, first served. Register your team online.">
+  <title>DPS Varanasi T20 Championship · Under-14 Boys</title>
+  <meta name="description" content="DPS Varanasi T20 Championship: a three-day Under-14 boys' T-20 cricket tournament, 20–22 January 2027. Only 8 teams, first come, first served. Register your team online.">
   <meta name="theme-color" content="#0c2342">
   <link rel="icon" href="../assets/crest.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,12 +29,13 @@
   <div class="container">
     <a class="logo" href="#top">
       <img src="../assets/crest.svg" alt="">
-      <div><strong>DPSV T20 Championship</strong><span>Delhi Public School, Varanasi</span></div>
+      <div><strong>DPS Varanasi T20 Championship</strong><span>Delhi Public School, Varanasi</span></div>
     </a>
     <button class="btn btn-ghost nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><span data-icon="menu"></span></button>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <a href="#details">Details</a>
       <a href="#rules">Rules</a>
+      <a href="#bracket">Knockout</a>
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
       <a class="btn btn-primary" href="#register">Register your team</a>
@@ -44,26 +45,54 @@
 
 <main id="main">
   <section class="t20-hero" id="top">
-    <div class="container">
-      <span class="eyebrow">DPS Varanasi · Sports</span>
-      <h1>DPSV T20 Championship</h1>
-      <p class="t20-sub">T-20 Cricket Tournament · <strong>Under-14 Boys</strong></p>
-      <p class="t20-tag">Three days of skill, strategy and sportsmanship.</p>
-      <ul class="t20-chips" aria-label="At a glance">
-        <li><span data-icon="calendar"></span><span data-cfg="DATES_LABEL">20–22 January 2027</span></li>
-        <li><span data-icon="ball"></span>Under-14 Boys</li>
-        <li><span data-icon="award"></span>Knockout fixtures</li>
-      </ul>
-      <p class="t20-badge"><span data-icon="shield"></span><b>Only <span data-cfg="MAX_TEAMS">8</span> teams</b> · strictly first come, first served</p>
-      <div class="hero-actions">
-        <a class="btn btn-accent" href="#register">Register your team</a>
-        <a class="btn btn-outline-light" href="#details">See the details</a>
+    <div class="stadium" aria-hidden="true"><span class="flood f1"></span><span class="flood f2"></span><span class="flood f3"></span><span class="flood f4"></span><span class="pitch"></span></div>
+    <div class="seam seam-top" aria-hidden="true"></div>
+    <div class="container t20-hero-grid">
+      <div class="t20-hero-copy">
+        <span class="eyebrow">Delhi Public School, Varanasi · Sports</span>
+        <h1><span class="h1-small">DPS Varanasi</span> T20 <span class="h1-gold">Championship</span></h1>
+        <p class="t20-sub">T-20 Cricket Tournament · <strong>Under-14 Boys</strong></p>
+        <p class="t20-tag">Three days of skill, strategy and sportsmanship.</p>
+        <ul class="t20-chips" aria-label="At a glance">
+          <li><span data-icon="calendar"></span><span data-cfg="DATES_LABEL">20–22 January 2027</span></li>
+          <li><span data-icon="ball"></span>Under-14 Boys</li>
+          <li><span data-icon="wallet"></span>Fee ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> per team</li>
+          <li><span data-icon="wallet"></span>Deposit ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> (cash)</li>
+        </ul>
+        <div class="hero-actions">
+          <a class="btn btn-accent" href="#register">Register your team</a>
+          <a class="btn btn-outline-light wa-btn" id="wa-share" href="https://wa.me/?text=DPS%20Varanasi%20T20%20Championship" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7a10.2 10.2 0 0 0 4 3.5c1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2z"/></svg>
+            Share on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="scoreboard" id="scoreboard" aria-label="Tournament countdown and slots">
+        <div class="sb-head"><span class="sb-led" aria-hidden="true"></span>DPS Varanasi T20 · SCOREBOARD</div>
+        <div id="sb-countdown">
+          <p class="sb-label">Countdown to 20 January 2027</p>
+          <div class="sb-digits" role="timer" aria-live="off">
+            <div><b id="sb-d">--</b><span>Days</span></div>
+            <i aria-hidden="true">:</i>
+            <div><b id="sb-h">--</b><span>Hrs</span></div>
+            <i aria-hidden="true">:</i>
+            <div><b id="sb-m">--</b><span>Min</span></div>
+            <i aria-hidden="true">:</i>
+            <div><b id="sb-s">--</b><span>Sec</span></div>
+          </div>
+        </div>
+        <p class="sb-live" id="sb-live" hidden></p>
+        <div class="sb-slots" id="slots-tile">
+          <span class="sb-label">Slots left</span>
+          <b><span id="slots-left">8</span><em>/</em><span id="slots-max">8</span></b>
+        </div>
+        <p class="sb-fcfs">Only <span data-cfg="MAX_TEAMS">8</span> teams · strictly first come, first served</p>
       </div>
     </div>
   </section>
 
   <section class="section" id="details">
-    <div class="container">
+    <div class="container reveal">
       <span class="eyebrow">Key details</span>
       <h2>Everything you need to enter</h2>
       <div class="t20-cards">
@@ -71,14 +100,14 @@
         <article class="fcard"><span class="ic"><span data-icon="wallet"></span></span><h3>Registration fee</h3><p class="t20-big">₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> per team</p><p>The only amount paid online.</p></article>
         <article class="fcard"><span class="ic"><span data-icon="wallet"></span></span><h3>Security deposit</h3><p class="t20-big">₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> · refundable</p><p>Paid in <b>cash</b> on the day of the team meeting. Not paid online.</p></article>
         <article class="fcard"><span class="ic"><span data-icon="shield"></span></span><h3>Limited entry</h3><p class="t20-big">Only <span data-cfg="MAX_TEAMS">8</span> teams</p><p>Strictly first come, first served.</p></article>
-        <article class="fcard"><span class="ic"><span data-icon="pin"></span></span><h3>Venue</h3><p class="t20-big" data-cfg="VENUE">DPS Varanasi (to be confirmed)</p><p>Chandauli–Mohansarai Bypass Road, Varanasi. We will confirm the ground before the tournament.</p></article>
+        <article class="fcard"><span class="ic"><span data-icon="pin"></span></span><h3>Venue</h3><p class="t20-big" data-cfg="VENUE">DPS Varanasi</p><p>Chandauli–Mohansarai Bypass Road, Varanasi.</p></article>
         <article class="fcard"><span class="ic"><span data-icon="user"></span></span><h3>Organiser</h3><p class="t20-big">Mr. Rajat Singh</p><p>HOD Sports, DPS Varanasi.</p></article>
       </div>
     </div>
   </section>
 
   <section class="section section-alt" id="rules">
-    <div class="container t20-split">
+    <div class="container t20-split reveal">
       <div>
         <span class="eyebrow">Rules and format</span>
         <h2>How the tournament works</h2>
@@ -86,7 +115,7 @@
           <li><span data-icon="check"></span><span><b>T-20 cricket</b> for Under-14 boys.</span></li>
           <li><span data-icon="check"></span><span><b>Knockout fixtures:</b> match play is based on direct elimination rules.</span></li>
           <li><span data-icon="check"></span><span><b>One coach and manager</b> per squad: the coaching staff and coordinator supporting the team.</span></li>
-          <li><span data-icon="check"></span><span><b>Age:</b> every player must be under 14 on the first match day (<span id="age-cutoff-note">20 January 2027</span>). Each player's date of birth is checked on the registration form.</span></li>
+          <li><span data-icon="check"></span><span><b>Age:</b> every player must be under 14 on the first match day (<span id="age-cutoff-note">20 January 2027</span>).</span></li>
           <li><span data-icon="check"></span><span><b>Entry:</b> 8 teams, first come, first served. The ₹3,500 registration fee is paid online; the ₹5,000 refundable security deposit is paid in cash at the team meeting.</span></li>
         </ul>
       </div>
@@ -104,79 +133,192 @@
     </div>
   </section>
 
+  <section class="section t20-bracket-sec" id="bracket">
+    <div class="container reveal">
+      <span class="eyebrow">The road to the trophy</span>
+      <h2>8-team knockout</h2>
+      <p class="lead">Quarter-finals, semi-finals and the final. Direct elimination: lose and you're out. Team names appear once entries close.</p>
+      <div class="bracket-wrap" tabindex="0" role="region" aria-label="Knockout bracket, scroll sideways on small screens">
+        <div class="bracket">
+          <div class="bcol"><h3>Quarter-finals</h3>
+            <div class="bmatch"><span class="bteam"><em>1</em>TBD</span><span class="bteam"><em>8</em>TBD</span></div>
+            <div class="bmatch"><span class="bteam"><em>4</em>TBD</span><span class="bteam"><em>5</em>TBD</span></div>
+            <div class="bmatch"><span class="bteam"><em>2</em>TBD</span><span class="bteam"><em>7</em>TBD</span></div>
+            <div class="bmatch"><span class="bteam"><em>3</em>TBD</span><span class="bteam"><em>6</em>TBD</span></div>
+          </div>
+          <div class="bcol"><h3>Semi-finals</h3>
+            <div class="bmatch"><span class="bteam">TBD</span><span class="bteam">TBD</span></div>
+            <div class="bmatch"><span class="bteam">TBD</span><span class="bteam">TBD</span></div>
+          </div>
+          <div class="bcol bfinal"><h3>Final</h3>
+            <div class="bmatch"><span class="bteam">TBD</span><span class="bteam">TBD</span></div>
+            <div class="trophy" aria-hidden="true"><svg viewBox="0 0 64 64" width="56" height="56"><path d="M20 8h24v14a12 12 0 0 1-24 0z" fill="#d4a72c"/><path d="M20 12h-8a8 8 0 0 0 8 12M44 12h8a8 8 0 0 1-8 12" fill="none" stroke="#d4a72c" stroke-width="3"/><path d="M28 34h8v10h-8z" fill="#d4a72c"/><path d="M20 44h24v6H20z" fill="#b8860b"/><path d="M16 50h32v4H16z" fill="#8a6508"/></svg></div>
+            <p class="champ">Champion<span>TBD</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="register">
-    <div class="container t20-register">
+    <div class="container t20-register reveal">
       <div class="t20-register-intro">
         <span class="eyebrow">Team registration</span>
-        <h2>Register your team</h2>
-        <p class="lead">One form per team, filled by the teacher in charge. Registration is first come, first served for 8 teams.</p>
+        <h2>DPS Varanasi T20 Championship –<br>Team Registration Form</h2>
+        <p class="lead" id="form-intro-tournament">Under-14 Boys · 20–22 January 2027 · Only 8 teams, strictly first come, first served · Registration fee ₹3,500 per team.</p>
+        <p class="lead"><b>Please fill in all details carefully. Incomplete forms may not be considered.</b></p>
         <ol class="steps">
-          <li><div><b>Fill in the team form</b><span>School, teacher in charge, and the squad with date of birth for each player.</span></div></li>
-          <li><div><b>Pay the ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> registration fee online</b><span>The payment button appears on the confirmation screen once you submit.</span></div></li>
-          <li><div><b>Bring ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> in cash</b><span>The refundable security deposit is collected on the day of the team meeting.</span></div></li>
+          <li><div><b>Step 1: School &amp; team information</b><span>School, principal, coach and team manager.</span></div></li>
+          <li><div><b>Step 2: Registration fee &amp; payment details</b><span>Pay the ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> registration fee and enter the transaction details.</span></div></li>
+          <li><div><b>Step 3: Eligibility &amp; declaration</b><span>Agree to the conditions and submit.</span></div></li>
         </ol>
-        <p class="muted t20-note">This form is based on the school's team registration form. Fields may change slightly once the school finalises it.</p>
+        <p class="muted t20-note"><i>*</i> Required</p>
       </div>
 
       <div class="form-card" id="t20-card">
         <form id="t20-form" novalidate>
           <div id="t20-demo" class="alert alert-info" hidden>Preview mode: this page is not connected to the school's database yet. A submission is kept only in this browser, so the school will not receive it.</div>
 
-          <fieldset>
-            <legend>1. School</legend>
-            <div class="form-grid">
-              <div class="field full"><label for="f-school">School name <i>*</i></label><input id="f-school" maxlength="150" autocomplete="organization" required></div>
-              <div class="field full"><label for="f-address">School address <i>*</i></label><input id="f-address" maxlength="300" autocomplete="street-address" required></div>
-              <div class="field"><label for="f-city">City <i>*</i></label><input id="f-city" maxlength="80" autocomplete="address-level2" required></div>
-            </div>
-          </fieldset>
+          <ol class="t20-steps" id="stepper" aria-label="Form progress">
+            <li data-step="1" aria-current="step"><span class="sn">1</span><span class="st">School &amp; team</span></li>
+            <li data-step="2"><span class="sn">2</span><span class="st">Fee &amp; payment</span></li>
+            <li data-step="3"><span class="sn">3</span><span class="st">Declaration</span></li>
+          </ol>
+          <p class="visually-hidden" id="step-status" aria-live="polite"></p>
 
-          <fieldset>
-            <legend>2. Teacher in charge</legend>
-            <div class="form-grid">
-              <div class="field full"><label for="f-tic">Name <i>*</i></label><input id="f-tic" maxlength="100" autocomplete="name" required></div>
-              <div class="field"><label for="f-phone">Mobile number <i>*</i></label><input id="f-phone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile" required></div>
-              <div class="field"><label for="f-email">Email <i>*</i></label><input id="f-email" type="email" maxlength="200" autocomplete="email" required></div>
-              <div class="field full"><label for="f-coach">Coach / team manager name (optional)</label><input id="f-coach" maxlength="100" autocomplete="off"></div>
+          <!-- ============ STEP 1 ============ -->
+          <div class="t20-step" data-step="1">
+            <div class="field">
+              <label for="f-email">Email <i>*</i></label>
+              <input id="f-email" name="email" type="email" maxlength="200" autocomplete="email" required>
             </div>
-          </fieldset>
 
-          <fieldset>
-            <legend>3. Players and captain</legend>
-            <p class="hint" id="players-hint">Add <b id="pmin">11</b> to <b id="pmax">15</b> players. Every player must be under 14 on <b id="pasof">20 January 2027</b> (born on or after <b id="pearliest">21 January 2013</b>). Select one player as captain.</p>
-            <div id="players" role="group" aria-labelledby="players-hint"></div>
-            <div class="field" id="players-err-wrap"><div class="err" id="players-err" role="alert" hidden></div></div>
-            <button class="btn btn-ghost" type="button" id="add-player">+ Add player</button>
-            <span class="muted" id="player-count" aria-live="polite"></span>
-          </fieldset>
+            <fieldset>
+              <legend>SECTION 1 – SCHOOL &amp; TEAM INFORMATION</legend>
+              <div class="field">
+                <label for="f-school">1. Name of School <i>*</i></label>
+                <input id="f-school" maxlength="150" autocomplete="organization" required>
+              </div>
+              <div class="field">
+                <label for="f-address">2. Complete School Address <i>*</i></label>
+                <textarea id="f-address" rows="3" maxlength="500" autocomplete="street-address" required></textarea>
+              </div>
+              <div class="field">
+                <label for="f-principal">3. Name of Principal <i>*</i></label>
+                <input id="f-principal" maxlength="100" required>
+              </div>
+              <div class="field">
+                <label for="f-coach">4. Name of Team Coach <i>*</i></label>
+                <input id="f-coach" maxlength="100" required>
+              </div>
+              <div class="field">
+                <label for="f-coach-wa">5. Coach's WhatsApp Number <i>*</i></label>
+                <input id="f-coach-wa" inputmode="tel" autocomplete="tel" maxlength="16" required aria-describedby="f-coach-wa-help">
+                <div class="hint" id="f-coach-wa-help">Enter a valid 10-digit mobile number.</div>
+              </div>
+              <div class="field">
+                <label for="f-coach-email">6. Coach Email ID <i>*</i></label>
+                <input id="f-coach-email" type="email" maxlength="200" required>
+              </div>
+              <div class="field">
+                <label for="f-alt">7. Alternate Contact Number</label>
+                <input id="f-alt" inputmode="tel" maxlength="16">
+              </div>
+              <div class="field">
+                <label for="f-manager">8. Team Manager Name <i>*</i></label>
+                <input id="f-manager" maxlength="100" required>
+              </div>
+              <div class="field">
+                <label for="f-manager-phone">9. Team Manager Contact Number <i>*</i></label>
+                <input id="f-manager-phone" inputmode="tel" maxlength="16" required>
+              </div>
+              <fieldset class="field choice" role="radiogroup" aria-labelledby="lbl-age">
+                <legend id="lbl-age">10. Age Category <i>*</i></legend>
+                <label class="check opt"><input type="radio" name="age_category" value="Under 14"> <span>Under 14</span></label>
+              </fieldset>
+              <fieldset class="field choice" role="radiogroup" aria-labelledby="lbl-squad">
+                <legend id="lbl-squad">11. Total Number of Players in Squad <i>*</i></legend>
+                <label class="check opt"><input type="radio" name="squad_size" value="11"> <span>11</span></label>
+                <label class="check opt"><input type="radio" name="squad_size" value="12"> <span>12</span></label>
+                <label class="check opt"><input type="radio" name="squad_size" value="13"> <span>13</span></label>
+                <label class="check opt"><input type="radio" name="squad_size" value="14"> <span>14</span></label>
+                <label class="check opt"><input type="radio" name="squad_size" value="15"> <span>15</span></label>
+              </fieldset>
+            </fieldset>
+          </div>
 
-          <fieldset>
-            <legend>4. Declarations</legend>
-            <div class="field"><label class="check"><input type="checkbox" id="d-age"> <span>I confirm every player listed is under 14 on the first match day and the dates of birth are correct. <i>*</i></span></label></div>
-            <div class="field"><label class="check"><input type="checkbox" id="d-rules"> <span>I have read the tournament rules and agree to follow them and the decisions of the organisers. <i>*</i></span></label></div>
-            <div class="field"><label class="check"><input type="checkbox" id="d-deposit"> <span>I understand the registration fee of ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> is paid online, and the refundable security deposit of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> must be paid in <b>cash</b> on the day of the team meeting. <i>*</i></span></label></div>
-            <div class="field"><label class="check"><input type="checkbox" id="d-consent"> <span>The parents or guardians of the listed players have agreed to their children's details being shared with DPS Varanasi for this tournament only. <i>*</i></span></label></div>
-            <div class="field" aria-hidden="true" style="position:absolute;left:-9999px;height:0;overflow:hidden">
-              <label for="f-company">Company</label><input id="f-company" name="company" tabindex="-1" autocomplete="off">
-            </div>
-          </fieldset>
+          <!-- ============ STEP 2 ============ -->
+          <div class="t20-step" data-step="2" hidden>
+            <fieldset>
+              <legend>SECTION 2 – REGISTRATION FEE &amp; PAYMENT DETAILS</legend>
+
+              <div class="t20-info" id="fee-info">
+                <p class="t20-info-title">REGISTRATION FEE: ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> PER TEAM</p>
+                <p>Please complete the registration fee payment and provide the transaction details below.</p>
+                <button class="btn btn-accent" type="button" id="pay-btn" disabled><span>Pay ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span></span></button>
+                <p class="t20-pay-note" id="pay-note" role="status"></p>
+              </div>
+
+              <div class="field payfield">
+                <label for="f-txn">12. Payment Transaction ID / UTR Number <i class="preq">*</i></label>
+                <input id="f-txn" maxlength="60" autocomplete="off">
+              </div>
+              <div class="field payfield">
+                <label for="f-paydate">13. Date of Payment <i class="preq">*</i></label>
+                <input id="f-paydate" type="date" max="2027-01-22">
+              </div>
+              <div class="field payfield">
+                <label for="f-proof">14. Google Drive Link of Payment Screenshot <i class="preq">*</i></label>
+                <input id="f-proof" type="url" inputmode="url" maxlength="500" autocomplete="off" aria-describedby="f-proof-help">
+                <div class="hint" id="f-proof-help">Paste the Google Drive link of your ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> payment screenshot. Please ensure that the organising committee can access the file.</div>
+              </div>
+
+              <div class="t20-info t20-info-cash" id="deposit-info">
+                <p class="t20-info-title">SECURITY DEPOSIT: ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> (REFUNDABLE)</p>
+                <p>The refundable security deposit of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> must be deposited in <b>CASH</b> during the team meeting.</p>
+              </div>
+
+              <fieldset class="field choice" id="f-deposit">
+                <legend>15. Security Deposit Confirmation <i>*</i></legend>
+                <label class="check opt"><input type="checkbox" id="d-deposit" name="deposit_ack"> <span>We agree to deposit ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> in cash on the day of the team meeting.</span></label>
+              </fieldset>
+            </fieldset>
+          </div>
+
+          <!-- ============ STEP 3 ============ -->
+          <div class="t20-step" data-step="3" hidden>
+            <fieldset>
+              <legend>SECTION 3 – ELIGIBILITY &amp; DECLARATION</legend>
+              <fieldset class="field choice" id="f-declaration">
+                <legend>16. Mandatory Declaration <i>*</i></legend>
+                <p class="hint">Please agree to all the following conditions.</p>
+                <label class="check opt"><input type="checkbox" class="decl" id="d1"> <span>All participating players are bonafide students of the school.</span></label>
+                <label class="check opt"><input type="checkbox" class="decl" id="d2"> <span>All players fulfil the Under-14 age eligibility criteria.</span></label>
+                <label class="check opt"><input type="checkbox" class="decl" id="d3"> <span>We agree to submit valid age-proof documents for all players.</span></label>
+                <label class="check opt"><input type="checkbox" class="decl" id="d4"> <span>We understand that registration is on a first-come, first-served basis.</span></label>
+                <label class="check opt"><input type="checkbox" class="decl" id="d5"> <span>We agree to deposit the refundable security amount of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> in cash during the team meeting.</span></label>
+                <label class="check opt"><input type="checkbox" class="decl" id="d6"> <span>We agree to follow all tournament rules and regulations.</span></label>
+                <label class="check opt"><input type="checkbox" class="decl" id="d7"> <span>All information submitted in this form is true and correct.</span></label>
+              </fieldset>
+              <div class="field" aria-hidden="true" style="position:absolute;left:-9999px;height:0;overflow:hidden">
+                <label for="f-company">Company</label><input id="f-company" name="company" tabindex="-1" autocomplete="off">
+              </div>
+            </fieldset>
+          </div>
 
           <div class="alert alert-error" id="form-error" role="alert" hidden>Please fix the highlighted fields and try again.</div>
-          <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Submit registration</button>
-          <p class="muted t20-fine">Fee payment (₹<span data-cfg-num="REGISTRATION_FEE">3,500</span>) comes next, on the confirmation screen.</p>
+          <div class="t20-nav">
+            <button class="btn btn-ghost" type="button" id="back-btn" hidden>Back</button>
+            <button class="btn btn-primary" type="button" id="next-btn">Next</button>
+            <button class="btn btn-primary" type="submit" id="submit-btn" hidden>Submit registration</button>
+          </div>
         </form>
 
         <div id="t20-done" tabindex="-1" hidden>
           <div class="t20-done-head"><span data-icon="check"></span><div><h3>Registration received</h3><p class="muted">Reference: <b id="done-ref" class="t20-ref"></b></p></div></div>
           <div id="done-demo" class="alert alert-info" hidden>Preview mode: this registration was kept only in this browser. It was not sent to the school.</div>
           <p id="done-summary"></p>
-
-          <div class="t20-pay" id="t20-pay">
-            <h4>Step 2: pay the registration fee</h4>
-            <button class="btn btn-accent btn-block" type="button" id="pay-btn" disabled><span>Pay ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> registration fee</span></button>
-            <p class="t20-pay-note" id="pay-note" role="status"></p>
-          </div>
-
+          <div id="done-pay-later" class="alert alert-info" hidden>Online payment link will be activated shortly. Your registration is saved; we'll share the payment link.</div>
           <div class="t20-cash">
             <span data-icon="wallet"></span>
             <div><b>Please bring the ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> refundable security deposit in cash</b> to the team meeting. It is not paid online.</div>
@@ -194,9 +336,9 @@
       <details><summary>How many teams can play?</summary><p>Only 8 teams. Entry is strictly first come, first served.</p></details>
       <details><summary>What does it cost?</summary><p>₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> per team, paid online. There is also a refundable security deposit of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span>, paid in cash on the day of the team meeting.</p></details>
       <details><summary>Who can play?</summary><p>Under-14 boys. Each player must be under 14 on the first match day.</p></details>
-      <details><summary>How many players and staff?</summary><p>The form takes a squad of 11 to 15 players. Each squad has one coach and manager supporting the team. The school will confirm the final squad size.</p></details>
-      <details><summary>Where is it played?</summary><p>At DPS Varanasi. The ground will be confirmed by the school.</p></details>
-      <details><summary>I submitted the form. Is my place confirmed?</summary><p>Your registration is recorded with a reference number. Please complete the online fee payment as soon as the payment link is active. Places are allotted first come, first served.</p></details>
+      <details><summary>How many players and staff?</summary><p>The registration form asks for the total number of players in the squad (11 to 15). Each squad has one coach and one team manager.</p></details>
+      <details><summary>Where is it played?</summary><p>At DPS Varanasi.</p></details>
+      <details><summary>I submitted the form. Is my place confirmed?</summary><p>Your registration is recorded with a reference number. Registration is on a first-come, first-served basis.</p></details>
       <details><summary>What is the format of the matches?</summary><p>Fixtures are knockout (direct elimination). Overs and playing conditions will be announced by the school.</p></details>
     </div>
   </section>

@@ -1,54 +1,101 @@
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var C = window.T20_CONFIG || {};
-  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  var ROLES = ["Batter", "Bowler", "All-rounder", "Wicket-keeper"];
-  var CLASSES = ["IV", "V", "VI", "VII", "VIII", "IX", "X"];
-  var MIN_P = +C.MIN_PLAYERS || 11, MAX_P = +C.MAX_PLAYERS || 15;
   var STORE_KEY = "dpsv_t20_demo_registrations";
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- config-driven text ---------- */
-  function fmtDate(iso) { var p = iso.split("-"); return +p[2] + " " + MONTHS[+p[1] - 1] + " " + p[0]; }
   function inr(n) { return Number(n).toLocaleString("en-IN"); }
-  document.querySelectorAll("[data-cfg]").forEach(function (el) { var v = C[el.getAttribute("data-cfg")]; if (v !== undefined && v !== "") el.textContent = v; });
-  document.querySelectorAll("[data-cfg-num]").forEach(function (el) { var v = C[el.getAttribute("data-cfg-num")]; if (v !== undefined) el.textContent = inr(v); });
+  $$("[data-cfg]").forEach(function (el) { var v = C[el.getAttribute("data-cfg")]; if (v !== undefined && v !== "") el.textContent = v; });
+  $$("[data-cfg-num]").forEach(function (el) { var v = C[el.getAttribute("data-cfg-num")]; if (v !== undefined) el.textContent = inr(v); });
   $("#y").textContent = new Date().getFullYear();
-
-  /* ---------- age rule ---------- */
-  // Under MAX_AGE_EXCLUSIVE on AGE_AS_OF: the earliest allowed birth date is (AGE_AS_OF minus that many years) plus one day.
-  var asOf = C.AGE_AS_OF || "2027-01-20";
-  var maxAge = +C.MAX_AGE_EXCLUSIVE || 14, minAge = +C.MIN_AGE || 8;
-  function shiftYears(iso, years, plusDays) {
-    var p = iso.split("-").map(Number);
-    var d = new Date(Date.UTC(p[0] - years, p[1] - 1, p[2] + (plusDays || 0)));
-    return d.toISOString().slice(0, 10);
-  }
-  var dobMin = shiftYears(asOf, maxAge, 1);   // born on or after this date
-  var dobMax = shiftYears(asOf, minAge, 0);   // born on or before this date (typing-mistake guard)
-  $("#pmin").textContent = MIN_P; $("#pmax").textContent = MAX_P;
-  $("#pasof").textContent = fmtDate(asOf); $("#pearliest").textContent = fmtDate(dobMin);
-  $("#age-cutoff-note").textContent = fmtDate(asOf);
   if (C.LAST_DATE) $("#last-date").textContent = C.LAST_DATE;
-  if (C.T20_BROCHURE_URL) { var b = $("#brochure-btn"); b.href = C.T20_BROCHURE_URL; b.hidden = false; }
-
-  function validDob(v) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return "Enter the date of birth.";
-    var d = new Date(v + "T00:00:00Z");
-    if (isNaN(d) || d.toISOString().slice(0, 10) !== v) return "That date doesn't look right.";
-    if (v < dobMin) return "Over age: must be under " + maxAge + " on " + fmtDate(asOf) + " (born on or after " + fmtDate(dobMin) + ").";
-    if (v > dobMax) return "Please check the date of birth.";
-    return "";
+  if (C.T20_BROCHURE_URL && (/^https:\/\//i.test(C.T20_BROCHURE_URL) || !/^[a-z]+:/i.test(C.T20_BROCHURE_URL))) {
+    var bb = $("#brochure-btn"); bb.href = C.T20_BROCHURE_URL; bb.hidden = false;
   }
 
-  /* ---------- menu + icons helpers ---------- */
+  /* ---------- menu ---------- */
   var toggle = $(".nav-toggle"), nav = $("#site-nav");
   toggle.addEventListener("click", function () { var o = nav.classList.toggle("open"); toggle.setAttribute("aria-expanded", String(o)); });
   nav.addEventListener("click", function (e) { if (e.target.tagName === "A") { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); } });
 
-  /* ---------- field errors (same look as the main site) ---------- */
+  /* ---------- scoreboard countdown ---------- */
+  var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+  var startIso = C.TOURNAMENT_START || "2027-01-20T00:00:00+05:30";
+  var startMs = Date.parse(startIso);
+  var endMs = startMs + 3 * 864e5; // tournament runs 20-22 January
+  function tick() {
+    var now = Date.now(), box = $("#scoreboard");
+    if (!box || isNaN(startMs)) return;
+    if (now >= startMs) {
+      $("#sb-countdown").hidden = true;
+      var live = $("#sb-live"); live.hidden = false;
+      live.textContent = now < endMs ? "TOURNAMENT UNDER WAY" : "THANK YOU FOR PLAYING";
+      return;
+    }
+    var s = Math.floor((startMs - now) / 1000);
+    $("#sb-d").textContent = pad(Math.floor(s / 86400));
+    $("#sb-h").textContent = pad(Math.floor(s % 86400 / 3600));
+    $("#sb-m").textContent = pad(Math.floor(s % 3600 / 60));
+    $("#sb-s").textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ---------- slots tile ---------- */
+  var maxTeams = +C.MAX_TEAMS || 8;
+  var left = C.SLOTS_LEFT === undefined || C.SLOTS_LEFT === null || C.SLOTS_LEFT === "" ? maxTeams : Math.max(0, Math.min(maxTeams, +C.SLOTS_LEFT));
+  $("#slots-left").textContent = left;
+  $("#slots-max").textContent = maxTeams;
+  $("#slots-tile").setAttribute("aria-label", "Slots left: " + left + " of " + maxTeams + " teams");
+
+  /* ---------- WhatsApp share (opens the share sheet only; no phone number) ---------- */
+  var share = $("#wa-share");
+  if (share) {
+    var pageUrl = C.SHARE_URL || (location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href);
+    var text = "DPS Varanasi T20 Championship, Under-14 Boys, " + (C.DATES_LABEL || "20\u201322 January 2027") +
+      ". Only 8 teams, first come, first served. Register your team: " + pageUrl;
+    share.href = "https://wa.me/?text=" + encodeURIComponent(text);
+  }
+
+  /* ---------- scroll-in animation ---------- */
+  var reveals = $$(".reveal");
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    reveals.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---------- payment gating ---------- */
+  var payUrl = (C.T20_PAYMENT_URL || "").trim();
+  var payActive = /^https:\/\//i.test(payUrl);
+  var mode = String(C.PAYMENT_FIELDS_REQUIRED || "auto").toLowerCase();
+  // Is payment detail (fields 12-14) required?
+  var payRequired = mode === "required" || (mode !== "optional" && payActive);
+  // Disabled in the demo only while the link is missing and the mode is "auto".
+  var payDisabled = mode === "auto" && !payActive;
+  var payBtn = $("#pay-btn"), payNote = $("#pay-note");
+  if (payActive) {
+    payBtn.disabled = false;
+    payNote.textContent = "Opens the payment page in a new tab.";
+    payBtn.addEventListener("click", function () { window.open(payUrl, "_blank", "noopener"); });
+  } else {
+    payBtn.disabled = true;
+    payNote.textContent = "Online payment link will be activated shortly.";
+  }
+  if (payDisabled) {
+    $$(".payfield input").forEach(function (i) { i.disabled = true; i.removeAttribute("required"); });
+    $$(".preq").forEach(function (i) { i.hidden = true; });
+  }
+  if (!payRequired) $$(".preq").forEach(function (i) { i.hidden = true; });
+
+  /* ---------- helpers ---------- */
   function setErr(el, msg) {
-    var f = el.closest(".field, .pf");
+    var f = el.closest(".field");
     var e = f.querySelector(":scope > .err");
     if (!msg) { f.classList.remove("invalid"); if (e) e.remove(); el.removeAttribute("aria-invalid"); return true; }
     f.classList.add("invalid");
@@ -57,90 +104,99 @@
     e.textContent = msg;
     return false;
   }
-  function el(tag, attrs, kids) {
-    var n = document.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) { if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); });
-    (kids || []).forEach(function (c) { n.appendChild(c); });
-    return n;
+  function setGroupErr(group, msg) {
+    var e = group.querySelector(":scope > .err");
+    if (!msg) { group.classList.remove("invalid"); if (e) e.remove(); return true; }
+    group.classList.add("invalid");
+    if (!e) { e = document.createElement("div"); e.className = "err"; group.appendChild(e); }
+    e.textContent = msg;
+    return false;
   }
+  function cleanPhone(v) { return v.replace(/[\s\-()]/g, "").replace(/^(\+91|91)(?=\d{10}$)/, ""); }
+  var isMobile = function (v) { return /^[6-9]\d{9}$/.test(cleanPhone(v)); };
+  var isEmail = function (v) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()); };
+  function isUrl(v) { try { var u = new URL(v.trim()); return u.protocol === "https:" || u.protocol === "http:"; } catch (e) { return false; } }
+  var val = function (id) { return $(id).value.trim(); };
+  var checked = function (name) { var r = $("input[name=" + name + "]:checked"); return r ? r.value : ""; };
 
-  /* ---------- player rows (built with DOM calls, never innerHTML) ---------- */
-  var list = $("#players"), uid = 0;
-  function addPlayer() {
-    if (list.children.length >= MAX_P) return;
-    var i = ++uid;
-    var name = el("input", { id: "p-name-" + i, maxlength: "100", autocomplete: "off", "aria-label": "Player name" });
-    var dob = el("input", { id: "p-dob-" + i, type: "date", min: dobMin, max: dobMax, "aria-label": "Date of birth" });
-    var cls = el("select", { id: "p-class-" + i, "aria-label": "Class" }, [el("option", { value: "", text: "Class" })].concat(CLASSES.map(function (c) { return el("option", { value: c, text: c }); })));
-    var role = el("select", { id: "p-role-" + i, "aria-label": "Role" }, [el("option", { value: "", text: "Role" })].concat(ROLES.map(function (r) { return el("option", { value: r, text: r }); })));
-    var cap = el("input", { type: "radio", name: "captain", id: "p-cap-" + i, "aria-label": "Captain" });
-    var rm = el("button", { type: "button", class: "btn btn-ghost prm", "aria-label": "Remove player", text: "Remove" });
-    var row = el("div", { class: "prow" }, [
-      el("span", { class: "pno" }),
-      rm,
-      el("div", { class: "pf pname" }, [el("label", { for: name.id, text: "Player name" }), name]),
-      el("div", { class: "pf" }, [el("label", { for: dob.id, text: "Date of birth" }), dob]),
-      el("div", { class: "pf" }, [el("label", { for: cls.id, text: "Class" }), cls]),
-      el("div", { class: "pf" }, [el("label", { for: role.id, text: "Role" }), role]),
-      el("label", { class: "check pcap", for: cap.id }, [cap, el("span", { text: "Captain" })])
-    ]);
-    rm.addEventListener("click", function () { if (list.children.length > MIN_P) { row.remove(); renumber(); } });
-    [name, dob, cls, role].forEach(function (inp) { inp.addEventListener("input", function () { setErr(inp, ""); }); inp.addEventListener("change", function () { setErr(inp, ""); }); });
-    list.appendChild(row);
-    renumber();
-  }
-  function renumber() {
-    Array.prototype.forEach.call(list.children, function (r, idx) {
-      r.querySelector(".pno").textContent = idx + 1;
-      r.querySelector(".prm").hidden = list.children.length <= MIN_P;
+  /* ---------- steps ---------- */
+  var steps = $$(".t20-step"), dots = $$("#stepper li"), current = 1;
+  function showStep(n, focus) {
+    current = n;
+    steps.forEach(function (s) { s.hidden = +s.getAttribute("data-step") !== n; });
+    dots.forEach(function (d) {
+      var k = +d.getAttribute("data-step");
+      d.classList.toggle("done", k < n);
+      if (k === n) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current");
     });
-    $("#player-count").textContent = list.children.length + " of " + MAX_P + " players added";
-    $("#add-player").disabled = list.children.length >= MAX_P;
+    $("#back-btn").hidden = n === 1;
+    $("#next-btn").hidden = n === 3;
+    $("#submit-btn").hidden = n !== 3;
+    $("#step-status").textContent = "Step " + n + " of 3";
+    if (focus) {
+      var card = $("#t20-card");
+      card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      var first = steps[n - 1].querySelector("input:not([disabled]), textarea");
+      if (first) first.focus({ preventScroll: true });
+    }
   }
-  for (var k = 0; k < MIN_P; k++) addPlayer();
-  $("#add-player").addEventListener("click", function () { addPlayer(); var rows = list.children; rows[rows.length - 1].querySelector("input").focus(); });
 
-  /* ---------- validation ---------- */
-  function cleanPhone(v) { return v.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, ""); }
-  function validate() {
+  function validateStep(n) {
     var ok = true, first = null;
     function chk(inp, msg) { var good = setErr(inp, msg); if (!good && !first) first = inp; ok = good && ok; }
-    var req = function (id, msg) { var i = $(id); chk(i, i.value.trim() ? "" : msg); };
-    req("#f-school", "Enter the school name.");
-    req("#f-address", "Enter the school address.");
-    req("#f-city", "Enter the city.");
-    req("#f-tic", "Enter the teacher's name.");
-    chk($("#f-phone"), /^[6-9]\d{9}$/.test(cleanPhone($("#f-phone").value)) ? "" : "Enter a 10-digit Indian mobile number.");
-    chk($("#f-email"), /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("#f-email").value.trim()) ? "" : "Enter a valid email address.");
+    function grp(g, msg) { var good = setGroupErr(g, msg); if (!good && !first) first = g.querySelector("input"); ok = good && ok; }
+    var req = function (id, msg) { chk($(id), val(id) ? "" : msg); };
 
-    var seen = {}, rows = list.children, capChosen = false, perr = $("#players-err");
-    perr.hidden = true;
-    Array.prototype.forEach.call(rows, function (r) {
-      var n = r.querySelector("input:not([type])"), d = r.querySelector("input[type=date]"), sel = r.querySelectorAll("select");
-      chk(n, n.value.trim() ? "" : "Enter the player's name.");
-      chk(d, validDob(d.value));
-      chk(sel[0], sel[0].value ? "" : "Choose the class.");
-      chk(sel[1], sel[1].value ? "" : "Choose the role.");
-      var key = n.value.trim().toLowerCase() + "|" + d.value;
-      if (n.value.trim() && d.value) { if (seen[key]) chk(n, "This player is listed twice."); seen[key] = true; }
-      if (r.querySelector("input[type=radio]").checked) capChosen = true;
-    });
-    if (rows.length < MIN_P) { perr.textContent = "Add at least " + MIN_P + " players."; perr.hidden = false; ok = false; first = first || $("#add-player"); }
-    else if (!capChosen) { perr.textContent = "Select one player as captain."; perr.hidden = false; ok = false; first = first || rows[0].querySelector("input[type=radio]"); }
-
-    [["#d-age", "Please confirm the ages."], ["#d-rules", "Please accept the rules."], ["#d-deposit", "Please acknowledge the cash deposit."], ["#d-consent", "Please confirm parent or guardian consent."]].forEach(function (c) {
-      var i = $(c[0]); chk(i, i.checked ? "" : c[1]);
-    });
+    if (n === 1) {
+      chk($("#f-email"), isEmail(val("#f-email")) ? "" : "Enter a valid email address.");
+      req("#f-school", "Enter the name of the school.");
+      req("#f-address", "Enter the complete school address.");
+      req("#f-principal", "Enter the name of the principal.");
+      req("#f-coach", "Enter the name of the team coach.");
+      chk($("#f-coach-wa"), isMobile(val("#f-coach-wa")) ? "" : "Enter a valid 10-digit mobile number.");
+      chk($("#f-coach-email"), isEmail(val("#f-coach-email")) ? "" : "Enter a valid email address.");
+      var alt = val("#f-alt");
+      chk($("#f-alt"), !alt || /^[\d\s\-+()]{7,16}$/.test(alt) ? "" : "Enter a valid phone number.");
+      req("#f-manager", "Enter the team manager name.");
+      chk($("#f-manager-phone"), isMobile(val("#f-manager-phone")) ? "" : "Enter a valid 10-digit mobile number.");
+      grp($('fieldset[aria-labelledby="lbl-age"]'), checked("age_category") ? "" : "Select the age category.");
+      grp($('fieldset[aria-labelledby="lbl-squad"]'), checked("squad_size") ? "" : "Select the total number of players in the squad.");
+    }
+    if (n === 2) {
+      if (payRequired) {
+        req("#f-txn", "Enter the payment transaction ID / UTR number.");
+        req("#f-paydate", "Enter the date of payment.");
+        chk($("#f-proof"), val("#f-proof") ? (isUrl(val("#f-proof")) ? "" : "Enter a valid link (starting with https://).") : "Paste the Google Drive link of your payment screenshot.");
+      } else if (!payDisabled && val("#f-proof")) {
+        chk($("#f-proof"), isUrl(val("#f-proof")) ? "" : "Enter a valid link (starting with https://).");
+      }
+      grp($("#f-deposit"), $("#d-deposit").checked ? "" : "Please confirm the security deposit.");
+    }
+    if (n === 3) {
+      var all = $$(".decl").every(function (c) { return c.checked; });
+      grp($("#f-declaration"), all ? "" : "Please agree to all the conditions.");
+    }
     $("#form-error").hidden = ok;
     if (first) first.focus();
     return ok;
   }
-  ["#f-school", "#f-address", "#f-city", "#f-tic", "#f-phone", "#f-email", "#d-age", "#d-rules", "#d-deposit", "#d-consent"].forEach(function (id) {
-    var i = $(id); i.addEventListener("input", function () { setErr(i, ""); }); i.addEventListener("change", function () { setErr(i, ""); });
-  });
-  list.addEventListener("change", function (e) { if (e.target.type === "radio") $("#players-err").hidden = true; });
 
-  /* ---------- submission ---------- */
+  $("#next-btn").addEventListener("click", function () { if (validateStep(current)) showStep(current + 1, true); });
+  $("#back-btn").addEventListener("click", function () { $("#form-error").hidden = true; showStep(current - 1, true); });
+
+  // clear errors as the user corrects them
+  $("#t20-form").addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.matches("input, textarea")) {
+      if (t.closest(".field")) setErr(t, "");
+      var g = t.closest("fieldset.choice"); if (g) setGroupErr(g, "");
+    }
+  });
+  $("#t20-form").addEventListener("change", function (e) {
+    var g = e.target.closest("fieldset.choice"); if (g) setGroupErr(g, "");
+  });
+
+  /* ---------- submit ---------- */
   function newRef() {
     var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "", a = new Uint8Array(6);
     (window.crypto || window.msCrypto).getRandomValues(a);
@@ -148,24 +204,25 @@
     return "T20-" + out;
   }
   function collect(ref) {
-    var players = [], captain = "";
-    Array.prototype.forEach.call(list.children, function (r) {
-      var sel = r.querySelectorAll("select"), name = r.querySelector("input:not([type])").value.trim();
-      players.push({ name: name, dob: r.querySelector("input[type=date]").value, "class": sel[0].value, role: sel[1].value });
-      if (r.querySelector("input[type=radio]").checked) captain = name;
-    });
     return {
       ref: ref,
-      school_name: $("#f-school").value.trim(),
-      school_address: $("#f-address").value.trim(),
-      city: $("#f-city").value.trim(),
-      incharge_name: $("#f-tic").value.trim(),
-      incharge_phone: cleanPhone($("#f-phone").value),
-      incharge_email: $("#f-email").value.trim(),
-      coach_name: $("#f-coach").value.trim() || null,
-      captain_name: captain,
-      players: players,
-      declarations: true
+      email: val("#f-email"),
+      school_name: val("#f-school"),
+      school_address: val("#f-address"),
+      principal_name: val("#f-principal"),
+      coach_name: val("#f-coach"),
+      coach_whatsapp: cleanPhone(val("#f-coach-wa")),
+      coach_email: val("#f-coach-email"),
+      alternate_phone: val("#f-alt") ? cleanPhone(val("#f-alt")) : null,
+      manager_name: val("#f-manager"),
+      manager_phone: cleanPhone(val("#f-manager-phone")),
+      age_category: checked("age_category"),
+      squad_size: +checked("squad_size"),
+      payment_txn_id: payDisabled ? null : (val("#f-txn") || null),
+      payment_date: payDisabled ? null : (val("#f-paydate") || null),
+      payment_screenshot_url: payDisabled ? null : (val("#f-proof") || null),
+      deposit_ack: $("#d-deposit").checked,
+      declarations: $$(".decl").every(function (c) { return c.checked; })
     };
   }
   var cfg = window.DPSV_CONFIG || {};
@@ -197,24 +254,19 @@
     var done = $("#t20-done");
     $("#done-ref").textContent = payload.ref;
     $("#done-demo").hidden = live;
-    $("#done-summary").textContent = payload.school_name + ", " + payload.city + " · " + payload.players.length + " players · captain " + payload.captain_name + ".";
-    var url = (C.T20_PAYMENT_URL || "").trim(), btn = $("#pay-btn"), note = $("#pay-note");
-    if (/^https:\/\//i.test(url)) {
-      btn.disabled = false;
-      note.textContent = "The payment page opens in a new tab. Quote reference " + payload.ref + " if asked.";
-      btn.onclick = function () { window.open(url, "_blank", "noopener"); };
-    } else {
-      btn.disabled = true;
-      note.textContent = "Online payment link will be activated shortly. Your registration is saved; we'll share the payment link.";
-    }
+    $("#done-summary").textContent = payload.school_name + " · Age category: " + payload.age_category + " · Squad: " + payload.squad_size + " players.";
+    if (!payActive) $("#done-pay-later").hidden = false;
     done.hidden = false;
-    done.scrollIntoView({ behavior: "smooth", block: "start" });
+    done.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     done.focus({ preventScroll: true });
   }
 
   $("#t20-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
-    if (!validate()) return;
+    if (current !== 3) { if (validateStep(current)) showStep(current + 1, true); return; }
+    if (!validateStep(3)) return;
+    // re-check earlier steps in case something was changed
+    for (var n = 1; n <= 2; n++) { if (!validateStep(n)) { showStep(n, true); return; } }
     if ($("#f-company").value) return; // honeypot
     var btn = $("#submit-btn"), payload = collect(newRef());
     btn.disabled = true; btn.textContent = "Submitting…";
@@ -224,4 +276,6 @@
       e.hidden = false;
     }).then(function () { btn.disabled = false; btn.textContent = "Submit registration"; });
   });
+
+  showStep(1, false);
 })();

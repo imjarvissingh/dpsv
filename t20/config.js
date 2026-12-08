@@ -8,27 +8,34 @@ window.T20_CONFIG = {
      While empty, the Pay button stays disabled. Must start with https://. */
   T20_PAYMENT_URL: "",
 
+  /* Payment fields 12-14 (Transaction ID / UTR, Date of Payment, Drive link of screenshot):
+       "auto"     = required ONLY when T20_PAYMENT_URL is set (default).
+                    While the link is empty (demo) they are shown disabled with a note, so the
+                    demo can be submitted; they are saved empty.
+       "required" = always required, even without a link.
+       "optional" = always shown and enabled, but never required. */
+  PAYMENT_FIELDS_REQUIRED: "auto",
+
   /* Optional link to the brochure PDF (for example "brochure.pdf" placed in this folder).
      Leave empty to hide the download button. */
   T20_BROCHURE_URL: "",
 
   /* Facts shown on the page. Change here when the school confirms them. */
-  EVENT_NAME: "DPSV T20 Championship",
+  EVENT_NAME: "DPS Varanasi T20 Championship",
   DATES_LABEL: "20\u201322 January 2027",
-  VENUE: "DPS Varanasi (to be confirmed)",
+  VENUE: "DPS Varanasi",
   MAX_TEAMS: 8,
   REGISTRATION_FEE: 3500,   /* paid online */
   SECURITY_DEPOSIT: 5000,   /* refundable, paid in CASH on the day of the team meeting */
   LAST_DATE: "",            /* registration deadline, e.g. "10 January 2027". Empty shows "to be announced" */
 
-  /* Squad size accepted by the form (not stated by the school yet; edit when confirmed). */
-  MIN_PLAYERS: 11,
-  MAX_PLAYERS: 15,
+  /* Scoreboard countdown target: first match day, midnight India time. */
+  TOURNAMENT_START: "2027-01-20T00:00:00+05:30",
 
-  /* Age rule: a player must be UNDER 14 on AGE_AS_OF (the first match day), so anyone who turns
-     14 on or before that date is rejected. Change AGE_AS_OF if the school uses another cut-off
-     date (for example 2027-01-01). MIN_AGE is only a typing-mistake guard. */
-  MAX_AGE_EXCLUSIVE: 14,
-  MIN_AGE: 8,
-  AGE_AS_OF: "2027-01-20"
+  /* "Slots left" scoreboard tile. Empty = all slots open (MAX_TEAMS). Set to the number still free
+     once teams register, e.g. 5. There is no live count until registrations are stored online. */
+  SLOTS_LEFT: "",
+
+  /* Link put in the WhatsApp share message. Empty = the address of this page. */
+  SHARE_URL: ""
 };

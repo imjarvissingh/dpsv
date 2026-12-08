@@ -1,28 +1,36 @@
-# DPSV T20 Championship landing page
+# DPS Varanasi T20 Championship landing page
 
-Direct URL: `/t20/` (no link from the main site navigation yet). Plain HTML, CSS and JavaScript, same tokens as the school site. Nothing here needs a build step; `scripts/build.mjs` copies `t20/` into `dist/`.
+Direct URL: `/t20/` (no link from the main site navigation yet). Plain HTML, CSS and JavaScript, same tokens as the school site. `scripts/build.mjs` copies `t20/` into `dist/`.
+
+The registration form follows Rajat sir's Google Form "DPS Varanasi T20 Championship – Team Registration Form": the Email field, then 3 sections (questions 1-16), as a 3-step form with Next / Back and a step indicator.
 
 ## Edit without touching code: `t20/config.js`
 
 | Setting | What it does |
 | --- | --- |
-| `T20_PAYMENT_URL` | Zodo payment link for the Rs 3,500 fee. **Empty = the Pay button is disabled** and says "Online payment link will be activated shortly...". When set (must start with `https://`) the button opens it in a new tab. No Razorpay. |
+| `T20_PAYMENT_URL` | Zodo payment link for the Rs 3,500 fee. **Empty = the "Pay ₹3,500" button is disabled** and says "Online payment link will be activated shortly." When set (must start with `https://`) the button opens it in a new tab. No Razorpay. |
+| `PAYMENT_FIELDS_REQUIRED` | Payment fields 12-14 (Transaction ID / UTR, Date of Payment, Drive link of screenshot). `"auto"` (default): required **only when `T20_PAYMENT_URL` is set**; while the link is empty they are shown disabled with a note, so the demo can be submitted (saved empty). `"required"`: always required. `"optional"`: always enabled, never required. |
 | `T20_BROCHURE_URL` | Brochure PDF link. Empty hides the download button. |
-| `VENUE` | Shown as "DPS Varanasi (to be confirmed)" until the school confirms. |
+| `VENUE` | "DPS Varanasi". |
 | `DATES_LABEL`, `MAX_TEAMS`, `REGISTRATION_FEE`, `SECURITY_DEPOSIT`, `LAST_DATE` | Facts shown on the page. |
-| `MIN_PLAYERS`, `MAX_PLAYERS` | Squad size on the form (11 to 15 until the school confirms). |
-| `MAX_AGE_EXCLUSIVE`, `AGE_AS_OF`, `MIN_AGE` | Under-14 rule. Default: a player must be under 14 on **20 Jan 2027** (the first match day), so born on or after 21 Jan 2013. Change `AGE_AS_OF` (for example `2027-01-01`) if the school uses another cut-off. |
+| `TOURNAMENT_START` | Target of the scoreboard countdown (midnight India time, 20 Jan 2027). |
+| `SLOTS_LEFT` | "Slots left" scoreboard tile. Empty = all slots open (8/8). Set the number still free once teams register. Not a live count. |
+| `SHARE_URL` | Link in the WhatsApp share message. Empty = this page's address. |
 
 ## Where submissions go
 
 * **Preview / demo mode** (no Supabase values in `js/config.js`, the default in git): the submission is kept in this browser's `localStorage` only (`dpsv_t20_demo_registrations`) and the page says so. Nothing is sent to the school.
 * **Live mode** (Supabase values written at build time, as for the admission enquiry form): an anonymous insert into `public.t20_registrations`.
-  Create the table first with `supabase/t20_registrations.sql` (run by hand in the Supabase SQL editor; it is not applied automatically). Visitors can insert only; only the office (`is_admin()`) can read or update. Access rules are tested in `supabase/tests/t20_test.sql` (run by `supabase/tests/run.sh`).
+  Create the table first with `supabase/t20_registrations.sql` (run by hand in the Supabase SQL editor; it is **not applied automatically**). Visitors can insert only; only the office (`is_admin()`) can read or update. Access rules are tested in `supabase/tests/t20_test.sql` (run by `supabase/tests/run.sh`).
 
 ## Payments
 
-The registration fee is the only online amount. The refundable Rs 5,000 security deposit is paid in cash at the team meeting, and the confirmation screen reminds teams of this.
+The registration fee is the only online amount. The refundable Rs 5,000 security deposit is paid in cash at the team meeting; the confirmation screen reminds teams of this.
+
+## Design
+
+Stadium-light hero, cricket-ball seam stripes (maroon), scoreboard countdown and slots tile, 8-team knockout bracket (all "TBD"), WhatsApp share button (`wa.me/?text=...`, no phone number). Scroll-in animations are disabled for visitors who prefer reduced motion.
 
 ## Privacy
 
-The form collects names and dates of birth of minors. Get the school's approval for storing them (DPDP Act) before pointing this at the live database. Never commit real registrations.
+The form collects contact details of school staff. Never commit real registrations.
