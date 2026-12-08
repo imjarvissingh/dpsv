@@ -43,4 +43,71 @@ do $$ begin
   exception when unique_violation then raise notice 'ok: duplicate reference rejected'; end;
 end $$;
 reset role;
+
+-- ---------- T20 admin allowlist ----------
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000a1', 't20admin@x.test'),
+  ('00000000-0000-0000-0000-0000000000a2', 'portal-office@x.test'),
+  ('00000000-0000-0000-0000-0000000000a3', 'someone@x.test')
+  on conflict do nothing;
+insert into public.t20_admins (user_id, email) values ('00000000-0000-0000-0000-0000000000a1', 't20admin@x.test') on conflict do nothing;
+-- a portal admin who is NOT a T20 admin
+insert into public.profiles (id, login_id, role, full_name) values
+  ('00000000-0000-0000-0000-0000000000a2', 'T20OFFICE', 'admin', 'Portal Office') on conflict do nothing;
+
+set role anon;
+do $$ begin
+  begin perform public.is_t20_admin(); raise exception 'FAILED: anon can call is_t20_admin';
+  exception when insufficient_privilege then raise notice 'ok: visitors cannot call is_t20_admin'; end;
+  begin perform 1 from public.t20_admins; raise exception 'FAILED: anon read t20_admins';
+  exception when insufficient_privilege then raise notice 'ok: visitors cannot read the admin list'; end;
+  if public.t20_slots_taken() < 1 then raise exception 'FAILED: slots count'; end if;
+  raise notice 'ok: visitors can read only the slot count';
+end $$;
+reset role;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a3', false);
+set role authenticated;
+do $$ declare n int; begin
+  select count(*) into n from public.t20_registrations;
+  if n <> 0 then raise exception 'FAILED: non-admin saw % registrations', n; end if;
+  raise notice 'ok: a signed-in non-admin sees no registrations';
+  update public.t20_registrations set payment_status = 'verified';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAILED: non-admin updated % rows', n; end if;
+  raise notice 'ok: a signed-in non-admin cannot update registrations';
+end $$;
+reset role;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a2', false);
+set role authenticated;
+do $$ declare n int; begin
+  select count(*) into n from public.t20_registrations;
+  if n <> 0 then raise exception 'FAILED: portal office admin saw % registrations', n; end if;
+  raise notice 'ok: a school-portal admin has no access to T20 registrations';
+end $$;
+reset role;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+set role authenticated;
+do $$ declare n int; begin
+  if not public.is_t20_admin() then raise exception 'FAILED: t20 admin not recognised'; end if;
+  select count(*) into n from public.t20_registrations;
+  if n < 1 then raise exception 'FAILED: t20 admin cannot read'; end if;
+  raise notice 'ok: T20 admin can read registrations';
+  update public.t20_registrations set payment_status = 'verified', office_note = 'UTR matches bank', reviewed_at = now() where ref = 'T20-ABC123';
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'FAILED: t20 admin update touched % rows', n; end if;
+  raise notice 'ok: T20 admin can verify a payment';
+  begin update public.t20_registrations set school_name = 'Changed' where ref = 'T20-ABC123';
+        raise exception 'FAILED: admin changed school_name';
+  exception when insufficient_privilege then raise notice 'ok: T20 admin cannot edit the team''s own details'; end;
+  begin update public.t20_registrations set payment_status = 'paid' where ref = 'T20-ABC123';
+        raise exception 'FAILED: bad payment_status accepted';
+  exception when check_violation then raise notice 'ok: unknown payment status rejected'; end;
+  begin insert into public.t20_admins (user_id) values ('00000000-0000-0000-0000-0000000000a3');
+        raise exception 'FAILED: browser user added an admin';
+  exception when insufficient_privilege then raise notice 'ok: nobody can add admins from the browser'; end;
+end $$;
+reset role;
 select 'T20 TESTS PASSED';

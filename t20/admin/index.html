@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>T20 Admin · DPS Varanasi T20 Championship</title>
+  <meta name="theme-color" content="#0c2342">
+  <link rel="icon" href="../../assets/crest.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap">
+  <link rel="stylesheet" href="../../css/styles.css">
+  <link rel="stylesheet" href="../../css/site.css">
+  <link rel="stylesheet" href="../t20.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="t20 adm">
+<a class="visually-hidden" href="#main">Skip to content</a>
+
+<header class="site-header adm-header">
+  <div class="container">
+    <a class="logo" href="./">
+      <img src="../../assets/crest.svg" alt="">
+      <div><strong>DPS Varanasi T20 Championship</strong><span>Admin dashboard</span></div>
+    </a>
+    <div class="adm-header-right">
+      <a class="btn btn-ghost adm-site-link" href="../">View public page</a>
+      <button class="btn btn-primary" type="button" id="logout-btn" hidden>Log out</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ================= LOGIN ================= -->
+  <section class="adm-login t20-hero" id="login-view">
+    <div class="stadium" aria-hidden="true"><span class="flood f1"></span><span class="flood f2"></span><span class="flood f3"></span><span class="flood f4"></span><span class="pitch"></span></div>
+    <div class="container adm-login-wrap">
+      <form class="adm-login-card scoreboard" id="login-form" novalidate aria-labelledby="login-title">
+        <div class="sb-head"><span class="sb-led" aria-hidden="true"></span>DPS Varanasi T20 · ADMIN</div>
+        <h1 id="login-title">Admin sign in</h1>
+        <p class="adm-login-note" id="login-mode-note"></p>
+        <div class="adm-field">
+          <label for="login-user" id="login-user-label">Username</label>
+          <input id="login-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="adm-field">
+          <label for="login-pass">Password</label>
+          <div class="adm-pass">
+            <input id="login-pass" name="password" type="password" autocomplete="current-password" required>
+            <button class="adm-toggle" type="button" id="pass-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <div class="adm-error" id="login-error" role="alert" hidden></div>
+        <button class="btn btn-accent btn-block" type="submit" id="login-btn">Sign in</button>
+        <p class="adm-login-foot">Separate from the school portal. Registrations are visible only to T20 admins.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= DASHBOARD ================= -->
+  <div id="app-view" hidden>
+    <div class="adm-banner" id="mode-banner" role="status"></div>
+
+    <div class="container adm-body">
+      <div class="adm-title-row">
+        <div>
+          <span class="eyebrow">DPS Varanasi · 20–22 January 2027 · Under-14 Boys</span>
+          <h2>T20 registrations</h2>
+        </div>
+        <p class="adm-who" id="who"></p>
+      </div>
+
+      <section class="adm-tiles" aria-label="Summary">
+        <div class="adm-tile"><span class="adm-tile-label">Teams registered</span><b><span id="t-reg">0</span><em>/</em><span id="t-max">8</span></b></div>
+        <div class="adm-tile green"><span class="adm-tile-label">Slots left</span><b id="t-left">8</b></div>
+        <div class="adm-tile"><span class="adm-tile-label">Payments submitted</span><b id="t-sub">0</b><small id="t-notpaid"></small></div>
+        <div class="adm-tile green"><span class="adm-tile-label">Verified</span><b id="t-ver">0</b></div>
+        <div class="adm-tile amber"><span class="adm-tile-label">Pending review</span><b id="t-pend">0</b><small id="t-rej"></small></div>
+      </section>
+
+      <section class="adm-toolbar" aria-label="Search and filters">
+        <div class="adm-search">
+          <label class="visually-hidden" for="q">Search registrations</label>
+          <input id="q" type="search" placeholder="Search school, coach, phone, UTR…" autocomplete="off">
+        </div>
+        <div class="adm-select">
+          <label for="f-status">Payment</label>
+          <select id="f-status">
+            <option value="all">All payments</option>
+            <option value="notpaid">Not paid</option>
+            <option value="submitted">Submitted</option>
+            <option value="verified">Verified</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="adm-select">
+          <label for="f-sort">Sort</label>
+          <select id="f-sort">
+            <option value="asc">Oldest first (first come)</option>
+            <option value="desc">Newest first</option>
+          </select>
+        </div>
+        <button class="btn btn-ghost" type="button" id="refresh-btn">Refresh</button>
+        <button class="btn btn-primary" type="button" id="csv-btn">Export CSV</button>
+      </section>
+      <p class="adm-count" id="result-count" role="status" aria-live="polite"></p>
+
+      <!-- table (desktop) -->
+      <div class="adm-table-wrap" tabindex="0" role="region" aria-label="All registrations, scroll sideways for every field">
+        <table class="adm-table" id="reg-table">
+          <thead><tr>
+            <th scope="col">#</th><th scope="col">Submitted</th><th scope="col">School</th><th scope="col">Payment</th><th scope="col">Coach</th>
+            <th scope="col">WhatsApp</th><th scope="col">Squad</th><th scope="col">UTR</th><th scope="col">Pay date</th><th scope="col">Screenshot</th>
+            <th scope="col">Email</th><th scope="col">Address</th><th scope="col">Principal</th><th scope="col">Coach email</th><th scope="col">Alt. contact</th>
+            <th scope="col">Manager</th><th scope="col">Manager contact</th><th scope="col">Age</th><th scope="col">Deposit OK</th><th scope="col">Declarations</th><th scope="col">Reference</th>
+          </tr></thead>
+          <tbody id="reg-body"></tbody>
+        </table>
+      </div>
+      <!-- cards (mobile) -->
+      <div class="adm-cards" id="reg-cards"></div>
+      <p class="adm-empty" id="empty-msg" hidden>No registrations match.</p>
+      <p class="adm-foot">Queue number # is the first-come, first-served order. Only the first <span id="foot-max">8</span> teams get a place.</p>
+    </div>
+  </div>
+</main>
+
+<!-- ================= DETAIL DRAWER ================= -->
+<div class="adm-scrim" id="scrim" hidden></div>
+<aside class="adm-drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1" hidden>
+  <div class="adm-drawer-head">
+    <div>
+      <h3 id="drawer-title">Registration</h3>
+      <p id="drawer-sub" class="adm-drawer-sub"></p>
+    </div>
+    <button class="btn btn-ghost" type="button" id="drawer-close" aria-label="Close details">Close</button>
+  </div>
+  <div class="adm-drawer-body">
+    <p><span class="adm-badge" id="drawer-badge"></span> <span id="drawer-queue" class="adm-queue"></span></p>
+    <dl class="adm-dl" id="drawer-dl"></dl>
+    <div class="adm-review">
+      <h4>Payment review</h4>
+      <label for="review-note">Note (optional)</label>
+      <textarea id="review-note" rows="3" maxlength="500" placeholder="e.g. UTR matches the bank statement"></textarea>
+      <p class="adm-hint" id="review-hint"></p>
+      <div class="adm-review-actions">
+        <button class="btn btn-primary" type="button" id="verify-btn">Mark verified</button>
+        <button class="btn adm-danger" type="button" id="reject-btn">Reject</button>
+        <button class="btn btn-ghost" type="button" id="reset-btn">Reset to pending</button>
+      </div>
+      <p class="adm-saved" id="review-saved" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</aside>
+
+<script src="../../js/config.js"></script>
+<script src="../config.js"></script>
+<script src="admin-config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

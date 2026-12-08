@@ -51,6 +51,19 @@
       ]
     },
     {
+      "source": "/t20/admin/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
       "source": "/t20/config.js",
       "headers": [
         {

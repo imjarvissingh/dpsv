@@ -36,6 +36,10 @@ window.T20_CONFIG = {
      once teams register, e.g. 5. There is no live count until registrations are stored online. */
   SLOTS_LEFT: "",
 
+  /* Live mode only (Supabase configured and the migration applied): read the real count of
+     registrations from the database. If it can't be read, SLOTS_LEFT above is used. false = never ask. */
+  SLOTS_FROM_DB: true,
+
   /* Link put in the WhatsApp share message. Empty = the address of this page. */
   SHARE_URL: ""
 };

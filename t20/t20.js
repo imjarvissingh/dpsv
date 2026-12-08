@@ -46,9 +46,22 @@
   /* ---------- slots tile ---------- */
   var maxTeams = +C.MAX_TEAMS || 8;
   var left = C.SLOTS_LEFT === undefined || C.SLOTS_LEFT === null || C.SLOTS_LEFT === "" ? maxTeams : Math.max(0, Math.min(maxTeams, +C.SLOTS_LEFT));
-  $("#slots-left").textContent = left;
   $("#slots-max").textContent = maxTeams;
-  $("#slots-tile").setAttribute("aria-label", "Slots left: " + left + " of " + maxTeams + " teams");
+  function showSlots(n) {
+    $("#slots-left").textContent = n;
+    $("#slots-tile").setAttribute("aria-label", "Slots left: " + n + " of " + maxTeams + " teams");
+  }
+  showSlots(left);
+  // Live mode only: read the real count from the database (public.t20_slots_taken). Falls back to SLOTS_LEFT above.
+  (function () {
+    var dc = window.DPSV_CONFIG || {};
+    if (C.SLOTS_FROM_DB === false || !dc.supabaseUrl || !dc.supabaseAnonKey) return;
+    fetch(dc.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/t20_slots_taken", {
+      method: "POST", headers: { apikey: dc.supabaseAnonKey, Authorization: "Bearer " + dc.supabaseAnonKey, "Content-Type": "application/json" }, body: "{}"
+    }).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (n) { if (typeof n === "number" && n >= 0) showSlots(Math.max(0, maxTeams - n)); })
+      .catch(function () { /* keep the configured value */ });
+  })();
 
   /* ---------- WhatsApp share (opens the share sheet only; no phone number) ---------- */
   var share = $("#wa-share");
