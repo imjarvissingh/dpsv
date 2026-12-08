@@ -55,7 +55,7 @@
   // Live mode only: read the real count from the database (public.t20_slots_taken). Falls back to SLOTS_LEFT above.
   (function () {
     var dc = window.DPSV_CONFIG || {};
-    if (C.SLOTS_FROM_DB === false || !dc.supabaseUrl || !dc.supabaseAnonKey) return;
+    if (C.MODE !== "live" || C.SLOTS_FROM_DB === false || !dc.supabaseUrl || !dc.supabaseAnonKey) return;
     fetch(dc.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/t20_slots_taken", {
       method: "POST", headers: { apikey: dc.supabaseAnonKey, Authorization: "Bearer " + dc.supabaseAnonKey, "Content-Type": "application/json" }, body: "{}"
     }).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
@@ -239,7 +239,7 @@
     };
   }
   var cfg = window.DPSV_CONFIG || {};
-  var live = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
+  var live = C.MODE === "live" && !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
   if (!live) $("#t20-demo").hidden = false;
 
   function save(payload) {

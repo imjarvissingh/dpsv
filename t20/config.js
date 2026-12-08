@@ -4,6 +4,15 @@
  * Supabase values (when the site is live) come from ../js/config.js, written at build time.
  */
 window.T20_CONFIG = {
+  /* Demo / live switch (same idea as admin-config.js).
+       "demo" (default for the 9 Dec demo): the form saves in this browser's localStorage only, and the
+              "Slots left" tile uses SLOTS_LEFT. No Supabase calls are made, even if the build has the
+              Supabase values. Demo entries show up in /t20/admin/ in the same browser.
+       "live" : only if the Supabase values are in js/config.js: the form inserts into
+                public.t20_registrations and the slots tile reads the database count
+                (falls back to SLOTS_LEFT if that fails, unless SLOTS_FROM_DB is false). */
+  MODE: "demo",
+
   /* Zodo payment link for the Rs 3,500 registration fee. Leave empty until the school sends it.
      While empty, the Pay button stays disabled. Must start with https://. */
   T20_PAYMENT_URL: "",

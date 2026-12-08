@@ -43,3 +43,7 @@ A separate dashboard with its own login (not part of the school portal). `noinde
 * **Live mode (`MODE: "live"`)**: Supabase Auth email + password. Only users listed in `public.t20_admins` can sign in (`is_t20_admin()`); RLS lets only them read and update `t20_registrations` (anon is insert-only; school-portal admins get no access). To go live: apply `supabase/t20_registrations.sql`, set the Supabase values for the site build, add admins (SQL in the migration header), then set `MODE: "live"`.
 * **Features**: summary tiles (registered / slots left / payments submitted / verified / pending), full table of every form field with search, payment filter and first-come sort, row detail drawer, Mark verified / Reject with optional note, screenshot link in a new tab, Export CSV (UTF-8 with BOM, opens in Excel, respects the current filter), logout.
 * **Slots left on the landing page**: in live mode the tile reads the count from `t20_slots_taken()`; set `SLOTS_FROM_DB: false` in `t20/config.js` to always use `SLOTS_LEFT`.
+
+## Demo / live switch for the landing page
+
+`t20/config.js` has `MODE: "demo"` (same idea as `admin-config.js`). While it is `"demo"`, the landing page never calls Supabase even if the build has the Supabase values: the form saves in this browser's localStorage and the "Slots left" tile uses `SLOTS_LEFT`. Those demo entries appear in `/t20/admin/` (demo mode) in the same browser. Set `MODE: "live"` only after the migration is applied.
