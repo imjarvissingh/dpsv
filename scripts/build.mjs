@@ -7,7 +7,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 
 const OUT = "dist";
-const PARTS = ["index.html", "privacy.html", "terms.html", "404.html", "error.html", "disclosures.html", "brochure.html", "portal", "css", "js", "assets"];
+const PARTS = ["index.html", "privacy.html", "terms.html", "404.html", "error.html", "disclosures.html", "brochure.html", "portal", "css", "js", "assets", "t20"];
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT);

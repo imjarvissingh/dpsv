@@ -26,3 +26,6 @@ PSQL=("$BIN/psql" -h "$DATA" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -d erp -f supabase/production.sql
 "${PSQL[@]}" -d erp -f supabase/production.sql   # re-run must be safe
 "${PSQL[@]}" -d erp -f supabase/tests/rls_test.sql
+"${PSQL[@]}" -d erp -f supabase/t20_registrations.sql
+"${PSQL[@]}" -d erp -f supabase/t20_registrations.sql   # re-run must be safe
+"${PSQL[@]}" -d erp -f supabase/tests/t20_test.sql
