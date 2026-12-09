@@ -90,6 +90,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: var(--lh-tight);
 .play-b { background: linear-gradient(180deg, #101f3d, var(--stage)); }
 .play-grid { display: grid; gap: var(--space-5); align-items: center; }
 .poster { margin: 0; justify-self: center; width: min(300px, 78%); }
+.poster picture { display: block; }
 .poster img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: var(--radius-md); box-shadow: 0 16px 40px rgba(0,0,0,.45), 0 0 0 2px rgba(224,176,74,.55); background: var(--color-primary-600); }
 .poster-cap { text-align: center; font-size: var(--fs-xs); color: var(--muted-on-dark); margin-top: var(--space-2); }
 .play-copy h2 { font-size: var(--fs-2xl); }
