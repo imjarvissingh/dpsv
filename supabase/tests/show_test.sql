@@ -1,8 +1,8 @@
 -- Access-rule tests for supabase/show_bookings.sql (annual show ticket bookings).
 -- Run after schema.sql, production.sql, t20_registrations.sql and the migration on a scratch database.
 set role anon;
-insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, is_dps_parent, student_class, client_token_hash)
-values ('SHW-ABC123', 'gold', 2, 1198, 'Test Buyer', '9876543210', true, 'VII-B', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
+insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, is_dps_parent, student_class, client_token_hash, consent_at)
+values ('SHW-ABC123', 'gold', 2, 1198, 'Test Buyer', '9876543210', true, 'VII-B', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9', now());
 do $$ begin
   raise notice 'ok: visitor can save a booking (payment pending)';
   begin perform 1 from public.show_bookings; raise exception 'FAILED: anon read bookings';
@@ -11,40 +11,40 @@ do $$ begin
   exception when insufficient_privilege then raise notice 'ok: visitors cannot update bookings'; end;
   begin delete from public.show_bookings; raise exception 'FAILED: anon delete';
   exception when insufficient_privilege then raise notice 'ok: visitors cannot delete bookings'; end;
-  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash, payment_status)
-        values ('SHW-ABC124', 'gold', 1, 599, 'B', '9876543210', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9', 'verified');
+  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash, consent_at, payment_status)
+        values ('SHW-ABC124', 'gold', 1, 599, 'B', '9876543210', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9', now(), 'verified');
         raise exception 'FAILED: anon set payment_status';
   exception when insufficient_privilege then raise notice 'ok: visitors cannot set payment status'; end;
-  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash)
-        values ('SHW-ABC125', 'diamond', 2, 999, 'B', '9876543210', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
+  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash, consent_at)
+        values ('SHW-ABC125', 'diamond', 2, 999, 'B', '9876543210', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9', now());
         raise exception 'FAILED: wrong amount accepted';
   exception when check_violation then raise notice 'ok: amount must equal tier price x quantity'; end;
-  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash)
-        values ('SHW-ABC126', 'platinum', 1, 100, 'B', '9876543210', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
+  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash, consent_at)
+        values ('SHW-ABC126', 'platinum', 1, 100, 'B', '9876543210', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9', now());
         raise exception 'FAILED: unknown tier accepted';
   exception when check_violation then raise notice 'ok: unknown tier rejected'; end;
-  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash)
-        values ('SHW-ABC127', 'silver', 11, 4389, 'B', '9876543210', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
+  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash, consent_at)
+        values ('SHW-ABC127', 'silver', 11, 4389, 'B', '9876543210', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9', now());
         raise exception 'FAILED: 11 tickets accepted';
   exception when check_violation then raise notice 'ok: quantity outside 1-10 rejected'; end;
-  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash)
-        values ('SHW-ABC128', 'silver', 1, 399, 'B', '12345', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
+  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash, consent_at)
+        values ('SHW-ABC128', 'silver', 1, 399, 'B', '12345', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9', now());
         raise exception 'FAILED: bad phone accepted';
   exception when check_violation then raise notice 'ok: invalid phone rejected'; end;
-  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, buyer_email, client_token_hash)
-        values ('SHW-ABC129', 'silver', 1, 399, 'B', '9876543210', 'not-an-email', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
+  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, buyer_email, client_token_hash, consent_at)
+        values ('SHW-ABC129', 'silver', 1, 399, 'B', '9876543210', 'not-an-email', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9', now());
         raise exception 'FAILED: bad email accepted';
   exception when check_violation then raise notice 'ok: invalid email rejected'; end;
-  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, student_class, client_token_hash)
-        values ('SHW-ABC12A', 'silver', 1, 399, 'B', '9876543210', 'V-A', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
+  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, student_class, client_token_hash, consent_at)
+        values ('SHW-ABC12A', 'silver', 1, 399, 'B', '9876543210', 'V-A', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9', now());
         raise exception 'FAILED: class without parent flag accepted';
   exception when check_violation then raise notice 'ok: class only allowed for DPS parents'; end;
   begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, payment_screenshot_url)
         values ('SHW-ABC12B', 'silver', 1, 399, 'B', '9876543210', 'https://drive.google.com/x');
         raise exception 'FAILED: visitor set payment details at insert';
   exception when insufficient_privilege then raise notice 'ok: payment details cannot be set at booking (RPC only)'; end;
-  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash)
-        values ('SHW-ABC123', 'silver', 1, 399, 'B', '9876543210', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9');
+  begin insert into public.show_bookings (ref, tier, quantity, amount, buyer_name, buyer_phone, client_token_hash, consent_at)
+        values ('SHW-ABC123', 'silver', 1, 399, 'B', '9876543210', '4e13bd1530e8d4ecc3b85a0a4115612e4fad953955c22b7baa2721c159dc76c9', now());
         raise exception 'FAILED: duplicate ref accepted';
   exception when unique_violation then raise notice 'ok: duplicate reference rejected'; end;
   begin perform public.is_show_admin(); raise exception 'FAILED: anon can call is_show_admin';
@@ -66,8 +66,10 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b3
 set role authenticated;
 do $$ declare n int; begin
   select count(*) into n from public.show_bookings; if n <> 0 then raise exception 'FAILED: non-admin saw % bookings', n; end if;
-  update public.show_bookings set payment_status = 'verified'; get diagnostics n = row_count;
-  if n <> 0 then raise exception 'FAILED: non-admin updated % rows', n; end if;
+  begin update public.show_bookings set payment_status = 'verified'; raise exception 'FAILED: non-admin updated bookings';
+  exception when insufficient_privilege then null; end;
+  begin perform public.show_review('SHW-ABC123', 'verified', null, null, null); raise exception 'FAILED: non-admin reviewed';
+  exception when raise_exception then if sqlerrm like 'FAILED%' then raise; end if; end;
   raise notice 'ok: a signed-in non-admin sees and changes no bookings';
 end $$;
 reset role;
@@ -84,13 +86,16 @@ set role authenticated;
 do $$ declare n int; begin
   if not public.is_show_admin() then raise exception 'FAILED: show admin not recognised'; end if;
   select count(*) into n from public.show_bookings; if n < 1 then raise exception 'FAILED: admin cannot read'; end if;
-  update public.show_bookings set payment_status = 'verified', office_note = 'ok', reviewed_at = now() where ref = 'SHW-ABC123';
-  get diagnostics n = row_count; if n <> 1 then raise exception 'FAILED: admin update touched % rows', n; end if;
-  raise notice 'ok: show admin can read and verify';
+  begin update public.show_bookings set payment_status = 'verified' where ref = 'SHW-ABC123'; raise exception 'FAILED: admin updated the table directly';
+  exception when insufficient_privilege then raise notice 'ok: admins cannot UPDATE the table directly (only through show_review)'; end;
   begin update public.show_bookings set amount = 1, buyer_name = 'X' where ref = 'SHW-ABC123'; raise exception 'FAILED: admin edited buyer data';
   exception when insufficient_privilege then raise notice 'ok: admin cannot edit the buyer''s own details or amount'; end;
-  begin update public.show_bookings set payment_status = 'paid' where ref = 'SHW-ABC123'; raise exception 'FAILED: bad status';
-  exception when check_violation then raise notice 'ok: unknown payment status rejected'; end;
+  begin delete from public.show_bookings where ref = 'SHW-ABC123'; raise exception 'FAILED: admin deleted directly';
+  exception when insufficient_privilege then raise notice 'ok: admins cannot DELETE directly (only through show_admin_erase)'; end;
+  begin perform public.show_review('SHW-ABC123', 'paid', null, null, null); raise exception 'FAILED: bad status';
+  exception when raise_exception then if sqlerrm like 'FAILED%' then raise; end if; raise notice 'ok: unknown payment status rejected'; end;
+  begin perform public.show_review('SHW-ABC123', 'verified', 'x', null, null); raise exception 'FAILED: verified without payment details';
+  exception when raise_exception then if sqlerrm like 'FAILED%' then raise; end if; raise notice 'ok: cannot verify a booking that has no payment details (%)', sqlerrm; end;
   begin insert into public.show_admins (user_id) values ('00000000-0000-0000-0000-0000000000b3'); raise exception 'FAILED: browser user added an admin';
   exception when insufficient_privilege then raise notice 'ok: nobody can add admins from the browser'; end;
 end $$;
@@ -133,11 +138,11 @@ do $$ declare r text; j jsonb; begin
   exception when insufficient_privilege then raise notice 'ok: visitors cannot read the funnel'; end;
 
   perform public.show_save_draft('22222222-2222-2222-2222-222222222222', 'draft-token-0123456789abcdef01234567', 1, 'tickets',
-          '{"buyer_name":"Draft Buyer","buyer_phone":"9876543210","tier":"gold","evil":"x"}', null, 'mobile', null);
+          '{"buyer_name":"Draft Buyer","buyer_phone":"9876543210","tier":"gold","evil":"x"}', null, 'mobile', null, true, true);
   perform public.show_save_draft('22222222-2222-2222-2222-222222222222', 'draft-token-0123456789abcdef01234567', 2, 'details',
-          '{"quantity":3}', null, 'mobile', null);
+          '{"quantity":3}', null, 'mobile', null, true, true);
   perform public.show_save_draft('22222222-2222-2222-2222-222222222222', 'other-token-0123456789abcdef012345678', 1, 'x',
-          '{"buyer_name":"Hijacked"}', null, 'mobile', null);
+          '{"buyer_name":"Hijacked"}', null, 'mobile', null, true, true);
   begin perform 1 from public.show_drafts; raise exception 'FAILED: anon read drafts';
   exception when insufficient_privilege then raise notice 'ok: visitors cannot read drafts'; end;
   begin update public.show_drafts set data = '{}'; raise exception 'FAILED: anon update drafts';

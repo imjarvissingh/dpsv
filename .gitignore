@@ -228,3 +228,4 @@ __marimo__/
 # Real account lists for supabase/create-accounts.mjs
 accounts.json
 *.accounts.json
+supabase/.temp/

@@ -43,11 +43,14 @@
       if (r.status === 401 || r.status === 403) throw expired(); if (!r.ok) throw new Error("load failed"); return r.json();
     });
   }
-  function saveLive(ref, patch) {
-    var s = session(), h = authHeaders(s.token); h.Prefer = "return=representation";
-    return fetch(base + "/rest/v1/show_bookings?ref=eq." + encodeURIComponent(ref), { method: "PATCH", headers: h, body: JSON.stringify(patch) }).then(function (r) {
-      if (r.status === 401) throw expired(); if (!r.ok) throw new Error("save failed"); return r.json();
-    }).then(function (a) { if (!a.length) throw new Error("not allowed"); });
+  /* every admin write is a database function (see supabase/show_bookings.sql); errors come back as short codes */
+  function rpc(name, args) {
+    var s = session(); if (!s || !s.token) return Promise.reject(expired());
+    return fetch(base + "/rest/v1/rpc/" + name, { method: "POST", headers: authHeaders(s.token), body: JSON.stringify(args || {}) }).then(function (r) {
+      if (r.status === 401) throw expired();
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.message || "failed"); });
+      return r.json();
+    });
   }
   function load() {
     return loadLive().then(function (list) { rows = list; rows.forEach(function (r, i) { r.n = i + 1; }); render(); }).catch(function (e) {
@@ -57,6 +60,12 @@
   }
 
   /* ---------- render ---------- */
+  function dupUtrs() {
+    var seen = {}, dup = {};
+    rows.forEach(function (r) { if (!r.payment_utr || r.payment_status === "rejected") return; var k = r.payment_utr.toLowerCase(); if (seen[k]) dup[k] = true; seen[k] = true; });
+    return dup;
+  }
+  function hostOf(u) { try { return new URL(String(u)).hostname; } catch (e) { return ""; } }
   function badge(r) { var d = derived(r); return el("span", { class: "adm-badge " + d, text: STATUS_LABEL[d] }); }
   function view() {
     var q = $("#q").value.trim().toLowerCase(), f = $("#f-status").value, t = $("#f-tier").value;
@@ -80,6 +89,7 @@
     return T;
   }
   function render() {
+    var DUP = dupUtrs();
     var T = totals(), rej = rows.filter(function (r) { return derived(r) === "rejected"; });
     $("#t-sold").textContent = T.all.sold; $("#t-sub").textContent = T.all.sub; $("#t-unpaid").textContent = T.all.unpaid; $("#t-amt").textContent = inr(T.all.amt);
     $("#t-sold-sub").textContent = "of " + (T.all.sold + T.all.sub) + " incl. awaiting verification";
@@ -106,7 +116,7 @@
         el("span", { class: "row1" }, [el("strong", { text: r.buyer_name }), badge(r)]),
         el("span", { class: "meta", text: TIER_NAME[r.tier] + " × " + r.quantity + " · " + inr(r.amount) + " · " + r.ref }),
         el("span", { class: "meta", text: fmtPhone(r.buyer_phone) + " · " + fmtTime(r.created_at) }),
-        el("span", { class: "meta", text: r.payment_utr ? "UTR " + r.payment_utr : "No payment details yet" })]);
+        el("span", { class: "meta", text: r.payment_utr ? "UTR " + r.payment_utr + (DUP[r.payment_utr.toLowerCase()] && r.payment_status !== "rejected" ? " (also used on another booking)" : "") : "No payment details yet" })]);
       cards.appendChild(c);
     });
     if (current) fillDrawer(current, true);
@@ -116,13 +126,14 @@
   /* ---------- drawer ---------- */
   function fillDrawer(ref, keepNote) {
     var r = find(ref); if (!r) return;
+    if (!keepNote) eraseReset();
     $("#drawer-title").textContent = r.buyer_name; $("#drawer-sub").textContent = r.ref;
     var b = $("#drawer-badge"); b.className = "adm-badge " + derived(r); b.textContent = STATUS_LABEL[derived(r)];
     var F = [["Booked at", fmtTime(r.created_at)], ["Reference", r.ref], ["Tier", TIER_NAME[r.tier]], ["Quantity", r.quantity], ["Amount", inr(r.amount)],
       ["Name", r.buyer_name], ["Phone / WhatsApp", fmtPhone(r.buyer_phone)], ["Email", r.buyer_email || "None"],
       ["DPS parent", r.is_dps_parent ? "Yes" + (r.student_class ? ", class " + r.student_class : "") : "No"],
-      ["UTR", r.payment_utr || "Not provided"], ["Payment date", fmtDate(r.payment_date) || "Not provided"],
-      ["Screenshot link", r.payment_screenshot_url ? linkEl(r.payment_screenshot_url, "Open screenshot in a new tab") : "Not provided"],
+      ["Amount to match in the bank / Jodo statement", inr(r.amount)], ["UTR", r.payment_utr || "Not provided"], ["Payment date", fmtDate(r.payment_date) || "Not provided"],
+      ["Screenshot link", r.payment_screenshot_url ? el("span", {}, [linkEl(r.payment_screenshot_url, "Open screenshot in a new tab"), el("br"), el("small", { text: "Host: " + hostOf(r.payment_screenshot_url) })]) : "Not provided"],
       ["Payment details submitted", r.payment_submitted_at ? fmtTime(r.payment_submitted_at) : "Not yet"], ["Review note", r.office_note || "None"], ["Reviewed at", r.reviewed_at ? fmtTime(r.reviewed_at) : "Not reviewed"]];
     var dl = $("#drawer-dl"); dl.textContent = "";
     F.forEach(function (f) { dl.appendChild(el("div", {}, [el("dt", { text: f[0] }), el("dd", {}, [typeof f[1] === "object" ? f[1] : document.createTextNode(String(f[1]))])])); });
@@ -139,16 +150,40 @@
   function closeDrawer() { closeDrawerQuiet(); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   function review(status) {
     var r = find(current); if (!r) return;
-    var patch = { payment_status: status, office_note: $("#review-note").value.trim().slice(0, 500) || null, reviewed_at: status === "pending" ? null : new Date().toISOString() };
-    ["#verify-btn", "#reject-btn", "#reset-btn"].forEach(function (s) { $(s).disabled = true; });
-    saveLive(r.ref, patch).then(function () {
-      r.payment_status = patch.payment_status; r.office_note = patch.office_note; r.reviewed_at = patch.reviewed_at; render();
+    ["#verify-btn", "#reject-btn", "#reset-btn"].forEach(function (x) { $(x).disabled = true; });
+    // the guard: tell the database which payment details we looked at; it refuses if the buyer changed them since
+    rpc("show_review", { p_ref: r.ref, p_status: status, p_note: $("#review-note").value.trim().slice(0, 500), p_seen_submitted_at: r.payment_submitted_at || "", p_seen_utr: r.payment_utr || "" }).then(function (res) {
+      r.payment_status = res.payment_status; r.office_note = res.office_note; r.reviewed_at = res.reviewed_at; render();
       $("#review-saved").textContent = status === "verified" ? "Marked as verified." : status === "rejected" ? "Rejected." : "Reset to pending.";
     }).catch(function (e) {
       if (e && e.expired) { signOut("Your session expired. Please sign in again."); return; }
-      fillDrawer(r.ref, true); $("#review-hint").textContent = "Could not save. You may not have permission, or the connection failed.";
+      if (e && e.message === "changed_since_review") {
+        load().then(function () { $("#review-saved").textContent = ""; $("#review-hint").textContent = "The buyer changed their payment details while you were reviewing. The latest details are shown: please check them again before verifying."; });
+        return;
+      }
+      fillDrawer(r.ref, true);
+      $("#review-hint").textContent = e && e.message === "no_payment_details" ? "This booking has no payment details yet, so it cannot be verified." : "Could not save. You may not have permission, or the connection failed.";
     });
   }
+
+  /* ---------- erase one booking (privacy erasure request) ---------- */
+  function eraseReset() { $("#erase-confirm").hidden = true; $("#erase-btn").hidden = false; }
+  $("#erase-btn").addEventListener("click", function () {
+    var r = find(current); if (!r) return;
+    $("#erase-q").textContent = "Erase booking " + r.ref + " for " + r.buyer_name + " permanently?"; $("#erase-confirm").hidden = false; this.hidden = true; $("#erase-no").focus();
+  });
+  $("#erase-no").addEventListener("click", function () { eraseReset(); $("#erase-btn").focus(); });
+  $("#erase-yes").addEventListener("click", function () {
+    var r = find(current); if (!r) return; var ref = r.ref;
+    this.disabled = true;
+    rpc("show_admin_erase", { p_ref: ref }).then(function () {
+      rows = rows.filter(function (x) { return x.ref !== ref; }); closeDrawerQuiet(); render();
+      $("#result-count").textContent = "Booking " + ref + " was erased permanently. " + $("#result-count").textContent;
+    }).catch(function (e) {
+      if (e && e.expired) { signOut("Your session expired. Please sign in again."); return; }
+      $("#review-saved").textContent = ""; $("#review-hint").textContent = "Could not erase: " + ((e && e.message) || "failed") + ".";
+    }).then(function () { $("#erase-yes").disabled = false; eraseReset(); });
+  });
 
   /* ---------- CSV ---------- */
   function csvCell(v, forceText) {
@@ -229,8 +264,22 @@
   $("#reject-btn").addEventListener("click", function () { review("rejected"); });
   $("#reset-btn").addEventListener("click", function () { review("pending"); });
 
+  /* ---------- data & privacy: retention purge ---------- */
+  function purgeText(r) {
+    return (r.dry_run ? "Would delete: " : "Deleted: ") + r.unpaid_bookings + " unpaid booking(s), " + r.rejected_bookings + " rejected booking(s), " + r.bookings_after_show + " booking(s) after the show date, " + r.drafts + " saved draft(s), " + r.events + " visit event(s).";
+  }
+  function purge(dry) {
+    var out = $("#purge-out"); out.textContent = "Working…";
+    rpc("show_admin_purge", { p_dry: dry }).then(function (r) { out.textContent = purgeText(r); if (!dry) load(); })
+      .catch(function (e) { if (e && e.expired) { signOut("Your session expired. Please sign in again."); return; } out.textContent = "Could not run the purge: " + ((e && e.message) || "failed") + "."; });
+  }
+  $("#purge-dry").addEventListener("click", function () { $("#purge-confirm").hidden = true; purge(true); });
+  $("#purge-run").addEventListener("click", function () { $("#purge-confirm").hidden = false; $("#purge-no").focus(); });
+  $("#purge-no").addEventListener("click", function () { $("#purge-confirm").hidden = true; $("#purge-run").focus(); });
+  $("#purge-yes").addEventListener("click", function () { $("#purge-confirm").hidden = true; purge(false); });
+
   /* ---------- tabs ---------- */
-  var TABS = ["bk", "fun", "qr"];
+  var TABS = ["bk", "fun", "qr", "data"];
   function selectTab(which) {
     TABS.forEach(function (k) { var on = k === which, tb = $("#tab-" + k); tb.setAttribute("aria-selected", String(on)); tb.tabIndex = on ? 0 : -1; $("#panel-" + k).hidden = !on; });
     if (which === "fun") loadFunnel(); if (which === "qr") showQr();
@@ -260,7 +309,7 @@
     var st = $("#fun-status"), s = session(); if (!s || !s.token) { signOut("Please sign in again."); return; }
     st.textContent = "Loading…";
     var h = authHeaders(s.token), sn = since();
-    var q = "/rest/v1/show_drafts?select=*&completed_ref=is.null&order=updated_at.desc&limit=500" + (sn ? "&updated_at=gte." + encodeURIComponent(sn) : "");
+    var q = "/rest/v1/show_drafts?select=*&completed_ref=is.null&consent_at=not.is.null&order=updated_at.desc&limit=500" + (sn ? "&updated_at=gte." + encodeURIComponent(sn) : "");
     Promise.all([fetch(base + "/rest/v1/rpc/show_funnel", { method: "POST", headers: h, body: JSON.stringify({ p_since: sn }) }), fetch(base + q, { headers: h })]).then(function (rs) {
       if (rs[0].status === 401 || rs[1].status === 401) throw expired(); if (!rs[0].ok || !rs[1].ok) throw new Error("load");
       return Promise.all([rs[0].json(), rs[1].json()]);
@@ -279,23 +328,33 @@
     });
   }
   function renderDrops() {
-    var box = $("#drops"); box.textContent = ""; $("#drop-count").textContent = "(" + drops.length + ")";
-    if (!drops.length) { box.appendChild(el("p", { class: "adm-empty", text: "Nobody has left part-way in this period." })); return; }
-    drops.forEach(function (d) {
-      var x = d.data || {}, wa = waLink(x.buyer_phone, "Hello" + (x.buyer_name ? " " + x.buyer_name : "") + ", this is DPS Varanasi. We noticed you started booking Annual Show tickets. Can we help you finish?");
+    var box = $("#drops"); box.textContent = "";
+    var ok = drops.filter(function (d) { return d.followup_ok; }), other = drops.length - ok.length;
+    $("#drop-count").textContent = "(" + ok.length + " may be contacted)";
+    if (other) box.appendChild(el("p", { class: "adm-hint", text: other + " other visitor" + (other === 1 ? "" : "s") + " saved progress but did not agree to be contacted, so their details are not shown here." }));
+    if (!ok.length) { box.appendChild(el("p", { class: "adm-empty", text: "Nobody who agreed to be contacted has left part-way in this period." })); return; }
+    ok.forEach(function (d) {
+      var x = d.data || {}, wa = waLink(x.buyer_phone, "Hello" + (x.buyer_name ? " " + x.buyer_name : "") + ", this is DPS Varanasi. You asked us to help if you did not finish booking Annual Show tickets. Can we help you finish?");
       var tier = x.tier ? (TIER_NAME[x.tier] || x.tier) + " × " + (x.quantity || 1) : "";
       var contact = [x.buyer_name, fmtPhone(x.buyer_phone), x.buyer_email, tier].filter(Boolean).join(" · ");
+      var er = el("button", { type: "button", class: "btn btn-ghost btn-sm", text: "Erase" }); er.setAttribute("aria-label", "Erase saved progress of " + (x.buyer_name || "this visitor"));
+      er.addEventListener("click", function () {
+        if (er.getAttribute("data-sure") !== "1") { er.setAttribute("data-sure", "1"); er.textContent = "Tap again to erase for good"; return; }
+        er.disabled = true;
+        rpc("show_admin_erase_draft", { p_session: d.session_id }).then(function () { drops = drops.filter(function (z) { return z.session_id !== d.session_id; }); renderDrops(); })
+          .catch(function (e) { if (e && e.expired) { signOut("Your session expired. Please sign in again."); return; } er.disabled = false; er.textContent = "Could not erase"; });
+      });
       box.appendChild(el("article", { class: "adm-drop" }, [
         el("div", { class: "row1" }, [el("strong", { text: x.buyer_name || "Name not entered yet" }), el("span", { class: "adm-badge notpaid", text: SCREEN_LABEL[d.last_screen] || ("Step " + d.last_step) })]),
         el("div", { class: "meta", text: "Last active " + fmtTime(d.updated_at) + " · started " + fmtTime(d.created_at) + (d.device ? " · " + d.device : "") + (d.referrer ? " · from " + d.referrer : "") }),
         el("div", { class: "meta", text: contact || "No contact details typed yet" }),
-        wa ? el("a", { class: "btn btn-wa adm-wa", href: wa, target: "_blank", rel: "noopener noreferrer", text: "Follow up on WhatsApp" }) : null]));
+        el("div", { class: "adm-drop-actions" }, [wa ? el("a", { class: "btn btn-wa adm-wa", href: wa, target: "_blank", rel: "noopener noreferrer", text: "Follow up on WhatsApp" }) : null, er])]));
     });
   }
   function exportDrops() {
     var head = ["Last active (IST)", "Started (IST)", "Last step reached", "Name", "Phone", "Email", "Tier", "Quantity", "DPS parent", "Device", "Came from"];
     var lines = [head.map(function (h) { return csvCell(h); }).join(",")];
-    drops.forEach(function (d) { var x = d.data || {};
+    drops.filter(function (d) { return d.followup_ok; }).forEach(function (d) { var x = d.data || {};
       lines.push([fmtTime(d.updated_at), fmtTime(d.created_at), SCREEN_LABEL[d.last_screen] || d.last_step, x.buyer_name, x.buyer_phone, x.buyer_email, x.tier ? TIER_NAME[x.tier] : "", x.quantity, x.is_dps_parent === "true" ? "Yes" : x.is_dps_parent === "false" ? "No" : "", d.device, d.referrer]
         .map(function (v, i) { return csvCell(v, i === 4); }).join(",")); });
     download("annual-show-dropoffs-" + new Date().toISOString().slice(0, 10) + ".csv", lines);
