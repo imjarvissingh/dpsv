@@ -13,6 +13,9 @@ window.T20_CONFIG = {
                 (falls back to SLOTS_LEFT if that fails, unless SLOTS_FROM_DB is false). */
   MODE: "live",
 
+  // Enable only after school approval, validated payment link and registration preflight.
+  PUBLIC_REGISTRATION_OPEN: false,
+
   /* Zodo payment link for the Rs 3,500 registration fee. Leave empty until the school sends it.
      While empty, the Pay button stays disabled. Must start with https://. */
   T20_PAYMENT_URL: "",

@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DPS Varanasi T20 Championship · Under-14 Boys</title>
-  <meta name="description" content="DPS Varanasi T20 Championship: a three-day Under-14 boys' T-20 cricket tournament, 20–22 January 2027. Only 8 teams, first come, first served. Register your team online.">
-  <meta name="theme-color" content="#0c2342">
+  <meta name="description" content="DPS Varanasi T20 Championship: a three-day Under-14 boys' T-20 cricket tournament, 20–22 January 2027. Under-14 boys, limited to eight teams. Registration is not open yet.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#004b2d">
   <link rel="icon" href="dps-varanasi-official-logo.png" type="image/png">
   <link rel="apple-touch-icon" href="dps-varanasi-official-logo.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Delhi Public School, Varanasi">
   <meta property="og:title" content="DPS Varanasi T20 Championship · Under-14 Boys · 20–22 January 2027">
-  <meta property="og:description" content="Only 8 teams, first come, first served. Registration fee ₹3,500 per team. Register your school's team online.">
+  <meta property="og:description" content="Only 8 teams, first come, first served. Registration fee ₹3,500 per team. Registration is not open yet.">
   <meta property="og:url" content="https://dps-varanasi-orcin.vercel.app/t20/">
   <meta property="og:image" content="https://dps-varanasi-orcin.vercel.app/t20/og-t20.png">
   <meta property="og:image:width" content="1200">
@@ -49,7 +50,7 @@
       <a href="#bracket">Knockout</a>
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
-      <a class="btn btn-primary" href="#register">Register your team</a>
+      <a class="btn btn-primary" href="#register">Registration information</a>
     </nav>
   </div>
 </header>
@@ -71,8 +72,8 @@
           <li><span data-icon="wallet"></span><span>Deposit ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> refundable (cash)</span></li>
         </ul>
         <div class="hero-actions">
-          <a class="btn btn-accent" href="#register">Register your team</a>
-          <a class="btn btn-outline-light wa-btn" id="wa-share" href="https://wa.me/?text=DPS%20Varanasi%20T20%20Championship" target="_blank" rel="noopener">
+          <a class="btn btn-accent" href="#register">Registration information</a>
+          <a class="btn btn-outline-light wa-btn" id="wa-share" hidden target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7a10.2 10.2 0 0 0 4 3.5c1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2z"/></svg>
             Share on WhatsApp</a>
         </div>
@@ -93,7 +94,7 @@
           </div>
         </div>
         <p class="sb-live" id="sb-live" hidden></p>
-        <div class="sb-slots" id="slots-tile">
+        <div class="sb-slots" id="slots-tile" hidden>
           <span class="sb-label">Slots left</span>
           <b><span id="slots-left">8</span><em>/</em><span id="slots-max">8</span></b>
         </div>
@@ -172,6 +173,13 @@
   </section>
 
   <section class="section" id="register">
+    <div class="container t20-review-notice" id="review-notice">
+      <span class="eyebrow">School review draft</span>
+      <h2>Registration is not open yet</h2>
+      <p>The school is reviewing the tournament information. Please do not submit team details, make a payment, or circulate this page until the school announces registration.</p>
+      <p>When registration opens, the fee is ₹3,500 per team online. The separate ₹5,000 refundable deposit is payable in cash at the team meeting.</p>
+    </div>
+    <template id="t20-registration-template">
     <div class="container t20-register reveal">
       <div class="t20-register-intro">
         <span class="eyebrow">Team registration</span>
@@ -180,8 +188,8 @@
         <p class="lead"><b>Please fill in all details carefully. Incomplete forms may not be considered.</b></p>
         <ol class="steps">
           <li><div><b>Step 1: Team details</b><span>School, principal, coach and team manager. About 2 minutes.</span></div></li>
-          <li><div><b>Step 2: Declaration</b><span>Security deposit and eligibility. Your place is saved as <i>Payment pending</i>.</span></div></li>
-          <li><div><b>Step 3: Pay ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span></b><span>Pay online, then enter the transaction ID, date and screenshot link. Registration is complete only after payment.</span></div></li>
+          <li><div><b>Step 2: Declaration</b><span>Security deposit and eligibility. Your details are saved as <i>Payment pending</i>. This does not reserve a slot.</span></div></li>
+          <li><div><b>Step 3: Pay ₹<span data-cfg-num="REGISTRATION_FEE">3,500</span></b><span>Pay online, then enter the transaction ID, date and screenshot link. After submitting proof, wait for the school to verify payment and confirm your slot.</span></div></li>
         </ol>
         <p class="muted t20-note"><i>*</i> Required</p>
       </div>
@@ -355,10 +363,10 @@
         <div id="t20-done" class="t20-done" tabindex="-1" hidden>
           <img class="t20-school-logo t20-done-logo" src="dps-varanasi-official-logo.png" alt="DPS Varanasi logo" width="1251" height="317">
           <div class="t20-done-anim" aria-hidden="true"><span class="stump"></span><span class="stump"></span><span class="stump"></span><span class="bail"></span><span class="bail b2"></span></div>
-          <div class="t20-done-head"><span data-icon="check"></span><div><h3>Payment received, under verification</h3><p class="muted">Reference: <b id="done-ref" class="t20-ref"></b></p></div></div>
+          <div class="t20-done-head"><span data-icon="check"></span><div><h3>Awaiting payment verification</h3><p class="muted">Reference: <b id="done-ref" class="t20-ref"></b></p></div></div>
           <div id="done-demo" class="alert alert-info" hidden>Preview mode: kept only in this browser. It was not sent to the school.</div>
           <p id="done-summary"></p>
-          <p>The T20 desk will check your payment and confirm your place on WhatsApp. Places are given in the order payments are received.</p>
+          <p>The school will check your payment proof and let you know if your team has a confirmed slot.</p>
           <div class="t20-cash">
             <span data-icon="wallet"></span>
             <div><b>Please bring the ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> refundable security deposit in cash</b> on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament. It is not paid online.</div>
@@ -367,6 +375,7 @@
         </div>
       </div>
     </div>
+    </template>
   </section>
 
   <section class="section section-alt" id="faq">
@@ -378,7 +387,7 @@
       <details><summary>Who can play?</summary><p>Under-14 boys. Each player must be under 14 on the first match day.</p></details>
       <details><summary>How many players and staff?</summary><p>The registration form asks for the total number of players in the squad (11 to 15). Each squad has one coach and one team manager.</p></details>
       <details><summary>Where is it played?</summary><p>At DPS Varanasi.</p></details>
-      <details><summary>I submitted the form. Is my place confirmed?</summary><p>Your registration is recorded with a reference number. Registration is on a first-come, first-served basis.</p></details>
+      <details><summary>I submitted the form. Is my place confirmed?</summary><p>No. A reference number or uploaded payment proof does not confirm a slot. The school will confirm your place after verifying your payment.</p></details>
       <details><summary>What is the format of the matches?</summary><p>Fixtures are knockout (direct elimination). Overs and playing conditions will be announced by the school.</p></details>
     </div>
   </section>
@@ -411,6 +420,6 @@
 <script src="config.js"></script>
 <script src="../js/icons.js"></script>
 <script src="t20.js"></script>
-<script src="form.js"></script>
+
 </body>
 </html>
