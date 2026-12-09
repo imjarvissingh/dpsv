@@ -31,7 +31,7 @@ window.T20_CONFIG = {
 
   /* Optional link to the brochure PDF (for example "brochure.pdf" placed in this folder).
      Leave empty to hide the download button. */
-  T20_BROCHURE_URL: "",
+  T20_BROCHURE_URL: "dps-varanasi-t20-brochure.pdf",
 
   /* Facts shown on the page. Change here when the school confirms them. */
   EVENT_NAME: "DPS Varanasi T20 Championship",
