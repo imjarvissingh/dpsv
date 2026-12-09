@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" width="400" height="560" role="img" aria-label="Poster placeholder: When the River Calls">
+  <!-- POSTER PLACEHOLDER for "When the River Calls". Ekta Ma'am will send the real poster: save it in this folder and point POSTER_*_SRC in show/config.js at it (or overwrite this file). -->
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a6e"/><stop offset="1" stop-color="#0c1a33"/></linearGradient></defs>
+  <rect width="400" height="560" fill="url(#g)"/>
+  <rect x="14" y="14" width="372" height="532" fill="none" stroke="#e0b04a" stroke-width="2" stroke-dasharray="10 8"/>
+  <text x="200" y="230" text-anchor="middle" fill="#e0b04a" font-family="Georgia,serif" font-size="22" letter-spacing="3">POSTER</text>
+  <text x="200" y="262" text-anchor="middle" fill="#e0b04a" font-family="Georgia,serif" font-size="22" letter-spacing="3">PLACEHOLDER</text>
+  <text x="200" y="320" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-size="26" font-weight="700">When the River Calls</text>
+  <text x="200" y="352" text-anchor="middle" fill="#c9d3e8" font-family="Arial,sans-serif" font-size="15">Poster to be supplied</text>
+</svg>

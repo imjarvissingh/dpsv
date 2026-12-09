@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Show Admin · DPS Varanasi Annual Show</title>
+  <meta name="theme-color" content="#0c1a33">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../show.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="./">
+      <img src="../assets/logo.svg" alt="" width="40" height="45">
+      <span><strong>DPS Varanasi</strong><small>Show admin</small></span>
+    </a>
+    <div class="adm-hdr-right">
+      <a class="btn btn-ghost-light btn-sm adm-site-link" href="../">View public page</a>
+      <button class="btn btn-gold btn-sm" type="button" id="logout-btn" hidden>Log out</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="adm-login" id="login-view">
+    <form class="adm-login-card" id="login-form" novalidate aria-labelledby="login-title">
+      <img src="../assets/logo.svg" alt="" width="52" height="58">
+      <h1 id="login-title">Admin sign in</h1>
+      <p class="adm-login-note">Sign in with your show admin username and password.</p>
+      <div class="adm-field">
+        <label for="login-user">Username</label>
+        <input id="login-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="adm-field">
+        <label for="login-pass">Password</label>
+        <div class="adm-pass">
+          <input id="login-pass" name="password" type="password" autocomplete="current-password" required>
+          <button class="adm-toggle" type="button" id="pass-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+        </div>
+      </div>
+      <div class="adm-error" id="login-error" role="alert" hidden></div>
+      <button class="btn btn-gold btn-block" type="submit" id="login-btn">Sign in</button>
+      <p class="adm-login-foot">Separate from the school portal. Bookings are visible only to show admins.</p>
+    </form>
+  </section>
+
+  <div id="app-view" hidden>
+    <div class="wrap adm-body">
+      <div class="adm-title-row">
+        <div>
+          <span class="eyebrow">31 January 2027 · Rudraksh International Convention Centre</span>
+          <h2>Ticket bookings</h2>
+        </div>
+        <p class="adm-who" id="who"></p>
+      </div>
+
+      <div class="adm-tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" role="tab" id="tab-bk" aria-controls="panel-bk" aria-selected="true">Bookings</button>
+        <button type="button" role="tab" id="tab-fun" aria-controls="panel-fun" aria-selected="false" tabindex="-1">Funnel &amp; drop-offs</button>
+        <button type="button" role="tab" id="tab-qr" aria-controls="panel-qr" aria-selected="false" tabindex="-1">Payment QR</button>
+      </div>
+
+      <div id="panel-bk" role="tabpanel" aria-labelledby="tab-bk">
+        <section class="adm-tiles" aria-label="Summary">
+          <div class="adm-tile"><span class="adm-tile-label">Seats sold (verified)</span><b id="t-sold">0</b><small id="t-sold-sub"></small></div>
+          <div class="adm-tile amber"><span class="adm-tile-label">Awaiting verification</span><b id="t-sub">0</b><small>seats, payment submitted</small></div>
+          <div class="adm-tile grey"><span class="adm-tile-label">Booked, not paid</span><b id="t-unpaid">0</b><small>seats</small></div>
+          <div class="adm-tile green"><span class="adm-tile-label">Verified amount</span><b id="t-amt">₹0</b><small id="t-rej"></small></div>
+        </section>
+
+        <h3 class="adm-h3">Totals by tier</h3>
+        <div class="adm-table-wrap adm-show" tabindex="0" role="region" aria-label="Totals by tier">
+          <table class="adm-table adm-plain" id="tier-table">
+            <thead><tr><th scope="col">Tier</th><th scope="col">Price</th><th scope="col">Seats sold (verified)</th><th scope="col">Awaiting verification</th><th scope="col">Booked, not paid</th><th scope="col">Verified amount</th></tr></thead>
+            <tbody id="tier-body"></tbody>
+          </table>
+        </div>
+
+        <h3 class="adm-h3">All bookings</h3>
+        <section class="adm-toolbar" aria-label="Search and filters">
+          <div class="adm-search"><label class="sr" for="q">Search bookings</label><input id="q" type="search" placeholder="Search name, phone, reference, UTR…" autocomplete="off"></div>
+          <div class="adm-select"><label for="f-status">Status</label>
+            <select id="f-status"><option value="all">All</option><option value="notpaid">Payment pending (not paid)</option><option value="submitted">Under verification</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select></div>
+          <div class="adm-select"><label for="f-tier">Tier</label>
+            <select id="f-tier"><option value="all">All tiers</option><option value="diamond">Diamond</option><option value="gold">Gold</option><option value="silver">Silver</option></select></div>
+          <button class="btn btn-ghost" type="button" id="refresh-btn">Refresh</button>
+          <button class="btn btn-primary" type="button" id="csv-btn">Export CSV</button>
+        </section>
+        <p class="adm-count" id="result-count" role="status" aria-live="polite"></p>
+        <div class="adm-table-wrap adm-wide" tabindex="0" role="region" aria-label="All bookings">
+          <table class="adm-table" id="bk-table">
+            <thead><tr><th scope="col">Booked</th><th scope="col">Reference</th><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">Tier</th><th scope="col">Qty</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">UTR</th><th scope="col">Pay date</th><th scope="col">Screenshot</th><th scope="col">Parent / class</th><th scope="col">Email</th></tr></thead>
+            <tbody id="bk-body"></tbody>
+          </table>
+        </div>
+        <div class="adm-cards" id="bk-cards"></div>
+        <p class="adm-empty" id="empty-msg" hidden>No bookings match.</p>
+      </div>
+
+      <div id="panel-fun" role="tabpanel" aria-labelledby="tab-fun" hidden>
+        <section class="adm-toolbar adm-toolbar-fun" aria-label="Funnel period">
+          <div class="adm-select"><label for="fun-range">Period</label>
+            <select id="fun-range"><option value="all">All time</option><option value="7">Last 7 days</option><option value="1">Last 24 hours</option></select></div>
+          <button class="btn btn-ghost" type="button" id="fun-refresh">Refresh</button>
+          <button class="btn btn-primary" type="button" id="drop-csv">Export drop-offs CSV</button>
+        </section>
+        <p class="adm-count" id="fun-status" role="status" aria-live="polite"></p>
+        <h3 class="adm-h3">Booking funnel <small>(unique visitors)</small></h3>
+        <ol class="adm-funnel" id="funnel"></ol>
+        <p class="adm-hint">Counted from anonymous, first-party events on the booking page (no third-party trackers). "Drop" is the share lost since the previous stage.</p>
+        <h3 class="adm-h3">Left without finishing <small id="drop-count"></small></h3>
+        <p class="adm-hint">People who started booking but have not saved a booking yet, with the last step they reached and any contact details they typed. People who booked but have not paid are in the Bookings tab under "Payment pending".</p>
+        <div class="adm-drops" id="drops"></div>
+      </div>
+
+      <div id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" hidden>
+        <div class="adm-qr">
+          <img id="adm-qr-img" src="../assets/payment-qr.png" alt="Payment QR code" width="320" height="320">
+          <div>
+            <h3 class="adm-h3" style="margin-top:0">Payment QR for standees and posters</h3>
+            <p id="qr-kind" class="adm-hint"></p>
+            <p>This is the same image the public booking page shows at the payment step (one shared slot). Print it from the high-resolution PNG below.</p>
+            <a class="btn btn-gold" id="qr-dl" href="../assets/payment-qr.png" download="dps-annual-show-payment-qr.png">Download QR (PNG)</a>
+            <p class="adm-hint" id="qr-size"></p>
+            <p class="adm-hint">To use the official QR from Namita Ma'am, replace <code>show/assets/payment-qr.png</code> (see <code>show/config.js</code>). Both this page and the booking page pick it up.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="adm-scrim" id="scrim" hidden></div>
+<aside class="adm-drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1" hidden>
+  <div class="adm-drawer-head">
+    <div><h3 id="drawer-title">Booking</h3><p id="drawer-sub" class="adm-drawer-sub"></p></div>
+    <button class="btn btn-ghost-light btn-sm" type="button" id="drawer-close" aria-label="Close details">Close</button>
+  </div>
+  <div class="adm-drawer-body">
+    <p><span class="adm-badge" id="drawer-badge"></span></p>
+    <dl class="adm-dl" id="drawer-dl"></dl>
+    <p id="drawer-wa"></p>
+    <div class="adm-review">
+      <h4>Payment review</h4>
+      <label for="review-note">Note (optional)</label>
+      <textarea id="review-note" rows="3" maxlength="500" placeholder="e.g. UTR matches the bank statement"></textarea>
+      <p class="adm-hint" id="review-hint"></p>
+      <div class="adm-review-actions">
+        <button class="btn btn-primary" type="button" id="verify-btn">Mark verified</button>
+        <button class="btn adm-danger" type="button" id="reject-btn">Reject</button>
+        <button class="btn btn-ghost" type="button" id="reset-btn">Reset to pending</button>
+      </div>
+      <p class="adm-saved" id="review-saved" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</aside>
+
+<script src="../../js/config.js"></script>
+<script src="../config.js"></script>
+<script src="admin-config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

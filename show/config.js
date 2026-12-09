@@ -1,0 +1,45 @@
+/*
+ * DPS Varanasi Annual Show 2027: settings the school can edit without touching the page code.
+ * Keep this file free of secrets. The Jodo payment link is a public link, not a key.
+ * Supabase values (live site) come from ../js/config.js, written at build time.
+ */
+window.SHOW_CONFIG = {
+  /* "live": bookings are saved in Supabase (needs the build's Supabase values). "demo": saved in this browser only. */
+  MODE: "live",
+
+  /* The school's Jodo payment page. Must start with https:// */
+  PAYMENT_URL: "https://pay.jodo.in/pages/s364jcYme7wQfaJt",
+
+  /* ---- PAYMENT QR: ONE SWAP SLOT (public page and /show/admin/ both read this) ----
+     Currently a QR generated from the Jodo link above (a stand-in).
+     To use Namita Ma'am's official QR: overwrite show/assets/payment-qr.png with her image
+     (square, high resolution, ideally 2000px or more), or point PAYMENT_QR_SRC at a new file.
+     Then set PAYMENT_QR_IS_OFFICIAL to true. */
+  PAYMENT_QR_SRC: "assets/payment-qr.png",
+  PAYMENT_QR_IS_OFFICIAL: false,
+
+  /* ---- POSTER SLOTS (Ekta Ma'am will send the posters) ----
+     Overwrite the placeholder files, or point *_SRC at the real files (jpg/png/webp/svg).
+     Keep roughly a 5:7 portrait shape (e.g. 1000 x 1400 px); the slot crops to fit without moving the page.
+     Set *_IS_PLACEHOLDER to false once the real poster is in; that hides the "poster to be added" caption. */
+  POSTER_RIVER_SRC: "assets/poster-river.svg",
+  POSTER_RIVER_IS_PLACEHOLDER: true,
+  POSTER_MACBETH_SRC: "assets/poster-macbeth.svg",
+  POSTER_MACBETH_IS_PLACEHOLDER: true,
+
+  /* Ticket prices in rupees. The database enforces the same prices (supabase/show_bookings.sql). */
+  TIERS: { diamond: 999, gold: 599, silver: 399 },
+  MAX_QTY: 10,
+
+  /* Help line shown on the page. Empty = hidden (the school has not given a number for this event yet). */
+  HELP_PHONE: "",
+
+  /* Facts shown on the page and on the confirmation card. */
+  SHOW_DATE_LABEL: "31 January 2027",
+  VENUE: "Rudraksh International Convention Centre, Varanasi",
+  GATES_LABEL: "5:00 PM",
+  SHOWS: [
+    { time: "5:30 PM", title: "When the River Calls" },
+    { time: "6:30 PM", title: "Macbeth" }
+  ]
+};
