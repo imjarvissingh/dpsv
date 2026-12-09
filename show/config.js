@@ -24,8 +24,8 @@ window.SHOW_CONFIG = {
      Set *_IS_PLACEHOLDER to false once the real poster is in; that hides the "poster to be added" caption. */
   POSTER_RIVER_SRC: "assets/poster-river.svg",
   POSTER_RIVER_IS_PLACEHOLDER: true,
-  POSTER_MACBETH_SRC: "assets/poster-macbeth.svg",
-  POSTER_MACBETH_IS_PLACEHOLDER: true,
+  POSTER_MACBETH_SRC: "assets/poster-macbeth.jpg",
+  POSTER_MACBETH_IS_PLACEHOLDER: false,
 
   /* Ticket prices in rupees. The database enforces the same prices (supabase/show_bookings.sql). */
   TIERS: { diamond: 999, gold: 599, silver: 399 },
