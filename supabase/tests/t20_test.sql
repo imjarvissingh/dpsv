@@ -61,7 +61,7 @@ do $$ begin
   exception when insufficient_privilege then raise notice 'ok: visitors cannot call is_t20_admin'; end;
   begin perform 1 from public.t20_admins; raise exception 'FAILED: anon read t20_admins';
   exception when insufficient_privilege then raise notice 'ok: visitors cannot read the admin list'; end;
-  if public.t20_slots_taken() < 1 then raise exception 'FAILED: slots count'; end if;
+  if public.t20_slots_taken() <> 0 then raise exception 'FAILED: slots count includes unverified teams'; end if;
   raise notice 'ok: visitors can read only the slot count';
 end $$;
 reset role;
@@ -179,3 +179,37 @@ end $$;
 reset role;
 select 'T20 PAY-FIRST + TRACKING TESTS PASSED';
 
+
+-- ---------- 9 Dec: slots count only verified payments; cap at 8 ----------
+insert into public.t20_registrations (ref, email, school_name, school_address, principal_name, coach_name, coach_whatsapp, coach_email,
+  manager_name, manager_phone, age_category, squad_size, deposit_ack, declarations, client_token_hash)
+select 'T20-CAP' || lpad(g::text, 3, '0'), 'cap@x.test', 'Cap School ' || g, 'A', 'P', 'C', '9876543210', 'c@x.test', 'M', '9876543210', 'Under 14', 11, true, true,
+       encode(sha256(convert_to('cap-token-0123456789abcdef0123456789', 'UTF8')), 'hex')
+  from generate_series(1, 9) g;
+update public.t20_registrations set payment_status = 'verified' where ref in ('T20-CAP001','T20-CAP002','T20-CAP003','T20-CAP004','T20-CAP005','T20-CAP006','T20-CAP007');
+-- one team awaiting verification, one rejected
+update public.t20_registrations set payment_txn_id = 'UTR000001', payment_submitted_at = now() where ref = 'T20-CAP008';
+update public.t20_registrations set payment_status = 'rejected' where ref = 'T20-CAP009';
+set role anon;
+do $$ begin
+  if public.t20_slots_taken() <> 7 then raise exception 'FAILED: slots counted % (expected 7 verified)', public.t20_slots_taken(); end if;
+  raise notice 'ok: public slot count = verified teams only';
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+set role authenticated;
+update public.t20_registrations set payment_status = 'verified' where ref = 'T20-CAP008';
+do $$ begin
+  if public.t20_slots_taken() <> 8 then raise exception 'FAILED: expected 8 verified'; end if;
+  begin
+    update public.t20_registrations set payment_status = 'verified' where ref = 'T20-CAP009';
+    raise exception 'FAILED: 9th verified accepted';
+  exception when raise_exception then
+    if sqlerrm like 'FAILED%' then raise; end if;
+    raise notice 'ok: a 9th verified payment is blocked';
+  end;
+  update public.t20_registrations set payment_status = 'verified', office_note = 'same' where ref = 'T20-CAP008';
+  raise notice 'ok: re-saving an already verified row still works when full';
+end $$;
+reset role;
+select 'T20 SLOT CAP TESTS PASSED';

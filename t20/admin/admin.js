@@ -159,13 +159,21 @@
     var counts = { notpaid: 0, submitted: 0, verified: 0, rejected: 0 };
     rows.forEach(function (r) { counts[derived(r)]++; });
     var total = rows.length;
-    $("#t-reg").textContent = total; $("#t-max").textContent = MAX; $("#foot-max").textContent = MAX;
-    $("#t-left").textContent = Math.max(0, MAX - total);
-    $("#t-sub").textContent = counts.submitted + counts.verified + counts.rejected;
-    $("#t-notpaid").textContent = counts.notpaid + " registered, not paid yet";
+    $("#t-reg").textContent = total; $("#t-max").textContent = MAX; $("#t-ver-max").textContent = MAX; $("#foot-max").textContent = MAX;
     $("#t-ver").textContent = counts.verified;
-    $("#t-pend").textContent = counts.submitted;
+    $("#t-left").textContent = Math.max(0, MAX - counts.verified);
+    $("#t-await").textContent = counts.submitted;
+    $("#t-notpaid").textContent = counts.notpaid;
     $("#t-rej").textContent = counts.rejected + " rejected";
+    var sa = $("#slot-alert");
+    if (counts.verified >= MAX) {
+      sa.hidden = false; sa.className = "adm-slotbar full";
+      sa.textContent = "All " + MAX + " slots are verified. New registrations are closed on the public page, and a " + (MAX + 1) + "th verification is blocked.";
+    } else if (counts.verified + counts.submitted > MAX) {
+      sa.hidden = false; sa.className = "adm-slotbar warn";
+      sa.textContent = counts.verified + " verified + " + counts.submitted + " awaiting verification = " + (counts.verified + counts.submitted) +
+        ", more than the " + MAX + " slots. Check each payment carefully before verifying.";
+    } else { sa.hidden = true; }
 
     var list = view();
     $("#result-count").textContent = list.length + " of " + total + " registrations";
@@ -231,7 +239,7 @@
     ["Payment transaction ID / UTR", function (r) { return r.payment_txn_id || "Not provided"; }],
     ["Date of payment", function (r) { return fmtDate(r.payment_date) || "Not provided"; }],
     ["Payment screenshot (Google Drive link)", function (r) { return r.payment_screenshot_url ? linkEl(r.payment_screenshot_url, "Open screenshot in a new tab") : "Not provided"; }],
-    ["Security deposit confirmation (₹5,000 cash)", function (r) { return yn(r.deposit_ack); }],
+    ["Security deposit confirmation (₹5,000 cash, " + (TC.DEPOSIT_DATE || "19 January 2027") + ", day before the tournament)", function (r) { return yn(r.deposit_ack); }],
     ["Mandatory declaration (all 7 agreed)", function (r) { return yn(r.declarations); }],
     ["Payment details submitted at", function (r) { return r.payment_submitted_at ? fmtTime(r.payment_submitted_at) : "Not yet"; }],
     ["Review note", function (r) { return r.office_note || "None"; }],
@@ -271,6 +279,14 @@
   }
   function review(status) {
     var r = find(current); if (!r) return;
+    if (status === "verified" && r.payment_status !== "verified") {
+      var v = rows.filter(function (x) { return x.payment_status === "verified" && x.status !== "cancelled"; }).length;
+      if (v >= MAX) {
+        $("#review-saved").textContent = "";
+        $("#review-hint").textContent = "All " + MAX + " slots are already verified. Reject or reset another team before verifying this one.";
+        return;
+      }
+    }
     var note = $("#review-note").value.trim().slice(0, 500) || null;
     var patch = { payment_status: status, office_note: note, reviewed_at: status === "pending" ? null : new Date().toISOString() };
     var done = function () {
@@ -282,7 +298,10 @@
       saveLive(r.ref, patch).then(done).catch(function (e) {
         if (e && e.expired) { signOut("Your session expired. Please sign in again."); return; }
         $("#review-saved").textContent = "";
-        $("#review-hint").textContent = "Could not save. You may not have permission, or the connection failed.";
+        var m = String(e && e.message || "");
+        $("#review-saved").textContent = "";
+        $("#review-hint").textContent = /slots are already verified/i.test(m) ? "All " + MAX + " slots are already verified. Reject or reset another team before verifying this one."
+          : "Could not save. You may not have permission, or the connection failed.";
       });
     } else {
       var rv = readLocal(LOCAL_REVIEWS, "{}");
@@ -300,7 +319,7 @@
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function exportCsv() {
-    var head = ["Queue #", "Reference", "Submitted at (IST)", "Email", "Name of school", "Complete school address", "Name of principal", "Name of team coach", "Coach WhatsApp", "Coach email", "Alternate contact", "Team manager", "Manager contact", "Age category", "Squad size", "Payment UTR", "Date of payment", "Payment screenshot link", "Security deposit confirmed", "Declarations accepted", "Payment status", "Review note", "Reviewed at (IST)", "Sample data"];
+    var head = ["Queue #", "Reference", "Submitted at (IST)", "Email", "Name of school", "Complete school address", "Name of principal", "Name of team coach", "Coach WhatsApp", "Coach email", "Alternate contact", "Team manager", "Manager contact", "Age category", "Squad size", "Payment UTR", "Date of payment", "Payment screenshot link", "Security deposit confirmed (cash, " + (TC.DEPOSIT_DATE || "19 January 2027") + ", day before the tournament)", "Declarations accepted", "Payment status", "Review note", "Reviewed at (IST)", "Sample data"];
     var lines = [head.map(function (h) { return csvCell(h); }).join(",")];
     view().forEach(function (r) {
       lines.push([r.queue, r.ref, fmtTime(r.created_at), r.email, r.school_name, r.school_address, r.principal_name, r.coach_name, r.coach_whatsapp, r.coach_email, r.alternate_phone, r.manager_name, r.manager_phone, r.age_category, r.squad_size, r.payment_txn_id, r.payment_date, r.payment_screenshot_url, yn(r.deposit_ack), yn(r.declarations), STATUS_LABEL[derived(r)], r.office_note, r.reviewed_at ? fmtTime(r.reviewed_at) : "", r.sample ? "Yes" : "No"]

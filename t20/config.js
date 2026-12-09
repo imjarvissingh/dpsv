@@ -39,7 +39,10 @@ window.T20_CONFIG = {
   VENUE: "DPS Varanasi",
   MAX_TEAMS: 8,
   REGISTRATION_FEE: 3500,   /* paid online */
-  SECURITY_DEPOSIT: 5000,   /* refundable, paid in CASH on the day of the team meeting */
+  SECURITY_DEPOSIT: 5000,   /* refundable, paid in CASH on the day before the tournament */
+
+  /* When the cash security deposit is paid. Change here if the school moves the date. */
+  DEPOSIT_DATE: "19 January 2027",
   LAST_DATE: "",            /* registration deadline, e.g. "10 January 2027". Empty shows "to be announced" */
 
   /* Scoreboard countdown target: first match day, midnight India time. */
@@ -52,6 +55,10 @@ window.T20_CONFIG = {
   /* Live mode only (Supabase configured and the migration applied): read the real count of
      registrations from the database. If it can't be read, SLOTS_LEFT above is used. false = never ask. */
   SLOTS_FROM_DB: true,
+  /* A slot is taken only once the T20 admin has marked the team's payment VERIFIED (manual check).
+     When all MAX_TEAMS slots are verified, new registrations are closed with an "All 8 slots are full" message.
+     Set CLOSE_WHEN_FULL: false to keep the form open anyway. */
+  CLOSE_WHEN_FULL: true,
 
   /* Link put in the WhatsApp share message. Empty = the address of this page. */
   SHARE_URL: ""

@@ -52,6 +52,14 @@
     $("#slots-tile").setAttribute("aria-label", "Slots left: " + n + " of " + maxTeams + " teams");
   }
   showSlots(left);
+  // The public count = teams whose payment the T20 admin has VERIFIED (see supabase/t20_registrations.sql).
+  window.T20_SLOTS = { max: maxTeams, left: left, verified: null };
+  function publishSlots(n, fromDb) {
+    showSlots(n);
+    window.T20_SLOTS = { max: maxTeams, left: n, verified: fromDb ? maxTeams - n : null };
+    try { document.dispatchEvent(new CustomEvent("t20:slots", { detail: window.T20_SLOTS })); } catch (e) {}
+  }
+  publishSlots(left, false);
   // Live mode only: read the real count from the database (public.t20_slots_taken). Falls back to SLOTS_LEFT above.
   (function () {
     var dc = window.DPSV_CONFIG || {};
@@ -59,7 +67,7 @@
     fetch(dc.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/t20_slots_taken", {
       method: "POST", headers: { apikey: dc.supabaseAnonKey, Authorization: "Bearer " + dc.supabaseAnonKey, "Content-Type": "application/json" }, body: "{}"
     }).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function (n) { if (typeof n === "number" && n >= 0) showSlots(Math.max(0, maxTeams - n)); })
+      .then(function (n) { if (typeof n === "number" && n >= 0) publishSlots(Math.max(0, maxTeams - n), true); })
       .catch(function () { /* keep the configured value */ });
   })();
 

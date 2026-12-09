@@ -109,7 +109,7 @@
       <div class="t20-cards">
         <article class="fcard"><span class="ic"><span data-icon="calendar"></span></span><h3>Dates</h3><p class="t20-big" data-cfg="DATES_LABEL">20–22 January 2027</p><p>Three days of matches. Under-14 Boys.</p></article>
         <article class="fcard"><span class="ic"><span data-icon="wallet"></span></span><h3>Registration fee</h3><p class="t20-big">₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> per team</p><p>The only amount paid online.</p></article>
-        <article class="fcard"><span class="ic"><span data-icon="wallet"></span></span><h3>Security deposit</h3><p class="t20-big">₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> · refundable</p><p>Paid in <b>cash</b> on the day of the team meeting. Not paid online.</p></article>
+        <article class="fcard"><span class="ic"><span data-icon="wallet"></span></span><h3>Security deposit</h3><p class="t20-big">₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> · refundable</p><p>Paid in <b>cash</b> on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament. Not paid online.</p></article>
         <article class="fcard"><span class="ic"><span data-icon="shield"></span></span><h3>Limited entry</h3><p class="t20-big">Only <span data-cfg="MAX_TEAMS">8</span> teams</p><p>Strictly first come, first served.</p></article>
         <article class="fcard"><span class="ic"><span data-icon="pin"></span></span><h3>Venue</h3><p class="t20-big" data-cfg="VENUE">DPS Varanasi</p><p>Chandauli–Mohansarai Bypass Road, Varanasi.</p></article>
         <article class="fcard"><span class="ic"><span data-icon="user"></span></span><h3>Organiser</h3><p class="t20-big">Mr. Rajat Singh</p><p>HOD Sports, DPS Varanasi.</p></article>
@@ -127,7 +127,7 @@
           <li><span data-icon="check"></span><span><b>Knockout fixtures:</b> match play is based on direct elimination rules.</span></li>
           <li><span data-icon="check"></span><span><b>One coach and manager</b> per squad: the coaching staff and coordinator supporting the team.</span></li>
           <li><span data-icon="check"></span><span><b>Age:</b> every player must be under 14 on the first match day (<span id="age-cutoff-note">20 January 2027</span>).</span></li>
-          <li><span data-icon="check"></span><span><b>Entry:</b> 8 teams, first come, first served. The ₹3,500 registration fee is paid online; the ₹5,000 refundable security deposit is paid in cash at the team meeting.</span></li>
+          <li><span data-icon="check"></span><span><b>Entry:</b> 8 teams, first come, first served. The ₹3,500 registration fee is paid online; the ₹5,000 refundable security deposit is paid in cash on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament.</span></li>
         </ul>
       </div>
       <div class="fcard t20-tba">
@@ -195,6 +195,12 @@
           <div class="t20-resume-btns"><button class="btn btn-primary" type="button" id="resume-go">Continue</button><button class="btn btn-ghost" type="button" id="resume-new">Start a new form</button></div>
         </div>
 
+        <div class="t20-full" id="t20-full" role="status" hidden>
+          <img src="../assets/crest.svg" alt="DPS Varanasi logo" width="44" height="50">
+          <h3>All <span data-cfg="MAX_TEAMS">8</span> slots are full</h3>
+          <p>All <span data-cfg="MAX_TEAMS">8</span> teams for the DPS Varanasi T20 Championship are confirmed, so new registrations are closed. Thank you for your interest!</p>
+          <p class="muted">Questions? Call <a href="tel:+918317079200">83170 79200</a> or <a href="tel:+918948088386">89480 88386</a>.</p>
+        </div>
         <div class="t20-progress" id="progress" aria-hidden="false">
           <div class="t20-progress-top"><span id="progress-label">Step 1 of 3 · 0%</span><span id="progress-name">Team details</span></div>
           <div class="t20-progress-track" role="progressbar" aria-labelledby="progress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
@@ -281,11 +287,11 @@
             <h3 class="t20-q" id="q-declare" tabindex="-1">Two quick confirmations</h3>
             <div class="t20-info t20-info-cash" id="deposit-info">
               <p class="t20-info-title">SECURITY DEPOSIT: ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> (REFUNDABLE)</p>
-              <p>Paid in <b>CASH</b> at the team meeting. It is not paid online.</p>
+              <p>Paid in <b>CASH</b> on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament. It is not paid online.</p>
             </div>
             <fieldset class="field choice" id="f-deposit">
               <legend>15. Security Deposit Confirmation <i>*</i></legend>
-              <label class="t20-agree"><input type="checkbox" id="d-deposit" name="deposit_ack"> <span>We agree to deposit ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> in cash on the day of the team meeting.</span></label>
+              <label class="t20-agree"><input type="checkbox" id="d-deposit" name="deposit_ack"> <span>We agree to deposit ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> in cash on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament.</span></label>
             </fieldset>
             <fieldset class="field choice" id="f-declaration">
               <legend>16. Mandatory Declaration <i>*</i></legend>
@@ -297,7 +303,7 @@
                   <li>All players fulfil the Under-14 age eligibility criteria.</li>
                   <li>We agree to submit valid age-proof documents for all players.</li>
                   <li>We understand that registration is on a first-come, first-served basis.</li>
-                  <li>We agree to deposit the refundable security amount of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> in cash during the team meeting.</li>
+                  <li>We agree to deposit the refundable security amount of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> in cash on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament.</li>
                   <li>We agree to follow all tournament rules and regulations.</li>
                   <li>All information submitted in this form is true and correct.</li>
                 </ol>
@@ -355,7 +361,7 @@
           <p>The T20 desk will check your payment and confirm your place on WhatsApp. Places are given in the order payments are received.</p>
           <div class="t20-cash">
             <span data-icon="wallet"></span>
-            <div><b>Please bring the ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> refundable security deposit in cash</b> to the team meeting. It is not paid online.</div>
+            <div><b>Please bring the ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> refundable security deposit in cash</b> on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament. It is not paid online.</div>
           </div>
           <p class="muted">Questions? Call <a href="tel:+918317079200">83170 79200</a> or <a href="tel:+918948088386">89480 88386</a> and quote your reference.</p>
         </div>
@@ -368,7 +374,7 @@
       <span class="eyebrow">FAQ</span>
       <h2>Quick answers</h2>
       <details><summary>How many teams can play?</summary><p>Only 8 teams. Entry is strictly first come, first served.</p></details>
-      <details><summary>What does it cost?</summary><p>₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> per team, paid online. There is also a refundable security deposit of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span>, paid in cash on the day of the team meeting.</p></details>
+      <details><summary>What does it cost?</summary><p>₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> per team, paid online. There is also a refundable security deposit of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span>, paid in cash on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament.</p></details>
       <details><summary>Who can play?</summary><p>Under-14 boys. Each player must be under 14 on the first match day.</p></details>
       <details><summary>How many players and staff?</summary><p>The registration form asks for the total number of players in the squad (11 to 15). Each squad has one coach and one team manager.</p></details>
       <details><summary>Where is it played?</summary><p>At DPS Varanasi.</p></details>

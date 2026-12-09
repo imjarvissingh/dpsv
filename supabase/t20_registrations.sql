@@ -240,3 +240,37 @@ begin
 end $$;
 revoke execute on function public.t20_funnel(timestamptz) from public, anon;
 grant execute on function public.t20_funnel(timestamptz) to authenticated;
+
+-- ======================================================================================
+-- 9 Dec 2026: a slot counts only once the T20 admin has marked the payment VERIFIED.
+-- Pending, "under verification" (details submitted) and rejected teams do not take a slot.
+-- ======================================================================================
+create or replace function public.t20_slots_taken() returns integer
+language sql stable security definer set search_path = public as $$
+  select count(*)::integer from public.t20_registrations where status <> 'cancelled' and payment_status = 'verified'
+$$;
+revoke execute on function public.t20_slots_taken() from public;
+grant execute on function public.t20_slots_taken() to anon, authenticated;
+
+-- Never let more than 8 teams be verified. A trigger (not a row lock) because T20 admins may only
+-- update the review columns; advisory lock serialises two admins verifying at the same moment.
+create or replace function public.t20_guard_verified_cap() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  if new.payment_status = 'verified' and old.payment_status is distinct from 'verified' and new.status <> 'cancelled' then
+    perform pg_advisory_xact_lock(20270119);
+    select count(*) into n from public.t20_registrations
+     where payment_status = 'verified' and status <> 'cancelled' and id <> new.id;
+    if n >= 8 then raise exception 'All 8 slots are already verified' using errcode = 'P0001'; end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.t20_guard_verified_cap() from public, anon, authenticated;
+drop trigger if exists t20_verified_cap on public.t20_registrations;
+create trigger t20_verified_cap before update on public.t20_registrations
+  for each row execute procedure public.t20_guard_verified_cap();
+
+-- Race at the last slot: don't refuse a registration because slots are full. Teams that register while
+-- others are "under verification" are kept as Payment pending; the admin decides (the 8-verified cap
+-- above still applies). Only the column defaults / RLS keep visitors from setting review fields.

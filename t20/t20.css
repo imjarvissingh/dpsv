@@ -279,3 +279,7 @@
 .t20-formhead b { display: block; font-family: var(--font-display); color: var(--primary-strong); font-size: 15px; line-height: 1.2; }
 .t20-formhead span { font-size: 13px; color: var(--text-muted); }
 .t20-done-logo { display: block; margin: 0 auto 6px; }
+.t20-full { text-align: center; border: 2px solid var(--accent); background: #fff8e6; border-radius: 14px; padding: 22px 18px; margin-bottom: var(--sp-4); }
+.t20-full img { display: block; margin: 0 auto 8px; }
+.t20-full h3 { font-family: var(--font-display); color: var(--primary-strong); font-size: 24px; margin: 0 0 8px; }
+.t20-full p { margin: 0 0 8px; }

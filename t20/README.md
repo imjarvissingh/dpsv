@@ -25,7 +25,7 @@ The registration form follows Rajat sir's Google Form "DPS Varanasi T20 Champion
 
 ## Payments
 
-The registration fee is the only online amount. The refundable Rs 5,000 security deposit is paid in cash at the team meeting; the confirmation screen reminds teams of this.
+The registration fee is the only online amount. The refundable Rs 5,000 security deposit is paid in cash on 19 January 2027, the day before the tournament; the confirmation screen reminds teams of this.
 
 ## Design
 
@@ -56,3 +56,7 @@ A separate dashboard with its own login (not part of the school portal). `noinde
 * **Autosave and resume**: answers are kept on the device and, as a draft, in `t20_drafts` (via `t20_save_draft()`, only the same browser can overwrite its draft). A privacy note on the form says so.
 * **Tracking** (first-party, anonymous session id, no third-party trackers): `t20_events` with page_view, step_1 (saw the form), form_start, step_2, step_3 (registered), pay_click, payment_submitted, completed, plus device type and referrer (no query strings).
 * **Admin**: short usernames are mapped to a Supabase Auth email on `ADMIN_EMAIL_DOMAIN`; credentials are never in the repo. Tabs: Registrations (tiles, table, filters incl. Payment pending, drawer, verify/reject, CSV) and Funnel & drop-offs (unique visitors per stage with % drop, people who left part-way with last step and contact details, WhatsApp follow-up link, drop-offs CSV). Failed sign-ins lock the form for 2, 4, 8 … up to 60 minutes after each 5 failures (per browser; Supabase also rate-limits sign-ins).
+
+## 9 Dec 2026 changes
+* **Security deposit date**: the ₹5,000 refundable deposit is paid in cash on **19 January 2027, the day before the tournament**. The date lives in `t20/config.js` → `DEPOSIT_DATE`.
+* **Slots**: a slot is taken only when the T20 admin marks the payment **verified**. The public tile reads `t20_slots_taken()`, which returns only that count. When 8 are verified, new registrations on the public page are closed with "All 8 slots are full" (teams that already registered keep their payment step). The database blocks verifying a 9th team (`t20_verified_cap` trigger); the admin shows Verified X/8 and "Awaiting verification" and warns when verified + awaiting is more than 8.

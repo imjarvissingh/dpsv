@@ -79,12 +79,13 @@
 
       <div id="panel-reg" role="tabpanel" aria-labelledby="tab-reg">
       <section class="adm-tiles" aria-label="Summary">
-        <div class="adm-tile"><span class="adm-tile-label">Teams registered</span><b><span id="t-reg">0</span><em>/</em><span id="t-max">8</span></b></div>
-        <div class="adm-tile green"><span class="adm-tile-label">Slots left</span><b id="t-left">8</b></div>
-        <div class="adm-tile"><span class="adm-tile-label">Payments submitted</span><b id="t-sub">0</b><small id="t-notpaid"></small></div>
-        <div class="adm-tile green"><span class="adm-tile-label">Verified</span><b id="t-ver">0</b></div>
-        <div class="adm-tile amber"><span class="adm-tile-label">Pending review</span><b id="t-pend">0</b><small id="t-rej"></small></div>
+        <div class="adm-tile green adm-tile-main"><span class="adm-tile-label">Verified · slots taken</span><b><span id="t-ver">0</span><em>/</em><span id="t-ver-max">8</span></b><small id="t-slots-note"></small></div>
+        <div class="adm-tile"><span class="adm-tile-label">Slots left</span><b id="t-left">8</b><small>of <span id="t-max">8</span>, after verified payments</small></div>
+        <div class="adm-tile amber"><span class="adm-tile-label">Awaiting verification</span><b id="t-await">0</b><small>payment details submitted</small></div>
+        <div class="adm-tile"><span class="adm-tile-label">Payment pending</span><b id="t-notpaid">0</b><small>registered, no payment details yet</small></div>
+        <div class="adm-tile"><span class="adm-tile-label">Teams registered</span><b id="t-reg">0</b><small id="t-rej"></small></div>
       </section>
+      <p class="adm-slotbar" id="slot-alert" role="status" hidden></p>
 
       <section class="adm-toolbar" aria-label="Search and filters">
         <div class="adm-search">

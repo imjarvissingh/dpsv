@@ -384,4 +384,18 @@
   if (new URLSearchParams(location.search).get(C.PAYMENT_RETURN_PARAM || "paid") && S.reg && !S.done) {
     show("pay", false); $("#pay-note").textContent = "Welcome back from the payment page. Enter the transaction details below to finish.";
   }
+
+  /* ---------- slots full: close NEW registrations once all MAX_TEAMS are payment-verified ----------
+     Teams that already registered on this device keep the payment step and the success screen. */
+  function applySlots(sl) {
+    if (!sl || sl.verified === null || sl.verified === undefined || C.CLOSE_WHEN_FULL === false) return;
+    var full = sl.left <= 0 && sl.verified >= sl.max;
+    if (!full || S.reg) return;
+    $("#t20-full").hidden = false;
+    form.hidden = true; $("#progress").hidden = true; $("#resume-box").hidden = true;
+    // hero buttons say the slots are full instead of inviting registration
+    Array.prototype.forEach.call(document.querySelectorAll('a[href="#register"].btn'), function (a) { a.textContent = "All " + sl.max + " slots are full"; });
+  }
+  document.addEventListener("t20:slots", function (e) { applySlots(e.detail); });
+  applySlots(window.T20_SLOTS);
 })();

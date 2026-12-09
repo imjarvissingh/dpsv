@@ -158,3 +158,8 @@ body.adm-lock { overflow: hidden; }
 .adm-drop .meta { font-size: 13px; color: var(--text-muted); margin-top: 4px; overflow-wrap: anywhere; }
 .adm-wa { margin-top: 8px; min-height: 40px; display: inline-flex; align-items: center; }
 @media (min-width: 900px) { .adm-drops { grid-template-columns: 1fr 1fr; } }
+.adm-tile-main { outline: 2px solid var(--led-green, #5cf2a5); }
+.adm-tile small { color: #9fb3c8; font-size: 12px; }
+.adm-slotbar { border-radius: 10px; padding: 10px 14px; font-weight: 600; margin: calc(-1 * var(--sp-2)) 0 var(--sp-4); }
+.adm-slotbar.warn { background: #fff4d6; border: 1px solid #e2b93b; color: #6b4e00; }
+.adm-slotbar.full { background: #fdecea; border: 1px solid #d9534f; color: #8a1c13; }
