@@ -64,6 +64,7 @@
         <button type="button" role="tab" id="tab-bk" aria-controls="panel-bk" aria-selected="true">Bookings</button>
         <button type="button" role="tab" id="tab-fun" aria-controls="panel-fun" aria-selected="false" tabindex="-1">Funnel &amp; drop-offs</button>
         <button type="button" role="tab" id="tab-qr" aria-controls="panel-qr" aria-selected="false" tabindex="-1">Payment QR</button>
+        <button type="button" role="tab" id="tab-data" aria-controls="panel-data" aria-selected="false" tabindex="-1">Data &amp; privacy</button>
       </div>
 
       <div id="panel-bk" role="tabpanel" aria-labelledby="tab-bk">
@@ -119,6 +120,33 @@
         <div class="adm-drops" id="drops"></div>
       </div>
 
+      <div id="panel-data" role="tabpanel" aria-labelledby="tab-data" hidden>
+        <h3 class="adm-h3" style="margin-top:0">How long data is kept</h3>
+        <table class="adm-table adm-plain adm-retention">
+          <thead><tr><th scope="col">Data</th><th scope="col">Kept for</th></tr></thead>
+          <tbody>
+            <tr><td>Booking with no payment details</td><td>Deleted 72 hours after booking</td></tr>
+            <tr><td>Rejected booking</td><td>Deleted 30 days after rejection</td></tr>
+            <tr><td>Other bookings (under verification, verified)</td><td>Deleted on 1 May 2027 (90 days after the show)</td></tr>
+            <tr><td>Saved progress (drafts)</td><td>Deleted 30 days after last activity, or when the visitor unticks "save my progress"</td></tr>
+            <tr><td>Page-visit events</td><td>Deleted after 90 days</td></tr>
+          </tbody>
+        </table>
+        <p class="adm-hint">The purge runs automatically every night at 02:30 IST when the database supports scheduled jobs. You can also run it here.</p>
+        <div class="adm-review-actions adm-purge-actions">
+          <button class="btn btn-ghost" type="button" id="purge-dry">Preview purge (deletes nothing)</button>
+          <button class="btn adm-danger" type="button" id="purge-run">Run purge now…</button>
+        </div>
+        <div id="purge-confirm" class="adm-confirm" hidden>
+          <p role="alert">Delete everything that is past its keep-until date, as listed above? This cannot be undone.</p>
+          <div class="adm-review-actions"><button class="btn adm-danger" type="button" id="purge-yes">Yes, run the purge</button><button class="btn btn-ghost" type="button" id="purge-no">Cancel</button></div>
+        </div>
+        <p class="adm-saved" id="purge-out" role="status" aria-live="polite"></p>
+        <h3 class="adm-h3">Erasure requests</h3>
+        <p>To erase one person's data (on their request), open their booking in the Bookings tab and use "Erase this booking". For someone who only started a booking, use "Erase" on their card under Funnel &amp; drop-offs.</p>
+        <p class="adm-hint">Erasing removes the booking, any saved progress and the visit records of that browser. A log keeps only the reference and the time.</p>
+      </div>
+
       <div id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" hidden>
         <div class="adm-qr">
           <img id="adm-qr-img" src="../assets/payment-qr.png" alt="Payment QR code" width="320" height="320">
@@ -157,6 +185,15 @@
         <button class="btn btn-ghost" type="button" id="reset-btn">Reset to pending</button>
       </div>
       <p class="adm-saved" id="review-saved" role="status" aria-live="polite"></p>
+    </div>
+    <div class="adm-review adm-erase">
+      <h4>Erase this booking</h4>
+      <p class="adm-hint">For a privacy erasure request. Permanently deletes this booking, its saved progress and visit records. It cannot be undone, and a verified ticket stops being valid.</p>
+      <button class="btn adm-danger" type="button" id="erase-btn">Erase this booking…</button>
+      <div id="erase-confirm" class="adm-confirm" hidden>
+        <p role="alert" id="erase-q"></p>
+        <div class="adm-review-actions"><button class="btn adm-danger" type="button" id="erase-yes">Yes, erase permanently</button><button class="btn btn-ghost" type="button" id="erase-no">Cancel</button></div>
+      </div>
     </div>
   </div>
 </aside>

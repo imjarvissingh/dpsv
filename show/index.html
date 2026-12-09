@@ -145,6 +145,14 @@
             </div>
             <div class="total" id="total" aria-live="polite"><span id="total-line">Choose a ticket type</span><b id="total-amt">₹0</b></div>
             <p class="hint">One ticket covers both performances. Up to 10 tickets per booking.</p>
+            <fieldset class="consent" id="fs-consent">
+              <legend>Your choices <small lang="hi">आपके विकल्प</small></legend>
+              <label class="check"><input type="checkbox" id="c-save"><span>Save my progress, so I can come back and finish later.
+                <small>Optional. Kept for 30 days, then deleted. <span lang="hi">वैकल्पिक। 30 दिन बाद हटा दिया जाएगा।</span></small></span></label>
+              <label class="check"><input type="checkbox" id="c-follow" disabled><span>If I do not finish, the show desk may WhatsApp or call me to help.
+                <small>Optional. Works only with "save my progress". <span lang="hi">वैकल्पिक।</span></small></span></label>
+              <p class="hint">Leave both empty if you like. You can still book: nothing is saved on our server until you press "Save booking &amp; go to payment".</p>
+            </fieldset>
           </section>
 
           <!-- Step 2 -->
@@ -180,6 +188,11 @@
               <div class="err" id="err-f-class"></div>
             </div>
             <div class="trap" aria-hidden="true"><label for="f-company">Company</label><input id="f-company" name="company" tabindex="-1" autocomplete="off"></div>
+            <div class="field consent-book" id="fs-book">
+              <label class="check"><input type="checkbox" id="c-book" aria-describedby="err-c-book"><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>. I agree that the school keeps these details to issue and check my tickets. <i>*</i>
+                <small lang="hi">मैंने गोपनीयता सूचना पढ़ ली है। टिकट जारी करने और जाँचने के लिए स्कूल मेरी जानकारी रखे, मैं सहमत हूँ।</small></span></label>
+              <div class="err" id="err-c-book" role="alert"></div>
+            </div>
             <div class="mini-sum" id="mini-sum"></div>
           </section>
 
@@ -217,14 +230,14 @@
             <div class="field">
               <label for="f-url">Link to your payment screenshot <i>*</i></label>
               <input id="f-url" type="url" inputmode="url" maxlength="500" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://drive.google.com/…" aria-describedby="h-url">
-              <div class="hint" id="h-url">Upload the screenshot to Google Drive, set sharing to "Anyone with the link", and paste the link here.</div>
+              <div class="hint" id="h-url">Upload the screenshot to Google Drive or Google Photos, set sharing to "Anyone with the link", and paste the link here. Dropbox and Imgur links also work.</div>
               <div class="err" id="err-f-url"></div>
             </div>
           </section>
 
           <div class="alert" id="form-error" role="alert" hidden></div>
-          <p class="privacy" id="privacy">Privacy: what you type is saved as you go, on this device and with the school's show desk, so you can come back and finish. It is used only for this event's tickets and is not shared.
-            <a href="../privacy.html">Privacy notice</a></p>
+          <p class="privacy" id="privacy">Your details are used only for this event's tickets and are not shared. Unpaid bookings are deleted after 72 hours.
+            <a class="plink" href="privacy.html">Privacy notice and how long we keep data</a></p>
           <div class="nav">
             <button class="btn btn-ghost" type="button" id="back-btn" hidden>Back</button>
             <button class="btn btn-primary" type="submit" id="next-btn">Next</button>
@@ -268,7 +281,7 @@
 
 <footer class="ftr">
   <div class="wrap">
-    <span>© <span id="y">2026</span> Delhi Public School, Varanasi · <a href="../privacy.html">Privacy notice</a> · <a href="../terms.html">Terms of use</a></span>
+    <span>© <span id="y">2026</span> Delhi Public School, Varanasi · <a href="privacy.html">Privacy notice</a> · <a href="../terms.html">Terms of use</a></span>
     <a href="../index.html">Back to the school website</a>
   </div>
 </footer>

@@ -99,6 +99,11 @@
 .adm-review textarea { width: 100%; padding: var(--space-2) var(--space-3); border: 2px solid #b9c0d0; border-radius: var(--radius-sm); font: var(--fs-md) var(--font-body); }
 .adm-review-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .adm-review-actions .btn { flex: 1 1 130px; }
+.adm-confirm { margin-top: var(--space-3); padding: var(--space-3); background: #fff4f4; border: 1px solid #e0a0a8; border-radius: var(--radius-sm); }
+.adm-confirm p { margin: 0 0 var(--space-2); font-weight: 600; }
+.adm-erase { margin-bottom: var(--space-5); }
+.adm-purge-actions { margin: var(--space-3) 0; }
+.adm-dup { background: #fde2e4; color: #8f1a28; margin-left: 6px; }
 .adm-danger { background: #fff; color: #8f1a28; border-color: #c45; }
 .adm-danger:hover { background: #fde2e4; }
 .adm-saved { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--color-success); font-weight: 600; min-height: 18px; }
@@ -118,3 +123,21 @@ body.adm-lock { overflow: hidden; }
   .adm-drops { grid-template-columns: 1fr 1fr; }
   .adm-qr { grid-template-columns: 340px 1fr; }
 }
+
+/* ---- 360px safety: long unbroken names must never widen the page; every control is >= 44px ---- */
+.adm-card, .adm-card *, .adm-drop, .adm-drop *, .adm-dl dd, .adm-dl dt, .adm-drawer-head h3, .adm-drawer-sub, .adm-title-row h2, .adm-who { min-width: 0; overflow-wrap: anywhere; }
+.adm-card strong, .adm-drop strong { min-width: 0; overflow-wrap: anywhere; }
+.adm-card .meta { overflow-wrap: anywhere; }
+.adm-card .row1 > strong { flex: 1 1 0; }
+.adm-card .row1 .adm-badge, .adm-drop .row1 .adm-badge { flex: none; }
+.adm-drawer-head > div { min-width: 0; }
+.adm-drawer-body, .adm-drop, .adm-qr > div, .adm-review, .adm-confirm { min-width: 0; overflow-wrap: anywhere; }
+.adm-dl dd a { display: inline-block; min-height: 44px; padding: 11px 0; }
+.adm-table td a { display: inline-block; min-height: 44px; padding: 12px 4px; }
+.adm .btn-sm, .adm-drawer .btn-sm { min-height: 44px; }
+.adm-tabs [role=tab], .adm-toolbar .btn, .adm-review-actions .btn, .adm-wa, .adm-drop .btn { min-height: 44px; }
+.adm-drop-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: 8px; }
+.adm-drop-actions .btn { min-height: 44px; margin-top: 0; }
+.adm-retention td { white-space: normal; max-width: none; }
+.adm-badge { max-width: 100%; }
+.adm-tiles > *, .adm-toolbar > * { min-width: 0; }
