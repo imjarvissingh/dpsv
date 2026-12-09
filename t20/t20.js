@@ -3,14 +3,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var C = window.T20_CONFIG || {};
-  var releaseOpen = C.PUBLIC_REGISTRATION_OPEN === true && /^https:\/\//i.test(C.T20_PAYMENT_URL || "");
-  if (releaseOpen) {
-    var template = $("#t20-registration-template");
-    template.parentNode.insertBefore(template.content.cloneNode(true), template);
-    $("#review-notice").hidden = true;
-    $("#slots-tile").hidden = false;
-    $$('a[href="#register"]').forEach(function (a) { a.textContent = "Register your team"; });
-  }
+  var STORE_KEY = "dpsv_t20_demo_registrations";
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- config-driven text ---------- */
@@ -70,7 +63,7 @@
   // Live mode only: read the real count from the database (public.t20_slots_taken). Falls back to SLOTS_LEFT above.
   (function () {
     var dc = window.DPSV_CONFIG || {};
-    if (!releaseOpen || C.MODE !== "live" || C.SLOTS_FROM_DB === false || !dc.supabaseUrl || !dc.supabaseAnonKey) return;
+    if (C.MODE !== "live" || C.SLOTS_FROM_DB === false || !dc.supabaseUrl || !dc.supabaseAnonKey) return;
     fetch(dc.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/t20_slots_taken", {
       method: "POST", headers: { apikey: dc.supabaseAnonKey, Authorization: "Bearer " + dc.supabaseAnonKey, "Content-Type": "application/json" }, body: "{}"
     }).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
@@ -80,8 +73,7 @@
 
   /* ---------- WhatsApp share (opens the share sheet only; no phone number) ---------- */
   var share = $("#wa-share");
-  if (share && releaseOpen) {
-    share.hidden = false;
+  if (share && !share.hidden) {
     var pageUrl = C.SHARE_URL || (location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href);
     var text = "DPS Varanasi T20 Championship, Under-14 Boys, " + (C.DATES_LABEL || "20\u201322 January 2027") +
       ". Only 8 teams, first come, first served. Register your team: " + pageUrl;
@@ -99,10 +91,5 @@
     reveals.forEach(function (el) { io.observe(el); });
   }
 
-  // The public review draft must not load the data-collecting form.
-  if (releaseOpen) {
-    var registrationScript = document.createElement("script");
-    registrationScript.src = "form.js";
-    document.body.appendChild(registrationScript);
-  }
+  // The registration form lives in form.js.
 })();
