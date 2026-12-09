@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Annual Show 2027 · Tickets · DPS Varanasi</title>
+  <meta name="description" content="DPS Varanasi Annual Show, 31 January 2027, Rudraksh International Convention Centre. Two performances, When the River Calls and Macbeth, in one evening. Book your tickets online.">
+  <meta name="theme-color" content="#0c1a33">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Delhi Public School, Varanasi">
+  <meta property="og:title" content="DPS Varanasi Annual Show · 31 January 2027">
+  <meta property="og:description" content="When the River Calls and Macbeth: two performances, one evening, one ticket. Diamond ₹999, Gold ₹599, Silver ₹399.">
+  <meta property="og:url" content="https://dps-varanasi-orcin.vercel.app/show/">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="show.css">
+</head>
+<body>
+<a class="skip" href="#book">Skip to booking</a>
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="#top" aria-label="DPS Varanasi Annual Show, top of page">
+      <!-- LOGO SWAP POINT: every logo on this page and on /show/admin/ is assets/logo.svg (placeholder crest for now) -->
+      <img src="assets/logo.svg" alt="" width="40" height="45">
+      <span><strong>DPS Varanasi</strong><small>Annual Show 2027</small></span>
+    </a>
+    <a class="btn btn-gold btn-sm" href="#book">Book tickets</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ============ HERO: curtain + spotlight ============ -->
+  <section class="hero" aria-labelledby="h-title">
+    <div class="curtain curtain-l" aria-hidden="true"></div>
+    <div class="curtain curtain-r" aria-hidden="true"></div>
+    <div class="spot" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <p class="eyebrow">Delhi Public School, Varanasi presents</p>
+      <h1 id="h-title">Annual Show <span>2027</span></h1>
+      <p class="hero-sub">Two performances. One evening. <b>One ticket.</b></p>
+      <p class="hi" lang="hi">दो प्रस्तुतियाँ, एक शाम, एक टिकट।</p>
+      <ul class="facts" aria-label="Show details">
+        <li><b>31 January 2027</b><small>One evening, two performances</small></li>
+        <li><b>Gates open 5:00 PM</b><small>Shows at 5:30 and 6:30</small></li>
+        <li><b>Rudraksh International Convention Centre</b><small>Varanasi</small></li>
+      </ul>
+      <p class="moved">Moved from 27 December.</p>
+      <a class="btn btn-gold btn-lg" href="#book">Book your tickets</a>
+    </div>
+  </section>
+
+  <!-- ============ PROGRAMME ============ -->
+  <section class="sec" aria-labelledby="h-prog">
+    <div class="wrap">
+      <h2 id="h-prog">The evening</h2>
+      <ol class="timeline">
+        <li><time>5:00 PM</time><div><b>Gates open</b><span>Take your seats in good time.</span></div></li>
+        <li><time>5:30 PM</time><div><b>When the River Calls</b><span>First performance</span></div></li>
+        <li><time>6:30 PM</time><div><b>Macbeth</b><span>Second performance</span></div></li>
+      </ol>
+      <p class="one-ticket"><b>One ticket covers both performances.</b> <span class="hi" lang="hi">एक टिकट में दोनों प्रस्तुतियाँ।</span></p>
+    </div>
+  </section>
+
+  <!-- ============ PLAY 1 ============ -->
+  <section class="sec play play-a" id="river" aria-labelledby="h-river">
+    <div class="wrap play-grid">
+      <figure class="poster">
+        <!-- POSTER SLOT 1 (placeholder). Swap via POSTER_RIVER_SRC in config.js. Size is reserved: no layout shift. -->
+        <img id="poster-river" src="assets/poster-river.svg" alt="Poster for When the River Calls" width="400" height="560" loading="lazy" decoding="async">
+        <figcaption id="cap-river" class="poster-cap">Poster to be added</figcaption>
+      </figure>
+      <div class="play-copy">
+        <p class="eyebrow">First performance · 5:30 PM</p>
+        <h2 id="h-river">When the River Calls</h2>
+        <dl class="credits">
+          <div><dt>Written and conceptualised by</dt><dd>Chandrani Roy Ma'am</dd></div>
+          <div><dt>Directed by</dt><dd>Gunjan Shukla</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PLAY 2 ============ -->
+  <section class="sec play play-b" id="macbeth" aria-labelledby="h-macbeth">
+    <div class="wrap play-grid">
+      <figure class="poster">
+        <!-- POSTER SLOT 2 (placeholder). Swap via POSTER_MACBETH_SRC in config.js. -->
+        <img id="poster-macbeth" src="assets/poster-macbeth.svg" alt="Poster for Macbeth" width="400" height="560" loading="lazy" decoding="async">
+        <figcaption id="cap-macbeth" class="poster-cap">Poster to be added</figcaption>
+      </figure>
+      <div class="play-copy">
+        <p class="eyebrow">Second performance · 6:30 PM</p>
+        <h2 id="h-macbeth">Macbeth</h2>
+        <p class="based">Based on William Shakespeare's <i>Macbeth</i>.</p>
+        <dl class="credits">
+          <div><dt>Written and directed by</dt><dd>Gunjan Shukla</dd></div>
+          <div><dt>Assistant director</dt><dd>Satyam Mishra</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BOOKING ============ -->
+  <section class="sec book" id="book" aria-labelledby="h-book">
+    <div class="wrap book-wrap">
+      <h2 id="h-book">Book your tickets</h2>
+      <p class="hi book-hi" lang="hi">टिकट बुक करें: तीन आसान चरण।</p>
+
+      <div class="card" id="card">
+        <div id="resume-box" class="resume" role="status" hidden>
+          <p id="resume-text"></p>
+          <div class="resume-actions">
+            <a class="btn btn-gold" id="resume-pay" href="#" target="_blank" rel="noopener" hidden>Pay now</a>
+            <button class="btn btn-ghost" type="button" id="resume-go" hidden>Enter payment details</button>
+            <button class="btn btn-link" type="button" id="resume-new">Start a new booking</button>
+          </div>
+        </div>
+
+        <form id="form" novalidate autocomplete="off">
+          <div class="progress" aria-hidden="false">
+            <div class="progress-top"><span id="progress-label">Step 1 of 3</span><span id="progress-name">Tickets</span></div>
+            <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Booking progress" id="bar"><i id="bar-fill"></i></div>
+          </div>
+          <p class="sr" id="step-status" role="status" aria-live="polite"></p>
+
+          <!-- Step 1 -->
+          <section class="screen" data-screen="tickets" aria-labelledby="q-tickets">
+            <h3 id="q-tickets" tabindex="-1">Choose your tickets <small lang="hi">टिकट चुनें</small></h3>
+            <fieldset class="tiers" id="fs-tier">
+              <legend class="sr">Ticket type</legend>
+              <label class="tier tier-diamond"><input type="radio" name="tier" value="diamond"><span class="tier-in"><b>Diamond</b><em>₹999</em><small>per ticket</small></span></label>
+              <label class="tier tier-gold"><input type="radio" name="tier" value="gold"><span class="tier-in"><b>Gold</b><em>₹599</em><small>per ticket</small></span></label>
+              <label class="tier tier-silver"><input type="radio" name="tier" value="silver"><span class="tier-in"><b>Silver</b><em>₹399</em><small>per ticket</small></span></label>
+              <div class="err" id="err-tier" role="alert"></div>
+            </fieldset>
+            <div class="qty-row">
+              <span id="qty-label">How many tickets?</span>
+              <div class="qty" role="group" aria-labelledby="qty-label">
+                <button type="button" class="qty-btn" id="qty-minus" aria-label="One ticket fewer">−</button>
+                <output id="qty-out" aria-live="polite">1</output>
+                <button type="button" class="qty-btn" id="qty-plus" aria-label="One ticket more">+</button>
+              </div>
+            </div>
+            <div class="total" id="total" aria-live="polite"><span id="total-line">Choose a ticket type</span><b id="total-amt">₹0</b></div>
+            <p class="hint">One ticket covers both performances. Up to 10 tickets per booking.</p>
+          </section>
+
+          <!-- Step 2 -->
+          <section class="screen" data-screen="details" aria-labelledby="q-details" hidden>
+            <h3 id="q-details" tabindex="-1">Your details <small lang="hi">आपकी जानकारी</small></h3>
+            <div class="field">
+              <label for="f-name">Full name <i>*</i></label>
+              <input id="f-name" name="name" maxlength="100" autocomplete="name" required>
+              <div class="err" id="err-f-name"></div>
+            </div>
+            <div class="field">
+              <label for="f-phone">Mobile number (WhatsApp) <i>*</i></label>
+              <input id="f-phone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="98765 43210" aria-describedby="h-phone" required>
+              <div class="hint" id="h-phone">10 digits. You can type +91 or 0 first; we will tidy it.</div>
+              <div class="err" id="err-f-phone"></div>
+            </div>
+            <div class="field">
+              <label for="f-email">Email <small>(optional)</small></label>
+              <input id="f-email" name="email" type="email" inputmode="email" maxlength="200" autocomplete="email" autocapitalize="none" spellcheck="false">
+              <div class="err" id="err-f-email"></div>
+            </div>
+            <fieldset class="field" id="fs-parent">
+              <legend>Are you a parent of a DPS student? <i>*</i> <small lang="hi">क्या आप DPS के विद्यार्थी के अभिभावक हैं?</small></legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="parent" value="yes"><span>Yes</span></label>
+                <label class="chip"><input type="radio" name="parent" value="no"><span>No</span></label>
+              </div>
+              <div class="err" id="err-parent" role="alert"></div>
+            </fieldset>
+            <div class="field" id="class-field" hidden>
+              <label for="f-class">Your child's class <i>*</i></label>
+              <input id="f-class" name="class" maxlength="30" placeholder="e.g. VII-B" autocomplete="off">
+              <div class="err" id="err-f-class"></div>
+            </div>
+            <div class="trap" aria-hidden="true"><label for="f-company">Company</label><input id="f-company" name="company" tabindex="-1" autocomplete="off"></div>
+            <div class="mini-sum" id="mini-sum"></div>
+          </section>
+
+          <!-- Step 3 -->
+          <section class="screen" data-screen="pay" aria-labelledby="q-pay" hidden>
+            <h3 id="q-pay" tabindex="-1">Pay, then tell us <small lang="hi">भुगतान करें</small></h3>
+            <div class="ticket-sum" id="pay-sum"></div>
+            <p class="pending-pill"><span class="dot"></span> Payment pending: your seats are not confirmed until you pay and submit the details below.</p>
+
+            <div class="pay-grid">
+              <div class="pay-now">
+                <a class="btn btn-gold btn-lg btn-block" id="pay-btn" href="#" target="_blank" rel="noopener">Pay <span id="pay-amt">₹0</span> now</a>
+                <p class="hint">Opens the school's secure Jodo payment page in a new tab. Keep this page open, then come back and fill in the details below.</p>
+                <p class="hi" lang="hi">भुगतान के बाद यहाँ लौटकर UTR नंबर भरें।</p>
+              </div>
+              <div class="qr-box">
+                <!-- QR SLOT: src comes from SHOW_CONFIG.PAYMENT_QR_SRC (default assets/payment-qr.png). Swap that one file for the official QR. -->
+                <img id="qr-img" src="assets/payment-qr.png" alt="QR code for the school's Jodo payment page" width="220" height="220" decoding="async">
+                <p><b>Or scan to pay</b><br><span>Scan with your phone camera or any UPI app. Pay the exact total shown above.</span></p>
+              </div>
+            </div>
+
+            <h4 class="after">After you pay <small lang="hi">भुगतान के बाद</small></h4>
+            <div class="field">
+              <label for="f-utr">Transaction ID / UTR <i>*</i></label>
+              <input id="f-utr" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-describedby="h-utr">
+              <div class="hint" id="h-utr">Find it on your payment receipt (usually 12 digits; letters are fine too).</div>
+              <div class="err" id="err-f-utr"></div>
+            </div>
+            <div class="field">
+              <label for="f-date">Payment date <i>*</i></label>
+              <input id="f-date" type="date">
+              <div class="err" id="err-f-date"></div>
+            </div>
+            <div class="field">
+              <label for="f-url">Link to your payment screenshot <i>*</i></label>
+              <input id="f-url" type="url" inputmode="url" maxlength="500" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://drive.google.com/…" aria-describedby="h-url">
+              <div class="hint" id="h-url">Upload the screenshot to Google Drive, set sharing to "Anyone with the link", and paste the link here.</div>
+              <div class="err" id="err-f-url"></div>
+            </div>
+          </section>
+
+          <div class="alert" id="form-error" role="alert" hidden></div>
+          <p class="privacy" id="privacy">Privacy: what you type is saved as you go, on this device and with the school's show desk, so you can come back and finish. It is used only for this event's tickets and is not shared.
+            <a href="../privacy.html">Privacy notice</a></p>
+          <div class="nav">
+            <button class="btn btn-ghost" type="button" id="back-btn" hidden>Back</button>
+            <button class="btn btn-primary" type="submit" id="next-btn">Next</button>
+          </div>
+        </form>
+
+        <!-- Confirmation card (only after payment details are submitted) -->
+        <div id="done" class="done" tabindex="-1" hidden>
+          <div class="ticket" id="ticket" aria-labelledby="done-h">
+            <div class="ticket-head">
+              <img src="assets/logo.svg" alt="" width="36" height="40">
+              <div><small>Delhi Public School, Varanasi</small><b>Annual Show 2027</b></div>
+            </div>
+            <div class="ticket-status" id="done-status"><span class="tick" aria-hidden="true">✓</span><h3 id="done-h">Payment received, under verification</h3></div>
+            <p class="ticket-ref">Reference <b id="done-ref"></b></p>
+            <dl class="ticket-dl" id="done-dl"></dl>
+            <p class="ticket-note" id="done-note">We will check your payment and confirm on WhatsApp. Please keep this card: take a screenshot and show it at the gate along with your reference.</p>
+            <p class="hi" lang="hi">कृपया इस कार्ड का स्क्रीनशॉट रख लें।</p>
+          </div>
+          <div class="done-actions">
+            <button type="button" class="btn btn-ghost" id="done-new">Make another booking</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-info">
+    <div class="wrap info">
+      <h2 id="h-info">Good to know</h2>
+      <ul>
+        <li><b>Date:</b> 31 January 2027. Gates open at 5:00 PM.</li>
+        <li><b>Venue:</b> Rudraksh International Convention Centre, Varanasi.</li>
+        <li><b>Tickets:</b> Diamond ₹999 · Gold ₹599 · Silver ₹399. One ticket covers both performances.</li>
+        <li><b>Payment:</b> online through the school's Jodo page. Your booking is confirmed once the school has checked your payment.</li>
+        <li id="help-li" hidden><b>Help:</b> <a id="help-a" href="#"></a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <span>© <span id="y">2026</span> Delhi Public School, Varanasi · <a href="../privacy.html">Privacy notice</a> · <a href="../terms.html">Terms of use</a></span>
+    <a href="../index.html">Back to the school website</a>
+  </div>
+</footer>
+
+<script src="../js/config.js"></script>
+<script src="config.js"></script>
+<script src="show.js"></script>
+</body>
+</html>

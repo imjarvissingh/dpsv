@@ -1,0 +1,95 @@
+/* Copied as plain CSS from the dps-website repo (src/styles/tokens.css) so the static /show/ page matches the DPS theme.
+   STILL PROVISIONAL: official DPS brand guidelines are pending. When they arrive, update the values in dps-website's
+   tokens.css and re-copy this file. show.css uses only these tokens (plus a few shades derived from them). */
+/* ==========================================================================
+   DPS DESIGN TOKENS  (PROVISIONAL)
+   --------------------------------------------------------------------------
+   STATUS: PENDING OFFICIAL DPS BRAND GUIDELINES.
+   Colours and fonts below are stand-ins chosen only for contrast and layout
+   testing. Once DPS supplies the palette, fonts and logo files, change the
+   values in THIS file only; components use the tokens, never raw values.
+   Tracked in PLACEHOLDERS.md (items P-01 and P-02).
+   ========================================================================== */
+:root {
+  /* --- Colour: brand (PROVISIONAL) --- */
+  --color-primary-900: #0c1a33;
+  --color-primary-700: #14284b;   /* main brand stand-in (navy) */
+  --color-primary-600: #1d3a6e;
+  --color-primary-100: #e4eaf5;
+  --color-accent-600: #b88a24;
+  --color-accent-500: #e0b04a;    /* accent stand-in (gold) */
+  --color-accent-100: #fbf1d9;
+
+  /* --- Colour: neutrals and surfaces --- */
+  --color-ink: #1b1f2a;
+  --color-ink-soft: #4a5163;
+  --color-line: #dfe2ea;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f6f4ee;
+  --color-surface-dark: var(--color-primary-700);
+
+  /* --- Colour: feedback --- */
+  --color-success: #1d7a46;
+  --color-danger: #b3261e;
+  --color-focus: #2f6fed;
+
+  /* --- Colour: placeholder marker (not a brand colour; keep visible) --- */
+  --color-placeholder-bg: #fff6e0;
+  --color-placeholder-line: #d9a21b;
+  --color-placeholder-ink: #6b4e00;
+
+  /* --- Type (PROVISIONAL: system fonts, no external font downloads) --- */
+  --font-heading: Georgia, "Times New Roman", "Noto Serif", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", Arial, sans-serif;
+
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: clamp(1.625rem, 1.2rem + 1.8vw, 2.25rem);
+  --fs-2xl: clamp(2rem, 1.3rem + 3vw, 3.25rem);
+  --lh-tight: 1.2;
+  --lh-body: 1.6;
+  --fw-regular: 400;
+  --fw-medium: 600;
+  --fw-bold: 700;
+
+  /* --- Spacing (4px base) --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --section-pad: clamp(2.5rem, 2rem + 3vw, 5rem);
+
+  /* --- Layout --- */
+  --container: 1200px;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+  --header-h: 64px;
+  --topbar-h: 36px;
+  --bottombar-h: 60px;
+  --bp-nav: 64rem; /* 1024px: desktop nav and top bar appear from here */
+
+  /* --- Shape and depth --- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 3px rgba(12, 26, 51, 0.12);
+  --shadow-md: 0 6px 20px rgba(12, 26, 51, 0.12);
+  --shadow-lg: 0 16px 40px rgba(12, 26, 51, 0.18);
+
+  /* --- Motion --- */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+
+  /* --- Z layers --- */
+  --z-header: 50;
+  --z-bottombar: 60;
+  --z-float: 65;
+  --z-drawer: 80;
+}
