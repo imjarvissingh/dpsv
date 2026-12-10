@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DPS Varanasi T20 Championship · Under-14 Boys</title>
-  <meta name="description" content="DPS Varanasi T20 Championship: a three-day Under-14 boys' T-20 cricket tournament, 20–22 January 2027. Under-14 boys, limited to eight teams. Team registration form.">
+  <meta name="description" content="DPS Varanasi T20 Championship: a three-day Under-14 boys' T-20 cricket tournament, 20–22 January 2027. Under-14 boys, up to 11 teams. Register by 25 December 2026.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#004b2d">
   <link rel="icon" href="dps-varanasi-official-logo.png" type="image/png">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Delhi Public School, Varanasi">
   <meta property="og:title" content="DPS Varanasi T20 Championship · Under-14 Boys · 20–22 January 2027">
-  <meta property="og:description" content="Only 8 teams, first come, first served. Registration fee ₹3,500 per team. Team registration form.">
+  <meta property="og:description" content="Up to 11 teams. Register by 25 December 2026. Registration fee ₹3,500 per team. Team registration form.">
   <meta property="og:url" content="https://dps-varanasi-orcin.vercel.app/t20/">
   <meta property="og:image" content="https://dps-varanasi-orcin.vercel.app/t20/og-t20.png">
   <meta property="og:image:width" content="1200">
@@ -73,12 +73,12 @@
         </ul>
         <div class="hero-actions">
           <a class="btn btn-accent" href="#register">Register your team</a>
-          <a class="btn btn-outline-light" href="dps-varanasi-t20-brochure.pdf" target="_blank" rel="noopener" aria-describedby="brochure-guidance">Tournament brochure (PDF)</a>
+          <a class="btn btn-brochure" href="dps-varanasi-t20-brochure.pdf" target="_blank" rel="noopener" aria-describedby="brochure-guidance">Tournament brochure (PDF)</a>
           <a class="btn btn-outline-light wa-btn" id="wa-share" hidden target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7a10.2 10.2 0 0 0 4 3.5c1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2z"/></svg>
             Share on WhatsApp</a>
         </div>
-        <p id="brochure-guidance">The brochure and registration page list different team and squad limits. Please check with the school if unsure. The school will share player-document instructions separately.</p>
+        <p id="brochure-guidance">Registration closes on 25 December 2026. Each squad must have exactly 15 players.</p>
       </div>
 
       <div class="scoreboard" id="scoreboard" aria-label="Tournament countdown and slots">
@@ -96,11 +96,11 @@
           </div>
         </div>
         <p class="sb-live" id="sb-live" hidden></p>
-        <div class="sb-slots" id="slots-tile">
+        <div class="sb-slots" id="slots-tile" hidden>
           <span class="sb-label">Slots left</span>
           <b><span id="slots-left">8</span><em>/</em><span id="slots-max">8</span></b>
         </div>
-        <p class="sb-fcfs">Only <span data-cfg="MAX_TEAMS">8</span> teams · strictly first come, first served</p>
+        <p class="sb-fcfs">Tournament cap: 11 teams · slots confirmed after payment verification</p>
       </div>
     </div>
   </section>
@@ -113,7 +113,7 @@
         <article class="fcard"><span class="ic"><span data-icon="calendar"></span></span><h3>Dates</h3><p class="t20-big" data-cfg="DATES_LABEL">20–22 January 2027</p><p>Three days of matches. Under-14 Boys.</p></article>
         <article class="fcard"><span class="ic"><span data-icon="wallet"></span></span><h3>Registration fee</h3><p class="t20-big">₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> per team</p><p>The only amount paid online.</p></article>
         <article class="fcard"><span class="ic"><span data-icon="wallet"></span></span><h3>Security deposit</h3><p class="t20-big">₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span> · refundable</p><p>Paid in <b>cash</b> on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament. Not paid online.</p></article>
-        <article class="fcard"><span class="ic"><span data-icon="shield"></span></span><h3>Limited entry</h3><p class="t20-big">Only <span data-cfg="MAX_TEAMS">8</span> teams</p><p>Strictly first come, first served.</p></article>
+        <article class="fcard"><span class="ic"><span data-icon="shield"></span></span><h3>Limited entry</h3><p class="t20-big">Up to 11 teams</p><p>Slots are confirmed by the school after payment verification.</p></article>
         <article class="fcard"><span class="ic"><span data-icon="pin"></span></span><h3>Venue</h3><p class="t20-big" data-cfg="VENUE">DPS Varanasi</p><p>Chandauli–Mohansarai Bypass Road, Varanasi.</p></article>
         <article class="fcard"><span class="ic"><span data-icon="user"></span></span><h3>Organiser</h3><p class="t20-big">Mr. Rajat Singh</p><p>HOD Sports, DPS Varanasi.</p></article>
       </div>
@@ -130,7 +130,7 @@
           <li><span data-icon="check"></span><span><b>Knockout fixtures:</b> match play is based on direct elimination rules.</span></li>
           <li><span data-icon="check"></span><span><b>One coach and manager</b> per squad: the coaching staff and coordinator supporting the team.</span></li>
           <li><span data-icon="check"></span><span><b>Age:</b> every player must be under 14 on the first match day (<span id="age-cutoff-note">20 January 2027</span>).</span></li>
-          <li><span data-icon="check"></span><span><b>Entry:</b> 8 teams, first come, first served. The ₹3,500 registration fee is paid online; the ₹5,000 refundable security deposit is paid in cash on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament.</span></li>
+          <li><span data-icon="check"></span><span><b>Entry:</b> Up to 11 teams, first come, first served. Register by 25 December 2026. The ₹3,500 registration fee is paid online; the ₹5,000 refundable security deposit is paid in cash on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament.</span></li>
         </ul>
       </div>
       <div class="fcard t20-tba">
@@ -140,9 +140,9 @@
           <div><dt>Match format</dt><dd>Overs, ball and playing conditions</dd></div>
           <div><dt>Team meeting</dt><dd>Date, time and place</dd></div>
           <div><dt>Prizes</dt><dd>To be announced</dd></div>
-          <div><dt>Last date to register</dt><dd id="last-date">To be announced</dd></div>
+          <div><dt>Last date to register</dt><dd id="last-date">25 December 2026</dd></div>
         </dl>
-        <a class="btn btn-ghost" id="brochure-btn" href="dps-varanasi-t20-brochure.pdf" target="_blank" rel="noopener">Open brochure (PDF)</a>
+        <a class="btn btn-brochure" id="brochure-btn" href="dps-varanasi-t20-brochure.pdf" target="_blank" rel="noopener">Open brochure (PDF)</a>
       </div>
     </div>
   </section>
@@ -150,27 +150,8 @@
   <section class="section t20-bracket-sec" id="bracket">
     <div class="container reveal">
       <span class="eyebrow">The road to the trophy</span>
-      <h2>8-team knockout</h2>
-      <p class="lead">Quarter-finals, semi-finals and the final. Direct elimination: lose and you're out. Team names appear once entries close.</p>
-      <div class="bracket-wrap" tabindex="0" role="region" aria-label="Knockout bracket, scroll sideways on small screens">
-        <div class="bracket">
-          <div class="bcol"><h3>Quarter-finals</h3>
-            <div class="bmatch"><span class="bteam"><em>1</em>TBD</span><span class="bteam"><em>8</em>TBD</span></div>
-            <div class="bmatch"><span class="bteam"><em>4</em>TBD</span><span class="bteam"><em>5</em>TBD</span></div>
-            <div class="bmatch"><span class="bteam"><em>2</em>TBD</span><span class="bteam"><em>7</em>TBD</span></div>
-            <div class="bmatch"><span class="bteam"><em>3</em>TBD</span><span class="bteam"><em>6</em>TBD</span></div>
-          </div>
-          <div class="bcol"><h3>Semi-finals</h3>
-            <div class="bmatch"><span class="bteam">TBD</span><span class="bteam">TBD</span></div>
-            <div class="bmatch"><span class="bteam">TBD</span><span class="bteam">TBD</span></div>
-          </div>
-          <div class="bcol bfinal"><h3>Final</h3>
-            <div class="bmatch"><span class="bteam">TBD</span><span class="bteam">TBD</span></div>
-            <div class="trophy" aria-hidden="true"><svg viewBox="0 0 64 64" width="56" height="56"><path d="M20 8h24v14a12 12 0 0 1-24 0z" fill="#d4a72c"/><path d="M20 12h-8a8 8 0 0 0 8 12M44 12h8a8 8 0 0 1-8 12" fill="none" stroke="#d4a72c" stroke-width="3"/><path d="M28 34h8v10h-8z" fill="#d4a72c"/><path d="M20 44h24v6H20z" fill="#b8860b"/><path d="M16 50h32v4H16z" fill="#8a6508"/></svg></div>
-            <p class="champ">Champion<span>TBD</span></p>
-          </div>
-        </div>
-      </div>
+      <h2>Knockout format</h2>
+      <p class="lead">Fixtures and team pairings will be announced by the school.</p>
     </div>
   </section>
 
@@ -179,7 +160,7 @@
       <div class="t20-register-intro">
         <span class="eyebrow">Team registration</span>
         <h2>DPS Varanasi T20 Championship –<br>Team Registration Form</h2>
-        <p class="lead" id="form-intro-tournament">Under-14 Boys · 20–22 January 2027 · Only 8 teams, strictly first come, first served · Registration fee ₹3,500 per team.</p>
+        <p class="lead" id="form-intro-tournament">Under-14 Boys · 20–22 January 2027 · Register by 25 December 2026 · Registration fee ₹3,500 per team.</p>
         <p class="lead"><b>Please fill in all details carefully. Incomplete forms may not be considered.</b></p>
         <ol class="steps">
           <li><div><b>Step 1: Team details</b><span>School, principal, coach and team manager. About 2 minutes.</span></div></li>
@@ -260,6 +241,7 @@
           <!-- ===== STEP 1 · screen 3: manager & squad ===== -->
           <section class="t20-screen" data-screen="team" data-step="1" aria-labelledby="q-team" hidden>
             <h3 class="t20-q" id="q-team" tabindex="-1">Team manager and squad</h3>
+            <p class="hint">After registration, the school will share instructions for Aadhaar and other player documents in a WhatsApp group for registered schools. Do not upload player documents here.</p>
             <div class="field">
               <label for="f-manager">8. Team Manager Name <i>*</i></label>
               <input id="f-manager" maxlength="100" autocomplete="off" required>
@@ -276,11 +258,7 @@
             <fieldset class="field choice" id="fs-squad">
               <legend>11. Total Number of Players in Squad <i>*</i></legend>
               <div class="chips">
-                <label class="chip"><input type="radio" name="squad_size" value="11"> <span>11</span></label>
-                <label class="chip"><input type="radio" name="squad_size" value="12"> <span>12</span></label>
-                <label class="chip"><input type="radio" name="squad_size" value="13"> <span>13</span></label>
-                <label class="chip"><input type="radio" name="squad_size" value="14"> <span>14</span></label>
-                <label class="chip"><input type="radio" name="squad_size" value="15"> <span>15</span></label>
+                <label class="chip"><input type="radio" name="squad_size" value="15"> <span>Confirm 15 players</span></label>
               </div>
             </fieldset>
           </section>
@@ -376,10 +354,11 @@
     <div class="container t20-faq">
       <span class="eyebrow">FAQ</span>
       <h2>Quick answers</h2>
-      <details><summary>How many teams can play?</summary><p>Only 8 teams. Entry is strictly first come, first served.</p></details>
+      <details><summary>How many teams can play?</summary><p>The tournament cap is 11 teams. The school confirms places after payment verification.</p></details>
       <details><summary>What does it cost?</summary><p>₹<span data-cfg-num="REGISTRATION_FEE">3,500</span> per team, paid online. There is also a refundable security deposit of ₹<span data-cfg-num="SECURITY_DEPOSIT">5,000</span>, paid in cash on <span data-cfg="DEPOSIT_DATE">19 January 2027</span>, the day before the tournament.</p></details>
       <details><summary>Who can play?</summary><p>Under-14 boys. Each player must be under 14 on the first match day.</p></details>
-      <details><summary>How many players and staff?</summary><p>The registration form asks for the total number of players in the squad (11 to 15). Each squad has one coach and one team manager.</p></details>
+      <details><summary>How many players and staff?</summary><p>Exactly 15 players per squad, with one coach and one team manager.</p></details>
+      <details><summary>When are player documents needed?</summary><p>After registration, the school will share instructions for Aadhaar and other player documents in a WhatsApp group for registered schools. Do not upload player documents here.</p></details>
       <details><summary>Where is it played?</summary><p>At DPS Varanasi.</p></details>
       <details><summary>I submitted the form. Is my place confirmed?</summary><p>No. A reference number or uploaded payment proof does not confirm a slot. The school will confirm your place after verifying your payment.</p></details>
       <details><summary>What is the format of the matches?</summary><p>Fixtures are knockout (direct elimination). Overs and playing conditions will be announced by the school.</p></details>

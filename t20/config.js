@@ -43,7 +43,7 @@ window.T20_CONFIG = {
 
   /* When the cash security deposit is paid. Change here if the school moves the date. */
   DEPOSIT_DATE: "19 January 2027",
-  LAST_DATE: "",            /* registration deadline, e.g. "10 January 2027". Empty shows "to be announced" */
+  LAST_DATE: "25 December 2026",            /* registration deadline, e.g. "10 January 2027". Empty shows "to be announced" */
 
   /* Scoreboard countdown target: first match day, midnight India time. */
   TOURNAMENT_START: "2027-01-20T00:00:00+05:30",

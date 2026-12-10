@@ -76,7 +76,7 @@
   if (share && !share.hidden) {
     var pageUrl = C.SHARE_URL || (location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href);
     var text = "DPS Varanasi T20 Championship, Under-14 Boys, " + (C.DATES_LABEL || "20\u201322 January 2027") +
-      ". Only 8 teams, first come, first served. Register your team: " + pageUrl;
+      ". Up to 11 teams. Register by " + (C.LAST_DATE || "25 December 2026") + ": " + pageUrl;
     share.href = "https://wa.me/?text=" + encodeURIComponent(text);
   }
 

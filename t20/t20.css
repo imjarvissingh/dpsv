@@ -303,10 +303,19 @@
 .t20-review-notice { padding: clamp(1.25rem, 4vw, 2.25rem); border: 1px solid #b9d6c6; border-left: 5px solid #008041; border-radius: 0.75rem; background: #f1f8f3; }
 .t20-review-notice p { max-width: 68ch; }
 
-/* Keep both entry links comfortably tappable without touching the form. */
-@media (max-width: 480px) {
-  .t20 .t20-hero-grid { grid-template-columns: minmax(0, 1fr); }
-  .t20 .t20-hero-grid > * { min-width: 0; }
-  .t20 .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 22rem); }
-  .t20 .hero-actions > a:not([hidden]) { width: 100%; min-height: 44px; justify-content: center; white-space: normal; box-sizing: border-box; }
+/* Brochure must read as a button on both the dark hero and the light rules panel. */
+.t20 a.btn.btn-brochure {
+  background: #fff7df;
+  color: #124b34;
+  border: 2px solid #e5bf64;
+  font-weight: 700;
+  min-height: 44px;
+}
+.t20 a.btn.btn-brochure:hover {
+  background: #ffe3a1;
+  color: #092d20;
+}
+.t20 a.btn.btn-brochure:focus-visible {
+  outline: 3px solid #b36b00;
+  outline-offset: 3px;
 }

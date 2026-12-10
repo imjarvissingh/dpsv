@@ -133,8 +133,8 @@
       if (!checkInput(i, show)) { ok = false; first = first || i; }
     });
     if (name === "team") {
-      var sq = !!checked("squad_size"), age = !!checked("age_category");
-      if (show) { markGroup($("#fs-squad"), sq ? "" : "Please choose the squad size."); markGroup($("#fs-age"), age ? "" : "Please choose the age category."); }
+      var sq = checked("squad_size") === "15", age = !!checked("age_category");
+      if (show) { markGroup($("#fs-squad"), sq ? "" : "Please confirm that your squad has exactly 15 players."); markGroup($("#fs-age"), age ? "" : "Please choose the age category."); }
       if (!sq || !age) { ok = false; first = first || $("input[name=squad_size]"); }
     }
     if (name === "declare") {
@@ -157,7 +157,8 @@
   }
   function fillData(d) {
     Object.keys(FIELDS).forEach(function (k) { if (d[k] !== undefined && $(FIELDS[k])) $(FIELDS[k]).value = d[k]; });
-    if (d.squad_size) { var r = $("input[name=squad_size][value='" + d.squad_size + "']"); if (r) r.checked = true; }
+    var squad = $("input[name=squad_size][value='15']");
+    if (squad) squad.checked = String(d.squad_size || "") === "15";
     if (d.same_as_coach) { $("#same-as-coach").checked = true; syncSame(); }
   }
 

@@ -60,3 +60,14 @@ A separate dashboard with its own login (not part of the school portal). `noinde
 ## 9 Dec 2026 changes
 * **Security deposit date**: the ₹5,000 refundable deposit is paid in cash on **19 January 2027, the day before the tournament**. The date lives in `t20/config.js` → `DEPOSIT_DATE`.
 * **Slots**: a slot is taken only when the T20 admin marks the payment **verified**. The public tile reads `t20_slots_taken()`, which returns only that count. When 8 are verified, new registrations on the public page are closed with "All 8 slots are full" (teams that already registered keep their payment step). The database blocks verifying a 9th team (`t20_verified_cap` trigger); the admin shows Verified X/8 and "Awaiting verification" and warns when verified + awaiting is more than 8.
+
+## 10 Dec: confirmed tournament rules
+
+The public page and brochure list an 11-team tournament cap, exactly 15 players per new squad,
+a 25 December 2026 deadline, and document instructions after registration. The deadline is displayed,
+not an automatic cutoff. The verified-slots tile is hidden pending the live capacity update.
+The live admin and payment-verification guard retain the existing limit until the school DB migration.
+
+Apply and verify `supabase/t20-migrations/20261210_tournament_rules.sql` in the tournament project
+before raising `MAX_TEAMS` to 11 and restoring the public tile. Leave online payment disabled
+until the school approves circulation and confirms a Jodo checkout appropriate for visiting teams.
