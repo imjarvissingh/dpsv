@@ -22,8 +22,8 @@ window.SHOW_CONFIG = {
      Overwrite the placeholder files, or point *_SRC at the real files (jpg/png/webp/svg).
      Keep roughly a 5:7 portrait shape (e.g. 1000 x 1400 px); the slot crops to fit without moving the page.
      Set *_IS_PLACEHOLDER to false once the real poster is in; that hides the "poster to be added" caption. */
-  POSTER_RIVER_SRC: "assets/poster-river.svg",
-  POSTER_RIVER_IS_PLACEHOLDER: true,
+  POSTER_RIVER_SRC: "assets/poster-river-when-the-river-calls.webp",
+  POSTER_RIVER_IS_PLACEHOLDER: false,
   POSTER_MACBETH_SRC: "assets/poster-macbeth.jpg",
   POSTER_MACBETH_IS_PLACEHOLDER: false,
 
