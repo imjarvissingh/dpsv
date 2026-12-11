@@ -152,16 +152,32 @@
 
   /* ---------- tickets ---------- */
   function amount() { var t = checked("tier"); return t ? TIERS[t] * qty : 0; }
+  function seatNav(){
+    if(!assigned||!picker)return;
+    var c=S.data.seats||[],t=checked("tier"), n=c.length;
+    $("#seat-nav-summary").hidden=current!=="tickets";
+    $("#booking-nav").classList.toggle("seat-nav",current==="tickets");
+    $("#seat-nav-total").textContent=n?(n+" of "+qty+" seats · "+inr(n*(TIERS[t]||0))):"Select seats to continue";
+    $("#seat-nav-codes").textContent=n?c.join(", "):"Choose a section";
+    if(current==="tickets")$("#next-btn").disabled=busy||!picker.valid();
+  }
+  function showZoneCounts(inv){
+    Object.keys(TIERS).forEach(function(t){
+      var el=$("#avail-"+t), n=Array.isArray(inv)?inv.filter(function(s){return s.tier===t&&s.state==="available";}).length:null;
+      el.textContent=n===null?"":n===0?"Sold out":n+" available";
+    });
+  }
   function renderTotal() {
     var t = checked("tier");
     $("#qty-out").textContent = qty;
     $("#qty-minus").disabled = qty <= 1; $("#qty-plus").disabled = qty >= MAXQ;
     $("#total-line").textContent = t ? qty + " × " + TIER_NAME[t] + " (" + inr(TIERS[t]) + " each)" : "Choose a ticket type";
     $("#total-amt").textContent = inr(amount());
+    if(assigned){$("#total").hidden=true;seatNav();}
   }
   $("#qty-minus").addEventListener("click", function () { if (qty > 1) { qty--; renderTotal(); if(picker)picker.sync(); onChange(); } });
   $("#qty-plus").addEventListener("click", function () { if (qty < MAXQ) { qty++; renderTotal(); onChange(); } });
-  $$("input[name=tier]").forEach(function (i) { i.addEventListener("change", function () { $("#err-tier").textContent = ""; $("#seat-form-error").textContent=""; renderTotal(); if(picker)picker.sync(); onChange(); }); });
+  $$("input[name=tier]").forEach(function (i) { i.addEventListener("change", function () { $("#err-tier").textContent = ""; $("#seat-form-error").textContent=""; renderTotal(); if(picker){picker.sync();$("#numbered-seats").scrollIntoView({block:"nearest",behavior:reduceMotion?"auto":"smooth"});} onChange(); }); });
   function syncClass() { var y = checked("parent") === "yes"; $("#class-field").hidden = !y; }
   $$("input[name=parent]").forEach(function (i) { i.addEventListener("change", function () { syncClass(); $("#err-parent").textContent = ""; $("#fs-parent").classList.remove("invalid"); onChange(); }); });
 
@@ -247,13 +263,13 @@
     n.disabled = b; bk.disabled = b; if (label) n.textContent = label;
     form.setAttribute("aria-busy", b ? "true" : "false");
   }
-  function nextLabel(name) { return name === "tickets" ? "Next: your details" : name === "details" ? "Save booking & go to payment" : "Submit payment details"; }
+  function nextLabel(name) { return name === "tickets" ? (assigned?"Continue":"Next: your details") : name === "details" ? "Save booking & go to payment" : "Submit payment details"; }
   function show(name, focus) {
     current = name; S.screen = name; persist();
     $$(".screen").forEach(function (s) { s.hidden = s.getAttribute("data-screen") !== name; });
     $("#back-btn").hidden = name === "tickets" || name === "pay";
     setBusy(false, nextLabel(name));
-    setProgress(name);
+    setProgress(name);seatNav();
     $("#form-error").hidden = true;
     var h = $(".screen[data-screen='" + name + "'] h3");
     $("#step-status").textContent = "Step " + (SCREENS.indexOf(name) + 1) + " of 3: " + NAMES[name];
@@ -419,9 +435,22 @@
   $("#done-new").addEventListener("click", reset);
   $("#resume-go").addEventListener("click", function () { $("#resume-box").hidden = true; show("pay", true); });
 
+  function loadSeatInventory(){
+    // The default API response stops at 1,000 rows. Read this hall's full layout.
+    return Promise.all([0,500,1000].map(function(offset){
+      return api("/rest/v1/rpc/show_availability?order=row_order.asc,seat_number.desc&limit=500&offset="+offset,{}).then(function(r){
+        if(!r.ok)throw Error("unavailable");return r.json();
+      }).then(function(rows){if(!Array.isArray(rows))throw Error("unavailable");return rows;});
+    })).then(function(parts){
+      var seats=parts.flat();
+      if(seats.length!==1188||new Set(seats.map(function(s){return s.code;})).size!==1188)throw Error("incomplete_inventory");
+      return seats;
+    });
+  }
+
   /* ---------- start: restore ---------- */
   var d0 = S.data;
-  if(assigned && live){$("#numbered-seats").hidden=false;picker=window.mountShowSeatPicker($("#numbered-seats"),function(){return api("/rest/v1/rpc/show_availability",{}).then(function(r){if(!r.ok)throw Error("unavailable");return r.json();});},function(){return checked("tier");},function(){return qty;},S.data.seats||[],function(seats){S.data.seats=seats;persist();});picker.reload();}
+  if(assigned && live){$("#numbered-seats").hidden=false;picker=window.mountShowSeatPicker($("#numbered-seats"),loadSeatInventory,function(){return checked("tier");},function(){return qty;},S.data.seats||[],function(seats){S.data.seats=seats;persist();seatNav();},showZoneCounts);picker.reload();}
   if (S.done && S.reg) {
     fill(d0); showDone();
     if (live) bookingState(S.reg.ref, S.reg.token).then(function (s) { var j = s.j; if (s.ok && j && (j.payment_status === "verified" || j.payment_status === "rejected")) showDone(j.payment_status); });
@@ -448,5 +477,6 @@
       $("#resume-new").textContent = "Start over";
     } else show("tickets", false);
   }
-  setProgress(S.done ? "done" : current);
+  setProgress(S.done ? "done" : current);seatNav();
+  if(assigned&&!S.done&&current==="tickets")$("#next-btn").textContent="Continue";
 })();

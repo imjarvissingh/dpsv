@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://dps-varanasi-orcin.vercel.app/show/">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="show.css">
-  <link rel="stylesheet" href="seat-picker.css">
+  <link rel="stylesheet" href="seat-picker.css?v=hall1">
 </head>
 <body>
 <a class="skip" href="#book">Skip to booking</a>
@@ -131,11 +131,15 @@
           <section class="screen" data-screen="tickets" aria-labelledby="q-tickets">
             <h3 id="q-tickets" tabindex="-1">Choose your tickets <small lang="hi">टिकट चुनें</small></h3>
             <p class="hint">Tickets can also be booked at the venue on show day, subject to seat availability.</p>
-            <fieldset class="tiers" id="fs-tier">
-              <legend class="sr">Ticket type</legend>
-              <label class="tier tier-diamond"><input type="radio" name="tier" value="diamond"><span class="tier-in"><b>Diamond</b><em>₹999</em><small>per ticket</small></span></label>
-              <label class="tier tier-gold"><input type="radio" name="tier" value="gold"><span class="tier-in"><b>Gold</b><em>₹599</em><small>per ticket</small></span></label>
-              <label class="tier tier-silver"><input type="radio" name="tier" value="silver"><span class="tier-in"><b>Silver</b><em>₹399</em><small>per ticket</small></span></label>
+            <fieldset class="tiers hall-plan" id="fs-tier">
+              <legend class="hall-title" id="hall-title">Auditorium overview</legend>
+              <p class="hint hall-help">Tap a price section to open its numbered seats.</p>
+              <div class="hall-stage" aria-label="Stage at the front">STAGE</div>
+              <div class="hall-guest"><strong>Row A</strong><span>Guests only</span></div>
+              <label class="tier hall-zone tier-diamond"><input type="radio" name="tier" value="diamond"><span class="tier-in"><strong>Diamond</strong><b>₹999</b><small>Rows B–E</small><small class="zone-status" id="avail-diamond"></small></span></label>
+              <label class="tier hall-zone tier-gold"><input type="radio" name="tier" value="gold"><span class="tier-in"><strong>Gold</strong><b>₹599</b><small>Rows F–J</small><small class="zone-status" id="avail-gold"></small></span></label>
+              <div class="hall-aisle" aria-hidden="true">CROSS AISLE</div>
+              <label class="tier hall-zone tier-silver"><input type="radio" name="tier" value="silver"><span class="tier-in"><strong>Silver</strong><b>₹399</b><small>Rows K–AE</small><small class="zone-status" id="avail-silver"></small></span></label>
               <div class="err" id="err-tier" role="alert"></div>
             </fieldset>
             <div class="qty-row">
@@ -243,7 +247,8 @@
           <div class="alert" id="form-error" role="alert" hidden></div>
           <p class="privacy" id="privacy">Your details are used only for this event's tickets and are not shared. Unpaid bookings that haven’t opened checkout are deleted after 72 hours. If checkout was opened, the school checks payment status before releasing the seats.
             <a class="plink" href="privacy.html">Privacy notice and how long we keep data</a></p>
-          <div class="nav">
+          <div class="nav" id="booking-nav">
+            <div class="seat-nav-summary" id="seat-nav-summary" hidden aria-live="polite" aria-atomic="true"><b id="seat-nav-total">Select seats to continue</b><span id="seat-nav-codes"></span></div>
             <button class="btn btn-ghost" type="button" id="back-btn" hidden>Back</button>
             <button class="btn btn-primary" type="submit" id="next-btn">Next</button>
           </div>
@@ -293,8 +298,8 @@
 </footer>
 
 <script src="backend-config.js"></script>
-<script src="seat-picker.js"></script>
+<script src="seat-picker.js?v=hall1"></script>
 <script src="config.js"></script>
-<script src="show.js"></script>
+<script src="show.js?v=hall1"></script>
 </body>
 </html>
