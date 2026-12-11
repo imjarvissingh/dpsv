@@ -13,7 +13,7 @@
   <meta property="og:description" content="When the River Calls and Macbeth: two performances, one evening, one ticket. Diamond ₹999, Gold ₹599, Silver ₹399.">
   <meta property="og:url" content="https://dps-varanasi-orcin.vercel.app/show/">
   <link rel="stylesheet" href="tokens.css">
-  <link rel="stylesheet" href="show.css">
+  <link rel="stylesheet" href="show.css?v=programme2">
   <link rel="stylesheet" href="seat-picker.css?v=hall1">
 </head>
 <body>
@@ -55,8 +55,8 @@
       <h2 id="h-prog">The evening</h2>
       <ol class="timeline">
         <li><time>5:00 PM</time><div><b>Gates open</b><span>Take your seats in good time.</span></div></li>
-        <li><time>5:30 PM</time><div><b>When the River Calls</b><span>First performance</span></div></li>
-        <li><time>6:30 PM</time><div><b>Macbeth</b><span>Second performance</span></div></li>
+        <li><time>5:30 PM</time><div><b>When the River Calls</b><span>First performance · 40 minutes</span></div></li>
+        <li><time>6:30 PM</time><div><b>Macbeth</b><span>Second performance · 70 minutes</span></div></li>
       </ol>
       <p class="one-ticket"><b>One ticket covers both performances.</b> <span class="hi" lang="hi">एक टिकट में दोनों प्रस्तुतियाँ।</span></p>
     </div>
@@ -67,11 +67,11 @@
     <div class="wrap play-grid">
       <figure class="poster">
         <!-- River poster supplied for the Annual Show. -->
-        <img id="poster-river" src="assets/poster-river-when-the-river-calls.webp" alt="Poster for When the River Calls" width="1078" height="1459" loading="lazy" decoding="async">
+        <img id="poster-river" src="assets/annual-show-river-dec11.webp" alt="Poster for When the River Calls" width="1024" height="1536" loading="lazy" decoding="async">
         <figcaption id="cap-river" class="poster-cap" hidden>When the River Calls</figcaption>
       </figure>
       <div class="play-copy">
-        <p class="eyebrow">First performance · 5:30 PM</p>
+        <p class="eyebrow">First performance · 5:30 PM · 40 minutes</p>
         <h2 id="h-river">When the River Calls</h2>
         <dl class="credits">
           <div><dt>Written and conceptualised by</dt><dd>Chandrani Roy Ma'am</dd></div>
@@ -85,15 +85,11 @@
   <section class="sec play play-b" id="macbeth" aria-labelledby="h-macbeth">
     <div class="wrap play-grid">
       <figure class="poster">
-        <!-- POSTER SLOT 2 (placeholder). Swap via POSTER_MACBETH_SRC in config.js. -->
-        <picture>
-          <source srcset="assets/poster-macbeth.webp" type="image/webp">
-          <img id="poster-macbeth" src="assets/poster-macbeth.jpg" alt="Poster for Macbeth" width="1014" height="1420" loading="lazy" decoding="async">
-        </picture>
-        <figcaption id="cap-macbeth" class="poster-cap">Poster to be added</figcaption>
+        <img id="poster-macbeth" src="assets/annual-show-macbeth-dec11.webp" alt="Poster for Macbeth" width="1024" height="1535" loading="lazy" decoding="async">
+        <figcaption id="cap-macbeth" class="poster-cap" hidden>Macbeth</figcaption>
       </figure>
       <div class="play-copy">
-        <p class="eyebrow">Second performance · 6:30 PM</p>
+        <p class="eyebrow">Second performance · 6:30 PM · 70 minutes</p>
         <h2 id="h-macbeth">Macbeth</h2>
         <p class="based">Based on William Shakespeare's <i>Macbeth</i>.</p>
         <dl class="credits">
@@ -196,7 +192,6 @@
               <input id="f-class" name="class" maxlength="30" placeholder="e.g. VII-B" autocomplete="off">
               <div class="err" id="err-f-class"></div>
             </div>
-            <div class="trap" aria-hidden="true"><label for="f-company">Company</label><input id="f-company" name="company" tabindex="-1" autocomplete="off"></div>
             <div class="field consent-book" id="fs-book">
               <label class="check"><input type="checkbox" id="c-book" aria-describedby="err-c-book"><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>. I agree that the school keeps these details to issue and check my tickets. <i>*</i>
                 <small lang="hi">मैंने गोपनीयता सूचना पढ़ ली है। टिकट जारी करने और जाँचने के लिए स्कूल मेरी जानकारी रखे, मैं सहमत हूँ।</small></span></label>
@@ -288,6 +283,35 @@
       </ul>
     </div>
   </section>
+  <section class="sec" id="faq" aria-labelledby="h-faq">
+    <div class="wrap show-faq">
+      <h2 id="h-faq">Frequently Asked Questions</h2>
+      <details>
+        <summary>Is there any break in between?</summary>
+        <p>Yes, there is a 15-minute break between both plays.</p>
+      </details>
+      <details>
+        <summary>Do I have to pay extra for both tickets?</summary>
+        <p>No, both plays are included in a single ticket.</p>
+      </details>
+      <details>
+        <summary>Can I buy a ticket for just one play?</summary>
+        <p>No, both plays are included in one ticket.</p>
+      </details>
+      <details>
+        <summary>Can I get tickets on the spot?</summary>
+        <p>It depends on the availability of seats.</p>
+      </details>
+      <details>
+        <summary>Can I bring food and drinks?</summary>
+        <p>Food and drinks, including water, are strictly prohibited inside the auditorium.</p>
+      </details>
+      <details>
+        <summary>Is there any food stall available?</summary>
+        <p>Yes, food stalls will be available outside.</p>
+      </details>
+    </div>
+  </section>
 </main>
 
 <footer class="ftr">
@@ -299,7 +323,7 @@
 
 <script src="backend-config.js"></script>
 <script src="seat-picker.js?v=hall1"></script>
-<script src="config.js"></script>
-<script src="show.js?v=hall1"></script>
+<script src="config.js?v=programme2"></script>
+<script src="show.js?v=checkout2"></script>
 </body>
 </html>

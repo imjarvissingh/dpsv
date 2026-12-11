@@ -262,3 +262,11 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: var(--lh-tight);
   .hdr-in { gap: 8px; }
   .hdr .btn-sm { padding-inline: 10px; }
 }
+
+/* Preserve the full supplied artwork and keep FAQ controls easy to tap. */
+#poster-river, #poster-macbeth { aspect-ratio: auto; height: auto; object-fit: contain; }
+.show-faq { max-width: 50rem; }
+.show-faq details { border-bottom: 1px solid rgb(31 74 52 / 23%); }
+.show-faq summary { min-height: 48px; padding: .85rem .25rem; cursor: pointer; font-weight: 650; }
+.show-faq details p { padding: 0 .25rem; margin: 0 0 1rem; }
+.show-faq summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

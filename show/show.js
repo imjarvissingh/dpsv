@@ -65,7 +65,12 @@
   function api(path, body, extra) {
     var h = { apikey: D.supabaseAnonKey, Authorization: "Bearer " + D.supabaseAnonKey, "Content-Type": "application/json" };
     Object.keys(extra || {}).forEach(function (k) { h[k] = extra[k]; });
-    return fetch(base + path, { method: "POST", headers: h, body: JSON.stringify(body), keepalive: true });
+    // Keep only analytics alive on navigation; a save must return a result in this tab.
+    var opts={method:"POST",headers:h,body:JSON.stringify(body)};
+    if(path==="/rest/v1/show_events")opts.keepalive=true;
+    var timer,controller=typeof AbortController==="function"?new AbortController():null;
+    if(controller&&path!=="/rest/v1/show_events"){opts.signal=controller.signal;timer=setTimeout(function(){controller.abort();},18000);}
+    return fetch(base+path,opts).finally(function(){if(timer)clearTimeout(timer);});
   }
 
   /* ---------- state (kept on this device so a refresh or a later visit resumes) ---------- */
@@ -380,24 +385,33 @@
   }
 
   /* ---------- navigation ---------- */
-  function fail(msg) { var e = $("#form-error"); e.textContent = msg; e.hidden = false; e.scrollIntoView({ block: "nearest" }); }
+  function fail(msg, keepFieldVisible) { var e = $("#form-error"); e.textContent = msg; e.hidden = false; if(!keepFieldVisible)e.scrollIntoView({ block: "nearest" }); }
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (busy) return;
     var name = current;
-    if (!validScreen(name, true)) { if(name==="details"&&assigned&&picker&&!picker.valid()){show("tickets",true);$("#seat-form-error").textContent="Check the available seats and pick "+qty+" before continuing.";}fail("Please fix the highlighted fields."); return; }
+    if (!validScreen(name, true)) {
+      if(name==="details"&&assigned&&picker&&!picker.valid()){
+        show("tickets",true);$("#seat-form-error").textContent="Check the available seats and pick "+qty+" before continuing.";
+        fail("Please check your seat selection.",true);return;
+      }
+      var screen=$(".screen[data-screen='"+name+"']");
+      var errors=$(".err",screen).map(function(n){return n.textContent.trim();}).filter(Boolean);
+      fail(errors[0]||"Please check the highlighted details.",true);return;
+    }
     $("#form-error").hidden = true; S.data = collect(); persist();
     if (name === "tickets") { show("details", true); return; }
     if (name === "details") {
-      if ($("#f-company").value) return;   // honeypot
       setBusy(true, "Saving…");
-      (S.reg ? Promise.resolve(S.reg) : saveBooking()).then(openCheckout).then(function () { setBusy(false); show("pay", true); }).catch(function (e) {
+      Promise.resolve().then(function(){ return S.reg||saveBooking(); }).then(openCheckout).then(function () { setBusy(false); show("pay", true); }).catch(function (e) {
         setBusy(false, nextLabel("details"));
         var m = (e && e.message) || "";
         if(assigned&&/seats_unavailable|seat_hold_expired|select_the_number_of_seats/i.test(m)){S.reg=null;S.pending=null;picker.clear();picker.reload();show("tickets",true);fail("Some seats are no longer available. Nothing was charged. Please pick new seats.");}
         else if (m === "too_many_bookings_for_phone") fail("There have already been several bookings with this mobile number in the last hour. Please finish the payment for your earlier booking, or try again after an hour. Need more tickets? One booking can have up to 10.");
         else if (m === "busy_try_later") fail("The booking page is very busy right now. Nothing was charged. Please wait a minute and try again.");
-        else fail("We could not save your booking just now. Nothing was charged. Please check your connection and try again.");
+        else if (e && e.name==="AbortError") fail("The connection is taking too long. No payment was taken. Tap Save again to resume the same booking.");
+        else if (S.reg) fail("Your booking is saved. Payment hasn’t started. Tap Save again to open Jodo payment instructions.");
+        else fail("We couldn’t confirm the booking yet. No payment was taken. Check your connection and tap Save again.");
       });
       return;
     }
