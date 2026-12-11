@@ -9,6 +9,7 @@
   <link rel="icon" href="../assets/dps-varanasi-official-logo.png" type="image/png">
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="../show.css">
+  <link rel="stylesheet" href="../seat-picker.css">
   <link rel="stylesheet" href="admin.css">
 </head>
 <body class="adm">
@@ -32,10 +33,10 @@
     <form class="adm-login-card" id="login-form" novalidate aria-labelledby="login-title">
       <img class="show-school-logo" src="../assets/dps-varanasi-official-logo.png" alt="Delhi Public School, Varanasi" width="1251" height="317">
       <h1 id="login-title">Admin sign in</h1>
-      <p class="adm-login-note">Sign in with your show admin username and password.</p>
+      <p class="adm-login-note">Sign in with your school email and password.</p>
       <div class="adm-field">
-        <label for="login-user">Username</label>
-        <input id="login-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <label for="login-user">School email</label>
+        <input id="login-user" type="email" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
       </div>
       <div class="adm-field">
         <label for="login-pass">Password</label>
@@ -60,6 +61,7 @@
         <p class="adm-who" id="who"></p>
       </div>
 
+      <section id="box-office" class="numbered-seat-section" hidden><h3>Venue sales</h3><p class="hint">Use the same seats as online booking. Record a sale only after the buyer pays at the venue.</p><form id="venue-sale-form" class="box-office-fields"><label for="venue-tier">Ticket tier<select id="venue-tier"><option value="diamond">Diamond</option><option value="gold">Gold</option><option value="silver">Silver</option></select></label><label for="venue-codes">Seat numbers<input id="venue-codes" placeholder="Example: B20, B21" maxlength="55" required></label><button class="btn btn-primary" type="submit">Record collected payment</button></form><p id="venue-sale-result" role="status" aria-live="polite"></p></section>
       <div class="adm-tabs" role="tablist" aria-label="Dashboard sections">
         <button type="button" role="tab" id="tab-bk" aria-controls="panel-bk" aria-selected="true">Bookings</button>
         <button type="button" role="tab" id="tab-fun" aria-controls="panel-fun" aria-selected="false" tabindex="-1">Funnel &amp; drop-offs</button>
@@ -182,6 +184,7 @@
       <div class="adm-review-actions">
         <button class="btn btn-primary" type="button" id="verify-btn">Mark verified</button>
         <button class="btn adm-danger" type="button" id="reject-btn">Reject</button>
+        <button class="btn btn-ghost" type="button" id="release-hold-btn" hidden>Release unpaid hold</button>
         <button class="btn btn-ghost" type="button" id="reset-btn">Reset to pending</button>
       </div>
       <p class="adm-saved" id="review-saved" role="status" aria-live="polite"></p>
@@ -198,7 +201,7 @@
   </div>
 </aside>
 
-<script src="../../js/config.js"></script>
+<script src="../backend-config.js"></script>
 <script src="../config.js"></script>
 <script src="admin-config.js"></script>
 <script src="admin.js"></script>

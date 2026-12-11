@@ -63,3 +63,12 @@ if (url || key) {
 }
 if (!existsSync(`${OUT}/index.html`)) throw new Error("build failed: no index.html");
 console.log("Built " + OUT + "/");
+
+// Annual Show uses its own database; never repoint the portal or T20.
+const showUrl=(process.env.SHOW_SUPABASE_URL||"").trim().replace(/\/$/,"");
+const showKey=(process.env.SHOW_SUPABASE_ANON_KEY||"").trim();
+if (showUrl || showKey) {
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(showUrl) || !showKey || isSecretKey(showKey)) throw new Error("Show backend requires a Supabase URL and a publishable or anon key.");
+  if (showUrl===url) throw new Error("The Annual Show cannot point at the portal database.");
+  await writeFile(OUT+"/show/backend-config.js", "window.SHOW_BACKEND = "+JSON.stringify({supabaseUrl:showUrl,supabaseAnonKey:showKey,seats:true})+";\n");
+}

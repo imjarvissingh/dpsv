@@ -5,10 +5,11 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var C = window.SHOW_CONFIG || {};
-  var D = window.DPSV_CONFIG || {};
+  var D = window.SHOW_BACKEND || {};
   var live = C.MODE === "live" && !!(D.supabaseUrl && D.supabaseAnonKey);
   var base = (D.supabaseUrl || "").replace(/\/$/, "");
-  var STATE_KEY = "show_booking_v1";
+  var assigned = D.seats === true;
+  var STATE_KEY = "show_booking_jarvis_v1:" + base;
   var DEMO_KEY = "dpsv_show_demo_bookings";
   var TIERS = C.TIERS || { diamond: 999, gold: 599, silver: 399 };
   var TIER_NAME = { diamond: "Diamond", gold: "Gold", silver: "Silver" };
@@ -74,7 +75,7 @@
   function persist() { try { localStorage.setItem(STATE_KEY, JSON.stringify(S)); } catch (e) {} }
 
   var form = $("#form");
-  var current = "tickets";
+  var current = "tickets", picker=null;
 
   /* ---------- tracking + draft autosave ---------- */
   function track(name) {
@@ -131,7 +132,7 @@
     if (d.parent) { var p = $("input[name=parent][value='" + d.parent + "']"); if (p) p.checked = true; }
     $("#c-book").checked = d.cbook === "1";
     $("#c-save").checked = !!S.consent.save; $("#c-follow").checked = !!(S.consent.save && S.consent.follow); $("#c-follow").disabled = !S.consent.save;
-    syncClass(); renderTotal();
+    syncClass(); renderTotal(); if(picker)picker.sync();
   }
   function onChange() { $("#form-error").hidden = true; S.data = collect(); persist(); if (!S.ev.form_start) track("form_start"); saveDraft(false); }
 
@@ -158,9 +159,9 @@
     $("#total-line").textContent = t ? qty + " × " + TIER_NAME[t] + " (" + inr(TIERS[t]) + " each)" : "Choose a ticket type";
     $("#total-amt").textContent = inr(amount());
   }
-  $("#qty-minus").addEventListener("click", function () { if (qty > 1) { qty--; renderTotal(); onChange(); } });
+  $("#qty-minus").addEventListener("click", function () { if (qty > 1) { qty--; renderTotal(); if(picker)picker.sync(); onChange(); } });
   $("#qty-plus").addEventListener("click", function () { if (qty < MAXQ) { qty++; renderTotal(); onChange(); } });
-  $$("input[name=tier]").forEach(function (i) { i.addEventListener("change", function () { $("#err-tier").textContent = ""; renderTotal(); onChange(); }); });
+  $$("input[name=tier]").forEach(function (i) { i.addEventListener("change", function () { $("#err-tier").textContent = ""; $("#seat-form-error").textContent=""; renderTotal(); if(picker)picker.sync(); onChange(); }); });
   function syncClass() { var y = checked("parent") === "yes"; $("#class-field").hidden = !y; }
   $$("input[name=parent]").forEach(function (i) { i.addEventListener("change", function () { syncClass(); $("#err-parent").textContent = ""; $("#fs-parent").classList.remove("invalid"); onChange(); }); });
 
@@ -208,6 +209,10 @@
     if (name === "tickets") {
       if (!checked("tier")) { ok = false; first = $("input[name=tier]"); if (show) $("#err-tier").textContent = "Please choose Diamond, Gold or Silver."; }
     }
+    if ((name === "tickets" || name === "details") && assigned && (!picker || !picker.valid())) {
+      ok=false; first=first||$("#numbered-seats select");
+      if(show)$("#seat-form-error").textContent="Select exactly "+qty+" available seat"+(qty===1?"":"s")+" before continuing.";
+    }
     if (name === "details") {
       ["f-name", "f-phone", "f-email", "f-class"].forEach(function (id) { if (!$("#" + id).closest("[hidden]") && !check(id, show)) { ok = false; first = first || $("#" + id); } });
       if (!checked("parent")) { ok = false; first = first || $("input[name=parent]"); if (show) { $("#err-parent").textContent = "Please choose Yes or No."; $("#fs-parent").classList.add("invalid"); } }
@@ -228,7 +233,7 @@
   }
   function summaryRows() {
     var b = S.reg || { tier: checked("tier"), quantity: qty, amount: amount() };
-    return [["Tickets", b.quantity + " × " + TIER_NAME[b.tier]]].concat(S.reg ? [["Reference", S.reg.ref], ["Status", "Payment pending"]] : []);
+    return [["Tickets", b.quantity + " × " + TIER_NAME[b.tier]]].concat(assigned && (b.seat_codes||S.data.seats)?.length ? [["Seats",(b.seat_codes||S.data.seats).join(", ")]] : []).concat(S.reg ? [["Reference", S.reg.ref], ["Status", "Payment pending"]] : []);
   }
   function setProgress(name) {
     var i = SCREENS.indexOf(name);
@@ -252,7 +257,7 @@
     $("#form-error").hidden = true;
     var h = $(".screen[data-screen='" + name + "'] h3");
     $("#step-status").textContent = "Step " + (SCREENS.indexOf(name) + 1) + " of 3: " + NAMES[name];
-    if (name === "details") { track("step_2"); var d = collect(); sumRows($("#mini-sum"), [["Tickets", d.quantity + " × " + TIER_NAME[d.tier]], ["Total", inr(amount())]]); }
+    if (name === "details") { track("step_2"); var d = collect(); sumRows($("#mini-sum"), summaryRows().concat([["Total", inr(amount())]])); }
     if (name === "pay") { track("step_3"); renderPay(); var dt = $("#f-date"); dt.max = today(); dt.min = "2026-11-01"; if (!dt.value) dt.value = today(); }
     if (focus) {
       $("#card").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
@@ -270,8 +275,9 @@
   var REFCH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   function newRef() { var r = new Uint8Array(6), s = ""; crypto.getRandomValues(r); for (var i = 0; i < 6; i++) s += REFCH[r[i] % REFCH.length]; return "SHW-" + s; }
   function bookingPayload(p, hash, d) {
-    return { ref: p.ref, tier: d.tier, quantity: +d.quantity, amount: TIERS[d.tier] * +d.quantity, buyer_name: d.name, buyer_phone: cleanPhone(d.phone),
+    var body = { ref: p.ref, tier: d.tier, quantity: +d.quantity, amount: TIERS[d.tier] * +d.quantity, buyer_name: d.name, buyer_phone: cleanPhone(d.phone),
       buyer_email: d.email || null, is_dps_parent: d.parent === "yes", student_class: d.parent === "yes" ? d.cls : null, client_token_hash: hash, session_id: S.sid, consent_at: new Date().toISOString() };
+    if(assigned)body.seat_codes=(d.seats||[]).slice();return body;
   }
   /* resolves {ok:false} when we could not ask (offline), {ok:true, j:null} when the booking no longer exists, {ok:true, j:{...}} otherwise */
   function bookingState(ref, token) {
@@ -282,6 +288,7 @@
   function errCode(t) { try { var j = JSON.parse(t); return String(j.message || ""); } catch (e) { return String(t || ""); } }
   /* an unpaid booking is released by the school after 72 hours: start again with the details still filled in */
   function expireBooking() {
+    if(assigned){S.reg=null;S.pending=null;S.done=false;S.screen="tickets";picker.clear();picker.reload();persist();show("tickets",true);fail("That seat hold is no longer active. Choose seats again, or contact the school if you already paid.");return;}
     var old = S.reg; S.reg = null; S.pending = null; S.done = false; S.screen = "details"; persist();
     show("details", false);
     var rb = $("#resume-box"); rb.hidden = false; $("#resume-pay").hidden = true; $("#resume-go").hidden = true;
@@ -294,7 +301,8 @@
     var P = S.pending;
     return sha256hex(P.token).then(function (hash) {
       var body = bookingPayload(P, hash, d);
-      function done() { S.reg = { ref: P.ref, token: P.token, tier: body.tier, quantity: body.quantity, amount: body.amount, name: body.buyer_name }; S.pending = null; persist(); return S.reg; }
+      function done() { S.reg = { ref: P.ref, token: P.token, tier: body.tier, quantity: body.quantity, amount: body.amount, name: body.buyer_name, seat_codes: body.seat_codes }; S.pending = null; persist(); return S.reg; }
+      if (!live && C.MODE==="live")throw Error("booking_offline");
       if (!live) {
         var all = []; try { all = JSON.parse(localStorage.getItem(DEMO_KEY) || "[]"); } catch (e) {}
         if (!all.some(function (x) { return x.ref === body.ref; })) { var c = Object.assign({}, body); delete c.client_token_hash; delete c.session_id; c.payment_status = "pending"; c.created_at = new Date().toISOString(); all.push(c); localStorage.setItem(DEMO_KEY, JSON.stringify(all)); }
@@ -318,6 +326,10 @@
   }
 
   /* ---------- submit payment details ---------- */
+  function openCheckout() {
+    if(!assigned)return Promise.resolve();
+    return api("/rest/v1/rpc/show_open_checkout",{p_ref:S.reg.ref,p_token:S.reg.token}).then(function(r){if(r.ok)return;return r.text().then(function(t){throw Error(errCode(t)||"checkout_unavailable");});});
+  }
   function submitPayment() {
     var utr = val("#f-utr").replace(/\s/g, ""), date = val("#f-date"), url = val("#f-url");
     if (!live) {
@@ -343,6 +355,7 @@
     var dl = $("#done-dl"); dl.textContent = "";
     var rows = [["Ticket type", TIER_NAME[b.tier] || ""], ["Quantity", String(b.quantity || "")], ["Amount paid", inr(b.amount || 0)],
       ["Booked by", b.name || ""], ["Date", C.SHOW_DATE_LABEL || "31 January 2027"], ["Venue", C.VENUE || ""], ["Gates open", C.GATES_LABEL || "5:00 PM"]];
+    if(assigned && b.seat_codes?.length)rows.splice(2,0,["Seats",b.seat_codes.join(", ")]);
     (C.SHOWS || []).forEach(function (s) { rows.push([s.time, s.title]); });
     if (d.utr) rows.push(["UTR", d.utr]);
     rows.forEach(function (r) { var x = el("div"); x.appendChild(el("dt", "", r[0])); x.appendChild(el("dd", "", r[1])); dl.appendChild(x); });
@@ -356,17 +369,17 @@
     ev.preventDefault();
     if (busy) return;
     var name = current;
-    if (!validScreen(name, true)) { fail("Please fix the highlighted fields."); return; }
+    if (!validScreen(name, true)) { if(name==="details"&&assigned&&picker&&!picker.valid()){show("tickets",true);$("#seat-form-error").textContent="Check the available seats and pick "+qty+" before continuing.";}fail("Please fix the highlighted fields."); return; }
     $("#form-error").hidden = true; S.data = collect(); persist();
     if (name === "tickets") { show("details", true); return; }
     if (name === "details") {
       if ($("#f-company").value) return;   // honeypot
-      if (S.reg) { show("pay", true); return; }
       setBusy(true, "Saving…");
-      saveBooking().then(function () { setBusy(false); show("pay", true); }).catch(function (e) {
+      (S.reg ? Promise.resolve(S.reg) : saveBooking()).then(openCheckout).then(function () { setBusy(false); show("pay", true); }).catch(function (e) {
         setBusy(false, nextLabel("details"));
         var m = (e && e.message) || "";
-        if (m === "too_many_bookings_for_phone") fail("There have already been several bookings with this mobile number in the last hour. Please finish the payment for your earlier booking, or try again after an hour. Need more tickets? One booking can have up to 10.");
+        if(assigned&&/seats_unavailable|seat_hold_expired|select_the_number_of_seats/i.test(m)){S.reg=null;S.pending=null;picker.clear();picker.reload();show("tickets",true);fail("Some seats are no longer available. Nothing was charged. Please pick new seats.");}
+        else if (m === "too_many_bookings_for_phone") fail("There have already been several bookings with this mobile number in the last hour. Please finish the payment for your earlier booking, or try again after an hour. Need more tickets? One booking can have up to 10.");
         else if (m === "busy_try_later") fail("The booking page is very busy right now. Nothing was charged. Please wait a minute and try again.");
         else fail("We could not save your booking just now. Nothing was charged. Please check your connection and try again.");
       });
@@ -408,15 +421,17 @@
 
   /* ---------- start: restore ---------- */
   var d0 = S.data;
+  if(assigned && live){$("#numbered-seats").hidden=false;picker=window.mountShowSeatPicker($("#numbered-seats"),function(){return api("/rest/v1/rpc/show_availability",{}).then(function(r){if(!r.ok)throw Error("unavailable");return r.json();});},function(){return checked("tier");},function(){return qty;},S.data.seats||[],function(seats){S.data.seats=seats;persist();});picker.reload();}
   if (S.done && S.reg) {
     fill(d0); showDone();
     if (live) bookingState(S.reg.ref, S.reg.token).then(function (s) { var j = s.j; if (s.ok && j && (j.payment_status === "verified" || j.payment_status === "rejected")) showDone(j.payment_status); });
   } else if (S.reg) {
-    fill(d0); show("pay", false);
+    fill(d0); if(!assigned)show("pay",false);else {show("details",false);setBusy(true,"Checking seats…");openCheckout().then(function(){show("pay",false);}).catch(function(e){setBusy(false,nextLabel("details"));if(/seats_unavailable|seat_hold_expired/.test(e.message))expireBooking();else fail("Couldn’t confirm your seats. Please retry before paying.");});}
     var rb = $("#resume-box"); rb.hidden = false;
     $("#resume-text").textContent = "Welcome back. Your booking " + S.reg.ref + " (" + S.reg.quantity + " × " + TIER_NAME[S.reg.tier] + ", " + inr(S.reg.amount) + ") is saved, but payment is not done yet. Your seats are confirmed only after you pay and submit the details.";
-    $("#resume-pay").textContent = "Pay " + inr(S.reg.amount) + " now"; $("#resume-pay").hidden = false;
-    $("#resume-go").hidden = false;
+    if(assigned){$("#resume-box").hidden=true;$("#resume-pay").hidden=true;$("#resume-go").hidden=true;}
+    $("#resume-pay").textContent = "Pay " + inr(S.reg.amount) + " now"; $("#resume-pay").hidden = assigned;
+    $("#resume-go").hidden = assigned;
     if (live) bookingState(S.reg.ref, S.reg.token).then(function (s) {
       if (!s.ok) return;
       if (s.j === null) expireBooking();
