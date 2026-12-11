@@ -3,7 +3,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var AC = window.SHOW_ADMIN_CONFIG || {};
   var SC = window.SHOW_CONFIG || {};
-  var DC = window.DPSV_CONFIG || {};
+  var DC = window.SHOW_BACKEND || {};
   var TIERS = SC.TIERS || { diamond: 999, gold: 599, silver: 399 };
   var TIER_NAME = { diamond: "Diamond", gold: "Gold", silver: "Silver" };
   var SESSION_KEY = "show_admin_session";
@@ -129,7 +129,7 @@
     if (!keepNote) eraseReset();
     $("#drawer-title").textContent = r.buyer_name; $("#drawer-sub").textContent = r.ref;
     var b = $("#drawer-badge"); b.className = "adm-badge " + derived(r); b.textContent = STATUS_LABEL[derived(r)];
-    var F = [["Booked at", fmtTime(r.created_at)], ["Reference", r.ref], ["Tier", TIER_NAME[r.tier]], ["Quantity", r.quantity], ["Amount", inr(r.amount)],
+    var F = [["Booked at", fmtTime(r.created_at)], ["Reference", r.ref], ["Tier", TIER_NAME[r.tier]], ["Quantity", r.quantity], ["Seats", (r.seat_codes || []).join(", ") || "Not assigned"], ["Amount", inr(r.amount)],
       ["Name", r.buyer_name], ["Phone / WhatsApp", fmtPhone(r.buyer_phone)], ["Email", r.buyer_email || "None"],
       ["DPS parent", r.is_dps_parent ? "Yes" + (r.student_class ? ", class " + r.student_class : "") : "No"],
       ["Amount to match in the bank / Jodo statement", inr(r.amount)], ["UTR", r.payment_utr || "Not provided"], ["Payment date", fmtDate(r.payment_date) || "Not provided"],
@@ -142,6 +142,7 @@
     if (w) wa.appendChild(el("a", { class: "btn btn-wa btn-sm", href: w, target: "_blank", rel: "noopener noreferrer", text: "Message on WhatsApp" }));
     if (!keepNote) $("#review-note").value = r.office_note || "";
     var hasPay = !!r.payment_utr;
+    $("#release-hold-btn").hidden = !(DC.seats&&r.payment_status==="pending"&&!hasPay&&r.checkout_opened_at);
     $("#verify-btn").disabled = !hasPay || r.payment_status === "verified"; $("#reject-btn").disabled = !hasPay || r.payment_status === "rejected"; $("#reset-btn").disabled = r.payment_status === "pending";
     $("#review-hint").textContent = hasPay ? "Check the UTR and screenshot against the bank / Jodo statement before verifying." : "No payment details yet: nothing to verify.";
   }
@@ -207,6 +208,31 @@
   }
 
   /* ---------- auth ---------- */
+  $("#release-hold-btn").onclick=function(){
+    var selectedRef=current, b=this;if(!selectedRef||b.disabled)return;
+    if(!confirm("Confirm you checked Jodo and found no matching payment for "+selectedRef+". Release these seats?"))return;
+    b.disabled=true;rpc("show_release_unpaid_hold",{p_ref:selectedRef}).then(function(){$("#review-saved").textContent="Unpaid hold released.";load();})
+    .catch(function(e){$("#review-saved").textContent=/review_required/.test(e.message)?"Payment details already exist. Review them instead.":"The hold couldn’t be released. Refresh and check before trying again.";})
+    .finally(function(){b.disabled=false;});
+  };
+  var venueForm=$("#venue-sale-form"), lastVenue=null;
+  if (DC.seats===true && venueForm) {
+    $("#box-office").hidden=false;
+    venueForm.addEventListener("submit",function(e){
+      e.preventDefault(); var btn=venueForm.querySelector('button'), p=$("#venue-sale-result");
+      if(btn.disabled)return;
+      var codes=$("#venue-codes").value.toUpperCase().split(/[\s,]+/).filter(Boolean).sort(), tier=$("#venue-tier").value;
+      if(!codes.length||codes.length>10||codes.some(function(k){return !/^[A-Z]{1,2}[1-9][0-9]?$/.test(k);})||new Set(codes).size!==codes.length){p.textContent="Enter 1–10 different seat numbers, such as B20, B21.";return;}
+      var total=codes.length*TIERS[tier];if(!confirm("Confirm payment collected: "+inr(total)+" for "+codes.join(", ")+"?"))return;
+      var signature=tier+":"+codes.join(",");if(!lastVenue||lastVenue.signature!==signature){
+        var bytes=crypto.getRandomValues(new Uint8Array(6));lastVenue={signature:signature,ref:"BOX-"+Array.from(bytes,function(v){return v.toString(16).padStart(2,"0");}).join("").toUpperCase()};
+      }
+      btn.disabled=true;p.textContent="Saving venue sale…";
+      rpc("show_sell_at_venue",{p_ref:lastVenue.ref,p_tier:tier,p_codes:codes}).then(function(r){p.textContent=r.ref+" · "+r.seats.join(", ")+" · "+inr(r.total)+" recorded";$("#venue-codes").value="";lastVenue=null;})
+      .catch(function(err){p.textContent=/seats_unavailable/.test(err.message)?"One or more seats are held or sold. Don’t issue a ticket until you select available seats.":"Couldn’t confirm this sale. Retry the same request before issuing a ticket.";})
+      .finally(function(){btn.disabled=false;});
+    });
+  }
   function loginEmail(u) { u = u.trim().toLowerCase(); return u.indexOf("@") >= 0 ? u : u + "@" + (AC.ADMIN_EMAIL_DOMAIN || "t20.dpsvaranasi.invalid"); }
   function loginLive(user, pass) {
     return fetch(base + "/auth/v1/token?grant_type=password", { method: "POST", headers: { apikey: anon, "Content-Type": "application/json" }, body: JSON.stringify({ email: loginEmail(user), password: pass }) })

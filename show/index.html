@@ -14,6 +14,7 @@
   <meta property="og:url" content="https://dps-varanasi-orcin.vercel.app/show/">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="show.css">
+  <link rel="stylesheet" href="seat-picker.css">
 </head>
 <body>
 <a class="skip" href="#book">Skip to booking</a>
@@ -147,6 +148,8 @@
             </div>
             <div class="total" id="total" aria-live="polite"><span id="total-line">Choose a ticket type</span><b id="total-amt">₹0</b></div>
             <p class="hint">One ticket covers both performances. Up to 10 tickets per booking.</p>
+            <section id="numbered-seats" class="numbered-seat-section" aria-labelledby="seat-pick-title" hidden></section>
+            <p class="seat-form-error" id="seat-form-error" role="alert"></p>
             <fieldset class="consent" id="fs-consent">
               <legend>Your choices <small lang="hi">आपके विकल्प</small></legend>
               <label class="check"><input type="checkbox" id="c-save"><span>Save my progress, so I can come back and finish later.
@@ -238,7 +241,7 @@
           </section>
 
           <div class="alert" id="form-error" role="alert" hidden></div>
-          <p class="privacy" id="privacy">Your details are used only for this event's tickets and are not shared. Unpaid bookings are deleted after 72 hours.
+          <p class="privacy" id="privacy">Your details are used only for this event's tickets and are not shared. Unpaid bookings that haven’t opened checkout are deleted after 72 hours. If checkout was opened, the school checks payment status before releasing the seats.
             <a class="plink" href="privacy.html">Privacy notice and how long we keep data</a></p>
           <div class="nav">
             <button class="btn btn-ghost" type="button" id="back-btn" hidden>Back</button>
@@ -289,7 +292,8 @@
   </div>
 </footer>
 
-<script src="../js/config.js"></script>
+<script src="backend-config.js"></script>
+<script src="seat-picker.js"></script>
 <script src="config.js"></script>
 <script src="show.js"></script>
 </body>
