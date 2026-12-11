@@ -1,5 +1,5 @@
 /* DPS Varanasi Annual Show admin dashboard. Builds on ../tokens.css and ../show.css (header, buttons). */
-.adm { background: #eef1f7; color: var(--color-ink); }
+.adm { background: #edf5ef; color: var(--color-ink); }
 .adm main a:not(.btn) { color: var(--color-primary-600); }
 .adm .hdr .brand { color: #fff; }
 .btn-ghost-light { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
@@ -16,7 +16,7 @@
 .adm-login-note { margin: 0 0 var(--space-4); font-size: var(--fs-sm); color: var(--muted-on-dark); }
 .adm-field { margin-bottom: var(--space-4); }
 .adm-field label { display: block; font-size: var(--fs-sm); font-weight: 600; margin-bottom: 4px; }
-.adm-field input { width: 100%; min-height: var(--tap); padding: 0 var(--space-3); border-radius: var(--radius-sm); border: 2px solid #3b4f78; background: #070f1f; color: #fff; font: var(--fs-md) var(--font-body); }
+.adm-field input { width: 100%; min-height: var(--tap); padding: 0 var(--space-3); border-radius: var(--radius-sm); border: 2px solid #38634d; background: #071e14; color: #fff; font: var(--fs-md) var(--font-body); }
 .adm-field input:focus { outline: 3px solid var(--color-focus); border-color: var(--gold); }
 .adm-pass { position: relative; } .adm-pass input { padding-right: 76px; }
 .adm-toggle { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); min-width: 64px; min-height: 44px; background: none; border: 0; color: var(--gold); font: 600 14px var(--font-body); cursor: pointer; border-radius: 6px; }
@@ -38,11 +38,11 @@
 .adm-tile { background: var(--stage); color: #fff; border-radius: var(--radius-md); padding: var(--space-4); border: 1px solid rgba(224,176,74,.4); display: flex; flex-direction: column; gap: 2px; }
 .adm-tile-label { font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--muted-on-dark); }
 .adm-tile b { font: 700 32px/1.15 var(--font-heading); color: var(--gold); }
-.adm-tile.green b { color: #7fe0a8; } .adm-tile.amber b { color: #ffb04a; } .adm-tile.grey b { color: #c3cce0; }
+.adm-tile.green b { color: #7fe0a8; } .adm-tile.amber b { color: #ffb04a; } .adm-tile.grey b { color: #c3dfcf; }
 .adm-tile small { font-size: var(--fs-xs); color: var(--muted-on-dark); min-height: 16px; }
 
 .adm-toolbar { display: grid; gap: var(--space-3); background: #fff; border: 1px solid var(--color-line); border-radius: var(--radius-md); padding: var(--space-3); margin-bottom: var(--space-2); }
-.adm-toolbar input[type=search], .adm-toolbar select { width: 100%; min-height: var(--tap); padding: 0 var(--space-3); border: 2px solid #b9c0d0; border-radius: var(--radius-sm); font: var(--fs-md) var(--font-body); background: #fff; color: var(--color-ink); }
+.adm-toolbar input[type=search], .adm-toolbar select { width: 100%; min-height: var(--tap); padding: 0 var(--space-3); border: 2px solid #b7c9bf; border-radius: var(--radius-sm); font: var(--fs-md) var(--font-body); background: #fff; color: var(--color-ink); }
 .adm-select label { display: block; font-size: var(--fs-xs); font-weight: 600; color: var(--color-ink-soft); margin-bottom: 2px; }
 .adm-toolbar .btn { width: 100%; }
 .adm-count { margin: 0 0 var(--space-3); font-size: var(--fs-sm); color: var(--color-ink-soft); }
@@ -60,7 +60,7 @@
 .adm-table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: var(--fs-sm); }
 .adm-table th { position: sticky; top: 0; z-index: 2; background: var(--color-primary-700); color: #fff; text-align: left; padding: 10px 12px; white-space: nowrap; font-size: var(--fs-xs); letter-spacing: .05em; text-transform: uppercase; }
 .adm-table td { padding: 10px 12px; border-bottom: 1px solid var(--color-line); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
-.adm-table tbody tr[data-ref] { cursor: pointer; } .adm-table tbody tr[data-ref]:hover td { background: #f1f5fc; }
+.adm-table tbody tr[data-ref] { cursor: pointer; } .adm-table tbody tr[data-ref]:hover td { background: #eef7f0; }
 .adm-table tbody tr:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
 .adm-plain { width: 100%; }
 .adm-table tfoot td { font-weight: 700; background: var(--color-surface-alt); }
@@ -96,7 +96,7 @@
 .adm-review { background: var(--color-surface-alt); border-radius: var(--radius-md); padding: var(--space-4); margin-top: var(--space-4); }
 .adm-review h4 { margin: 0 0 var(--space-2); color: var(--color-primary-700); }
 .adm-review label { display: block; font-size: var(--fs-sm); font-weight: 600; margin-bottom: 4px; }
-.adm-review textarea { width: 100%; padding: var(--space-2) var(--space-3); border: 2px solid #b9c0d0; border-radius: var(--radius-sm); font: var(--fs-md) var(--font-body); }
+.adm-review textarea { width: 100%; padding: var(--space-2) var(--space-3); border: 2px solid #b7c9bf; border-radius: var(--radius-sm); font: var(--fs-md) var(--font-body); }
 .adm-review-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .adm-review-actions .btn { flex: 1 1 130px; }
 .adm-confirm { margin-top: var(--space-3); padding: var(--space-3); background: #fff4f4; border: 1px solid #e0a0a8; border-radius: var(--radius-sm); }
