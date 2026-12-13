@@ -2,108 +2,201 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Annual Show 2027 · Tickets · DPS Varanasi</title>
-  <meta name="description" content="DPS Varanasi Annual Show, 31 January 2027, Rudraksh International Convention Centre. Two performances, When the River Calls and Macbeth, in one evening. Book your tickets online.">
-  <meta name="theme-color" content="#004b2d">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>An Evening of Theatre · 31 January 2027 · Tickets · Varanasi</title>
+  <meta name="description" content="An Evening of Theatre, Sunday 31 January 2027 at Rudraksh International Convention Centre, Varanasi. Two plays, When the River Calls and Macbeth, in one evening. Open to everyone. Book your tickets online.">
+  <meta name="theme-color" content="#070b1f">
   <link rel="icon" href="assets/dps-varanasi-official-logo.png" type="image/png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Delhi Public School, Varanasi">
-  <meta property="og:title" content="DPS Varanasi Annual Show · 31 January 2027">
-  <meta property="og:description" content="When the River Calls and Macbeth: two performances, one evening, one ticket. Diamond ₹999, Gold ₹599, Silver ₹399.">
+  <meta property="og:title" content="An Evening of Theatre · 31 January 2027 · Varanasi">
+  <meta property="og:description" content="When the River Calls and Macbeth: two plays, one evening. Open to everyone. Diamond ₹999, Gold ₹599, Silver ₹399. One ticket admits one person.">
   <meta property="og:url" content="https://dps-varanasi-orcin.vercel.app/show/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800&family=Kaushan+Script&display=swap">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="show.css?v=programme2">
   <link rel="stylesheet" href="seat-picker.css?v=hall1">
+  <link rel="stylesheet" href="event-theme.css?v=evt1">
 </head>
 <body>
 <a class="skip" href="#book">Skip to booking</a>
+<div class="stars" aria-hidden="true"></div>
 
-<header class="hdr">
+<header class="hdr evt-nav">
   <div class="wrap hdr-in">
-    <a class="brand" href="#top" aria-label="DPS Varanasi Annual Show, top of page">
+    <a class="brand" href="#top" aria-label="An Evening of Theatre, top of page">
       <img class="show-school-logo" src="assets/dps-varanasi-official-logo.png" alt="Delhi Public School, Varanasi" width="1251" height="317">
-      <span><small>Annual Show 2027</small></span>
     </a>
-    <a class="btn btn-gold btn-sm" href="#book">Book tickets</a>
+    <div class="countdown" role="timer" aria-label="Countdown to curtain up" data-target="2027-01-31T17:30:00+05:30">
+      <span class="cd-label">🎭 Countdown to Curtain Up!</span>
+      <span class="cd-boxes">
+        <span class="cd-box"><b data-cd="d">00</b><i>D</i></span><span class="cd-sep">:</span>
+        <span class="cd-box"><b data-cd="h">00</b><i>H</i></span><span class="cd-sep">:</span>
+        <span class="cd-box"><b data-cd="m">00</b><i>M</i></span><span class="cd-sep">:</span>
+        <span class="cd-box"><b data-cd="s">00</b><i>S</i></span>
+      </span>
+    </div>
+    <nav class="evt-links" aria-label="Sections">
+      <a href="#plays">Plays</a>
+      <a href="#timings">Timings</a>
+      <a href="#tickets-info">Ticket Info</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-gold btn-sm nav-book" href="#book">Book tickets</a>
   </div>
 </header>
 
 <main id="top">
-  <!-- ============ HERO: curtain + spotlight ============ -->
-  <section class="hero" aria-labelledby="h-title">
-    <div class="curtain curtain-l" aria-hidden="true"></div>
-    <div class="curtain curtain-r" aria-hidden="true"></div>
-    <div class="spot" aria-hidden="true"></div>
-    <div class="wrap hero-in">
-      <p class="eyebrow">Delhi Public School, Varanasi presents</p>
-      <h1 id="h-title">Annual Show <span>2027</span></h1>
-      <p class="hero-sub">Two performances. One evening. <b>One ticket.</b></p>
-      <p class="hi" lang="hi">दो प्रस्तुतियाँ, एक शाम, एक टिकट।</p>
-      <ul class="facts" aria-label="Show details">
-        <li><b>31 January 2027</b><small>One evening, two performances</small></li>
-        <li><b>Gates open 5:00 PM</b><small>Shows at 5:30 and 6:30</small></li>
-        <li><b>Rudraksh International Convention Centre</b><small>Varanasi</small></li>
-      </ul>
-      <a class="btn btn-gold btn-lg" href="#book">Book your tickets</a>
+  <!-- ============ HERO ============ -->
+  <section class="evt-hero" aria-labelledby="h-title">
+    <div class="wrap evt-hero-grid">
+      <div class="evt-hero-copy">
+        <p class="script-pill"><span aria-hidden="true">🎭</span> Open to Everyone! <span aria-hidden="true">✨</span></p>
+        <h1 id="h-title"><span class="t-white">An Evening of</span> <span class="t-grad">Theatre</span></h1>
+        <p class="tagline">Two Plays. One Evening. One Stage.</p>
+        <p class="lede">Bring your family for an evening of live theatre: <strong>When the River Calls</strong> and Shakespeare's <strong>Macbeth</strong>, performed by students of Delhi Public School, Varanasi. <strong>Everyone is welcome</strong>, whichever school your children go to.</p>
+        <p class="hi" lang="hi">दो नाटक, एक शाम। सभी के लिए खुला।</p>
+        <ul class="chips-row" aria-label="Show details">
+          <li class="i-chip"><span aria-hidden="true">📅</span> Sunday, 31 January 2027</li>
+          <li class="i-chip"><span aria-hidden="true">📍</span> Rudraksh International Convention Centre, Varanasi</li>
+          <li class="i-chip"><span aria-hidden="true">🌟</span> Open to all: families and students from every school</li>
+        </ul>
+        <ul class="gold-chips" aria-label="Timings">
+          <li class="g-chip"><span aria-hidden="true">🕔</span> <b>Gates open 5:00 PM</b> <em>&amp;</em> <b>Show begins 5:30 PM</b></li>
+          <li class="g-chip"><span aria-hidden="true">🕗</span> <b>Show ends at about 7:40 PM</b></li>
+          <li class="g-chip"><span aria-hidden="true">🎟️</span> <b>1 Ticket = 1 Person</b> <em>&amp;</em> <b>both plays included</b></li>
+        </ul>
+        <div class="hero-ctas">
+          <a class="btn btn-gold btn-lg" href="#book">🎟️ Book Your Ticket</a>
+          <a class="btn btn-outline btn-lg" href="#timings">View Timings</a>
+        </div>
+      </div>
+      <div class="evt-hero-art" aria-hidden="true">
+        <div class="frame">
+          <img src="assets/annual-show-river-dec11.webp" alt="" width="1024" height="1536" decoding="async">
+          <img src="assets/annual-show-macbeth-dec11.webp" alt="" width="1024" height="1535" decoding="async">
+        </div>
+      </div>
     </div>
+    <a class="burst burst-hero" href="#tickets-info" aria-label="One ticket admits one person. Read the ticket information.">
+      <span>1 Ticket</span><span>=</span><span>1 Person</span>
+    </a>
   </section>
 
-  <!-- ============ PROGRAMME ============ -->
-  <section class="sec" aria-labelledby="h-prog">
+  <!-- ============ WHY COME ============ -->
+  <section class="sec evt-sec" aria-labelledby="h-why">
     <div class="wrap">
-      <h2 id="h-prog">The evening</h2>
-      <ol class="timeline">
-        <li><time>5:00 PM</time><div><b>Gates open</b><span>Take your seats in good time.</span></div></li>
-        <li><time>5:30 PM</time><div><b>When the River Calls</b><span>First performance · 40 minutes</span></div></li>
-        <li><time>6:30 PM</time><div><b>Macbeth</b><span>Second performance · 70 minutes</span></div></li>
-      </ol>
-      <p class="one-ticket"><b>One ticket covers both performances.</b> <span class="hi" lang="hi">एक टिकट में दोनों प्रस्तुतियाँ।</span></p>
-    </div>
-  </section>
-
-  <!-- ============ PLAY 1 ============ -->
-  <section class="sec play play-a" id="river" aria-labelledby="h-river">
-    <div class="wrap play-grid">
-      <figure class="poster">
-        <!-- River poster supplied for the Annual Show. -->
-        <img id="poster-river" src="assets/annual-show-river-dec11.webp" alt="Poster for When the River Calls" width="1024" height="1536" loading="lazy" decoding="async">
-        <figcaption id="cap-river" class="poster-cap" hidden>When the River Calls</figcaption>
-      </figure>
-      <div class="play-copy">
-        <p class="eyebrow">First performance · 5:30 PM · 40 minutes</p>
-        <h2 id="h-river">When the River Calls</h2>
-        <dl class="credits">
-          <div><dt>Written and conceptualised by</dt><dd>Chandrani Roy Ma'am</dd></div>
-          <div><dt>Directed by</dt><dd>Gunjan Shukla</dd></div>
-        </dl>
+      <h2 id="h-why" class="star-h">⭐ An Evening for the Whole Family ⭐</h2>
+      <div class="why-grid">
+        <article class="why"><span aria-hidden="true">🎭</span><h3>Two Plays</h3><p>An original story and a Shakespeare classic, back to back.</p></article>
+        <article class="why"><span aria-hidden="true">🎟️</span><h3>One Ticket</h3><p>Each ticket covers both plays for one person.</p></article>
+        <article class="why"><span aria-hidden="true">🤝</span><h3>Open to All</h3><p>Families and students from every school are welcome.</p></article>
+        <article class="why"><span aria-hidden="true">💺</span><h3>Numbered Seats</h3><p>Choose your exact seats when you book online.</p></article>
       </div>
     </div>
   </section>
 
-  <!-- ============ PLAY 2 ============ -->
-  <section class="sec play play-b" id="macbeth" aria-labelledby="h-macbeth">
-    <div class="wrap play-grid">
-      <figure class="poster">
-        <img id="poster-macbeth" src="assets/annual-show-macbeth-dec11.webp" alt="Poster for Macbeth" width="1024" height="1535" loading="lazy" decoding="async">
-        <figcaption id="cap-macbeth" class="poster-cap" hidden>Macbeth</figcaption>
-      </figure>
-      <div class="play-copy">
-        <p class="eyebrow">Second performance · 6:30 PM · 70 minutes</p>
-        <h2 id="h-macbeth">Macbeth</h2>
-        <p class="based">Based on William Shakespeare's <i>Macbeth</i>.</p>
-        <dl class="credits">
-          <div><dt>Written and directed by</dt><dd>Gunjan Shukla</dd></div>
-          <div><dt>Assistant director</dt><dd>Satyam Mishra</dd></div>
-        </dl>
+  <!-- ============ PLAYS ============ -->
+  <section class="sec evt-sec" id="plays" aria-labelledby="h-plays">
+    <div class="wrap sec-head">
+      <span class="kicker">On Stage</span>
+      <h2 id="h-plays">Two Productions, One Evening</h2>
+      <p>Both plays are included in every ticket.</p>
+    </div>
+    <div class="wrap plays-grid">
+      <article class="play-card" id="river" aria-labelledby="h-river">
+        <div class="play-card-top">
+          <h3 id="h-river">🌊 When the River Calls</h3>
+          <span class="age-pill">5:30 PM · 40 min</span>
+        </div>
+        <div class="play-card-body">
+          <figure class="poster">
+            <img id="poster-river" src="assets/annual-show-river-dec11.webp" alt="Poster for When the River Calls" width="1024" height="1536" loading="lazy" decoding="async">
+            <figcaption id="cap-river" class="poster-cap" hidden>When the River Calls</figcaption>
+          </figure>
+          <dl class="credits">
+            <div><dt>Performance</dt><dd>First play of the evening</dd></div>
+            <div><dt>Written and conceptualised by</dt><dd>Chandrani Roy Ma'am</dd></div>
+            <div><dt>Directed by</dt><dd>Gunjan Shukla</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="play-card" id="macbeth" aria-labelledby="h-macbeth">
+        <div class="play-card-top">
+          <h3 id="h-macbeth">👑 Macbeth</h3>
+          <span class="age-pill">6:30 PM · 70 min</span>
+        </div>
+        <div class="play-card-body">
+          <figure class="poster">
+            <img id="poster-macbeth" src="assets/annual-show-macbeth-dec11.webp" alt="Poster for Macbeth" width="1024" height="1535" loading="lazy" decoding="async">
+            <figcaption id="cap-macbeth" class="poster-cap" hidden>Macbeth</figcaption>
+          </figure>
+          <dl class="credits">
+            <div><dt>Based on</dt><dd>William Shakespeare's <i>Macbeth</i></dd></div>
+            <div><dt>Written and directed by</dt><dd>Gunjan Shukla</dd></div>
+            <div><dt>Assistant director</dt><dd>Satyam Mishra</dd></div>
+          </dl>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ TIMINGS ============ -->
+  <section class="sec evt-sec" id="timings" aria-labelledby="h-timings">
+    <div class="wrap sec-head">
+      <span class="kicker">Evening Timetable</span>
+      <h2 id="h-timings">Sunday, 31 January 2027</h2>
+      <p>Gates open at 5:00 PM. The show runs from 5:30 PM to about 7:40 PM.</p>
+    </div>
+    <div class="wrap">
+      <ol class="sched">
+        <li><span class="sched-time">5:00 PM</span><b>🚪 Gates open</b><span>Entry to Rudraksh International Convention Centre begins.</span></li>
+        <li><span class="sched-time">5:30 PM</span><b>🌊 When the River Calls</b><span>First play · 40 minutes</span></li>
+        <li><span class="sched-time">Interval</span><b>☕ Short break</b><span>Food stalls are outside the auditorium.</span></li>
+        <li><span class="sched-time">6:30 PM</span><b>👑 Macbeth</b><span>Second play · 70 minutes</span></li>
+        <li><span class="sched-time">≈ 7:40 PM</span><b>🌙 Show ends</b><span>Curtain call and exit.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ TICKET INFO + INSTRUCTIONS ============ -->
+  <section class="sec evt-sec" id="tickets-info" aria-labelledby="h-tinfo">
+    <div class="wrap">
+      <h2 id="h-tinfo" class="star-h">🎟️ 1 Ticket = 1 Person. Both Plays Included! 🎭</h2>
+      <div class="tier-cards" aria-label="Ticket prices">
+        <article class="tier-card tc-diamond"><span class="tc-name">💎 Diamond</span><b>₹999</b><span>Rows B–E · closest to the stage</span></article>
+        <article class="tier-card tc-gold"><span class="tc-name">🥇 Gold</span><b>₹599</b><span>Rows F–J</span></article>
+        <article class="tier-card tc-silver"><span class="tc-name">🥈 Silver</span><b>₹399</b><span>Rows K–AE</span></article>
+      </div>
+      <p class="tier-note">Prices are per person. Row A is kept for guests.</p>
+
+      <div class="instr">
+        <h3>Please read before you book</h3>
+        <ol class="instr-list">
+          <li><b>One ticket admits one person.</b> Book one ticket for every person who will attend. Up to 10 tickets per booking.</li>
+          <li><b>Both plays are included.</b> There are no separate tickets for one play.</li>
+          <li><b>Valid for one evening only:</b> Sunday, 31 January 2027, at Rudraksh International Convention Centre, Varanasi.</li>
+          <li><b>Confirmation:</b> your booking is confirmed once the school has checked your payment. We confirm on WhatsApp.</li>
+          <li><b>Entry:</b> gates open at 5:00 PM. Show your confirmation card (a screenshot is fine) and your booking reference at the gate.</li>
+          <li><b>Seating:</b> seats are numbered. Please sit in the seats shown on your booking.</li>
+          <li><b>Timings:</b> the first play starts at 5:30 PM and the show ends at about 7:40 PM.</li>
+          <li><b>Inside the auditorium:</b> food and drinks, including water, are not allowed. Food stalls are outside.</li>
+          <li><b>At the venue:</b> tickets may be sold on show day, subject to seats being available.</li>
+        </ol>
       </div>
     </div>
   </section>
 
   <!-- ============ BOOKING ============ -->
   <section class="sec book" id="book" aria-labelledby="h-book">
+    <div class="wrap sec-head">
+      <span class="kicker">Book Your Seats</span>
+    </div>
     <div class="wrap book-wrap">
-      <h2 id="h-book">Book your tickets</h2>
+      <h2 id="h-book">🎟️ Book Your Tickets</h2>
+      <p class="book-lede">Pick your section, choose your numbered seats and pay on the school's Jodo page. <b>Remember: one ticket admits one person.</b></p>
       <p class="hi book-hi" lang="hi">टिकट बुक करें: तीन आसान चरण।</p>
 
       <div class="card" id="card">
@@ -254,7 +347,7 @@
           <div class="ticket" id="ticket" aria-labelledby="done-h">
             <div class="ticket-head">
               <img class="show-school-logo" src="assets/dps-varanasi-official-logo.png" alt="Delhi Public School, Varanasi" width="1251" height="317">
-              <div><small>Delhi Public School, Varanasi</small><b>Annual Show 2027</b></div>
+              <div><small>Hosted by Delhi Public School, Varanasi</small><b>An Evening of Theatre · 31 Jan 2027</b></div>
             </div>
             <div class="ticket-status" id="done-status"><span class="tick" aria-hidden="true">✓</span><h3 id="done-h">Payment received, under verification</h3></div>
             <p class="ticket-ref">Reference <b id="done-ref"></b></p>
@@ -270,33 +363,49 @@
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="h-info">
+  <section class="sec evt-sec" aria-labelledby="h-info">
     <div class="wrap info">
       <h2 id="h-info">Good to know</h2>
       <ul>
-        <li><b>Date:</b> 31 January 2027. Gates open at 5:00 PM.</li>
+        <li><b>Date:</b> Sunday, 31 January 2027. Gates open at 5:00 PM; the show ends at about 7:40 PM.</li>
         <li><b>Venue:</b> Rudraksh International Convention Centre, Varanasi.</li>
-        <li><b>Tickets:</b> Diamond ₹999 · Gold ₹599 · Silver ₹399. One ticket covers both performances.</li>
-        <li><b>At the venue:</b> Tickets can also be booked at the venue on show day, subject to seat availability.</li>
+        <li><b>Tickets:</b> Diamond ₹999 · Gold ₹599 · Silver ₹399 per person. One ticket admits one person and covers both plays.</li>
+        <li><b>Who can come:</b> everyone. You do not need to be connected to DPS Varanasi.</li>
         <li><b>Payment:</b> online through the school's Jodo page. Your booking is confirmed once the school has checked your payment.</li>
         <li id="help-li" hidden><b>Help:</b> <a id="help-a" href="#"></a></li>
       </ul>
     </div>
   </section>
-  <section class="sec" id="faq" aria-labelledby="h-faq">
+  <section class="sec evt-sec" id="faq" aria-labelledby="h-faq">
     <div class="wrap show-faq">
       <h2 id="h-faq">Frequently Asked Questions</h2>
+      <details>
+        <summary>Is the show only for DPS families?</summary>
+        <p>No. The show is open to everyone: families and students from any school are welcome.</p>
+      </details>
+      <details>
+        <summary>Does every person need a ticket?</summary>
+        <p>Yes. One ticket admits one person, so please book one ticket for each person attending.</p>
+      </details>
+      <details>
+        <summary>What time does the show start and end?</summary>
+        <p>Gates open at 5:00 PM. When the River Calls starts at 5:30 PM and Macbeth at 6:30 PM. The show ends at about 7:40 PM.</p>
+      </details>
       <details>
         <summary>Is there any break in between?</summary>
         <p>Yes, there is a 15-minute break between both plays.</p>
       </details>
       <details>
-        <summary>Do I have to pay extra for both tickets?</summary>
+        <summary>Do I have to pay extra for both plays?</summary>
         <p>No, both plays are included in a single ticket.</p>
       </details>
       <details>
         <summary>Can I buy a ticket for just one play?</summary>
         <p>No, both plays are included in one ticket.</p>
+      </details>
+      <details>
+        <summary>What do I show at the gate?</summary>
+        <p>Your confirmation card (a screenshot is fine) and your booking reference.</p>
       </details>
       <details>
         <summary>Can I get tickets on the spot?</summary>
@@ -314,16 +423,36 @@
   </section>
 </main>
 
-<footer class="ftr">
-  <div class="wrap">
+<footer class="ftr evt-ftr">
+  <div class="wrap ftr-grid">
+    <div class="ftr-brand">
+      <img class="show-school-logo" src="assets/dps-varanasi-official-logo.png" alt="Delhi Public School, Varanasi" width="1251" height="317" loading="lazy">
+      <p>An Evening of Theatre is hosted by Delhi Public School, Varanasi.</p>
+      <p class="ftr-follow">Follow us:
+        <a href="https://www.facebook.com/officialdpsvaranasi" rel="noopener" target="_blank">Facebook</a> ·
+        <a href="https://www.instagram.com/dps_vns/" rel="noopener" target="_blank">Instagram</a> ·
+        <a href="https://www.youtube.com/@DelhiPublicSchoolVaranasi-9" rel="noopener" target="_blank">YouTube</a> ·
+        <a href="https://www.linkedin.com/company/dpsvaranasi/" rel="noopener" target="_blank">LinkedIn</a>
+      </p>
+    </div>
+    <div class="ftr-addr">
+      <span class="kicker">School Address</span>
+      <h3>Delhi Public School Varanasi</h3>
+      <p>Village Vishokhar, near Amra Chauraha, Mohansarai–Chandauli Bypass Road, Lathiya, Varanasi, Uttar Pradesh 221011</p>
+    </div>
+  </div>
+  <div class="wrap ftr-base">
     <span>© <span id="y">2026</span> Delhi Public School, Varanasi · <a href="privacy.html">Privacy notice</a> · <a href="../terms.html">Terms of use</a></span>
     <a href="../index.html">Back to the school website</a>
   </div>
 </footer>
 
+<a class="burst burst-top" href="#top" aria-label="Go to the top"><span>▲</span><span>Go to</span><span>the top</span></a>
+
 <script src="backend-config.js"></script>
 <script src="seat-picker.js?v=hall1"></script>
 <script src="config.js?v=programme2"></script>
 <script src="show.js?v=checkout2"></script>
+<script src="event-page.js?v=evt1"></script>
 </body>
 </html>
