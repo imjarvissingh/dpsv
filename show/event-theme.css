@@ -161,9 +161,10 @@ a { color: var(--evt-yellow); }
 
 /* timetable */
 .sched { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
-@media (min-width: 900px) { .sched { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 700px) { .sched { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1100px) { .sched { grid-template-columns: repeat(6, 1fr); } }
 .sched li { display: flex; flex-direction: column; gap: .3rem; padding: 1.2rem; border-radius: 18px; background: var(--evt-glass); border: 1px solid var(--evt-line); border-top: 4px solid var(--evt-purple); }
-.sched li:nth-child(2), .sched li:nth-child(4) { border-top-color: var(--evt-yellow); background: linear-gradient(180deg, rgba(255, 212, 59, .10), rgba(255, 255, 255, .04)); }
+.sched li:nth-child(3), .sched li:nth-child(5) { border-top-color: var(--evt-yellow); background: linear-gradient(180deg, rgba(255, 212, 59, .10), rgba(255, 255, 255, .04)); }
 .sched-time { font-weight: 900; color: var(--evt-yellow); font-size: 1.15rem; }
 .sched b { color: #fff; font-size: 1.05rem; }
 .sched span:last-child { color: var(--evt-muted); font-size: .92rem; }
@@ -239,3 +240,11 @@ a { color: var(--evt-yellow); }
 /* Single combined poster in the hero */
 .evt-hero-art .frame.frame-single { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
 .evt-hero-art .frame.frame-single img { aspect-ratio: 1080 / 1350; object-fit: contain; transform: none; background: #fff; }
+
+/* No late entry notice (gate closes 5:20 PM) */
+.g-chip.g-chip-warn { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; border-color: #fda4af; }
+.g-chip.g-chip-warn b, .g-chip.g-chip-warn em { color: #fff; }
+.late-note { margin: 18px auto 0; max-width: 760px; padding: 14px 18px; border-radius: 14px; background: rgba(225, 29, 72, .14); border: 2px solid #e11d48; color: #fff; font-size: 1.05rem; line-height: 1.5; text-align: center; }
+.late-note b { color: #fecdd3; }
+.sched li.sched-warn { border-color: #e11d48; border-top-color: #e11d48; background: rgba(225, 29, 72, .12); }
+.sched li.sched-warn .sched-time { color: #fda4af; }
