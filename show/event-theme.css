@@ -235,3 +235,7 @@ a { color: var(--evt-yellow); }
 
 /* Keep the bottom booking bar clear on phones. */
 @media (max-width: 759px) { .burst-top { display: none; } .ftr-base { padding-right: 0; } }
+
+/* Single combined poster in the hero */
+.evt-hero-art .frame.frame-single { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
+.evt-hero-art .frame.frame-single img { aspect-ratio: 1080 / 1350; object-fit: contain; transform: none; background: #fff; }
