@@ -11,8 +11,8 @@
   var assigned = D.seats === true;
   var STATE_KEY = "show_booking_jarvis_v1:" + base;
   var DEMO_KEY = "dpsv_show_demo_bookings";
-  var TIERS = C.TIERS || { diamond: 999, gold: 599, silver: 399 };
-  var TIER_NAME = { diamond: "Diamond", gold: "Gold", silver: "Silver" };
+  var TIERS = C.TIERS || { diamond: 999, gold: 599 };
+  var TIER_NAME = { diamond: "Diamond", gold: "Gold" };
   var MAXQ = +C.MAX_QTY || 10;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var SCREENS = ["tickets", "details", "pay"];
@@ -78,6 +78,14 @@
   function load() { try { return JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch (e) { return null; } }
   var S = load(); if (!S || !S.sid || !S.tok) S = fresh(); S.ev = S.ev || {}; S.data = S.data || {}; S.consent = S.consent || { save: false, follow: false };
   function persist() { try { localStorage.setItem(STATE_KEY, JSON.stringify(S)); } catch (e) {} }
+  /* This device may remember a choice from when there were three ticket types. The row decides the type now (B to J Diamond, the rest Gold):
+     a saved booking takes its new name and keeps its amount; an unfinished choice that no longer fits is cleared so the visitor picks again. */
+  function tierOfSeat(code) { return /^[B-J]\d/.test(code) ? "diamond" : "gold"; }
+  var tiersChanged = false;
+  if (S.reg) { if ((S.reg.seat_codes || []).length) S.reg.tier = tierOfSeat(S.reg.seat_codes[0]); }
+  else if (S.data.tier && (!TIERS[S.data.tier] || (S.data.seats || []).some(function (c) { return tierOfSeat(c) !== S.data.tier; }))) {
+    delete S.data.tier; delete S.data.seats; S.pending = null; S.screen = "tickets"; tiersChanged = true; persist();
+  }
 
   var form = $("#form");
   var current = "tickets", picker=null;
@@ -228,7 +236,7 @@
   function validScreen(name, show) {
     var ok = true, first = null;
     if (name === "tickets") {
-      if (!checked("tier")) { ok = false; first = $("input[name=tier]"); if (show) $("#err-tier").textContent = "Please choose Diamond, Gold or Silver."; }
+      if (!checked("tier")) { ok = false; first = $("input[name=tier]"); if (show) $("#err-tier").textContent = "Please choose Diamond or Gold."; }
     }
     if ((name === "tickets" || name === "details") && assigned && (!picker || !picker.valid())) {
       ok=false; first=first||$("#numbered-seats select");
@@ -483,11 +491,11 @@
   } else {
     var has = Object.keys(d0).some(function (k) { return k !== "quantity"; });
     fill(d0);
-    if (has) {
+    if (has || tiersChanged) {
       var sc = SCREENS.indexOf(S.screen) >= 0 && S.screen !== "pay" ? S.screen : "tickets";
       if (sc === "details" && !d0.tier) sc = "tickets";
       show(sc, false);
-      $("#resume-box").hidden = false; $("#resume-text").textContent = "Welcome back. We kept what you had typed so far.";
+      $("#resume-box").hidden = false; $("#resume-text").textContent = "Welcome back. We kept what you had typed so far." + (tiersChanged ? " The ticket types have changed, so please choose your section and seats again." : "");
       $("#resume-new").textContent = "Start over";
     } else show("tickets", false);
   }

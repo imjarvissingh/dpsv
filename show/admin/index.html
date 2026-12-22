@@ -61,7 +61,7 @@
         <p class="adm-who" id="who"></p>
       </div>
 
-      <section id="box-office" class="numbered-seat-section" hidden><h3>Venue sales</h3><p class="hint">Use the same seats as online booking. Record a sale only after the buyer pays at the venue.</p><form id="venue-sale-form" class="box-office-fields"><label for="venue-tier">Ticket tier<select id="venue-tier"><option value="diamond">Diamond</option><option value="gold">Gold</option><option value="silver">Silver</option></select></label><label for="venue-codes">Seat numbers<input id="venue-codes" placeholder="Example: B20, B21" maxlength="55" required></label><button class="btn btn-primary" type="submit">Record collected payment</button></form><p id="venue-sale-result" role="status" aria-live="polite"></p></section>
+      <section id="box-office" class="numbered-seat-section" hidden><h3>Venue sales</h3><p class="hint">Use the same seats as online booking. Record a sale only after the buyer pays at the venue.</p><form id="venue-sale-form" class="box-office-fields"><label for="venue-tier">Ticket tier<select id="venue-tier"><option value="diamond">Diamond</option><option value="gold">Gold</option></select></label><label for="venue-codes">Seat numbers<input id="venue-codes" placeholder="Example: B20, B21" maxlength="55" required></label><button class="btn btn-primary" type="submit">Record collected payment</button></form><p id="venue-sale-result" role="status" aria-live="polite"></p></section>
       <div class="adm-tabs" role="tablist" aria-label="Dashboard sections">
         <button type="button" role="tab" id="tab-bk" aria-controls="panel-bk" aria-selected="true">Bookings</button>
         <button type="button" role="tab" id="tab-fun" aria-controls="panel-fun" aria-selected="false" tabindex="-1">Funnel &amp; drop-offs</button>
@@ -91,7 +91,7 @@
           <div class="adm-select"><label for="f-status">Status</label>
             <select id="f-status"><option value="all">All</option><option value="notpaid">Payment pending (not paid)</option><option value="submitted">Under verification</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select></div>
           <div class="adm-select"><label for="f-tier">Tier</label>
-            <select id="f-tier"><option value="all">All tiers</option><option value="diamond">Diamond</option><option value="gold">Gold</option><option value="silver">Silver</option></select></div>
+            <select id="f-tier"><option value="all">All tiers</option><option value="diamond">Diamond</option><option value="gold">Gold</option></select></div>
           <button class="btn btn-ghost" type="button" id="refresh-btn">Refresh</button>
           <button class="btn btn-primary" type="button" id="csv-btn">Export CSV</button>
         </section>

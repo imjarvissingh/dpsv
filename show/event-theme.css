@@ -1,4 +1,4 @@
-/* "An Evening of Theatre" theme for the public /show/ page only.
+/* Theatreverse theme for the public /show/ page only.
    Matches the look of event.dpsvaranasi.com: deep night background with stars, heavy Inter type,
    gradient title, info chips, gold-edged timing chips, starburst badges.
    Loaded after tokens.css, show.css and seat-picker.css by show/index.html only.
@@ -91,6 +91,8 @@ a { color: var(--evt-yellow); }
 .evt-hero h1 { margin: 0 0 .6rem; font-weight: 900; line-height: .98; font-size: clamp(2.7rem, 1.6rem + 5.2vw, 5.4rem); text-transform: uppercase; }
 .evt-hero h1 .t-white { display: block; color: #eef1ff; font-size: .62em; letter-spacing: .01em; }
 .evt-hero h1 .t-grad { display: block; background: var(--evt-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.evt-hero h1 .t-word { font-size: .8em; }
+.evt-hero h1 .t-sub { margin-top: .35em; font-size: .36em; line-height: 1.15; }
 .tagline { margin: 0 0 1rem; color: var(--evt-yellow); font-weight: 800; font-style: italic; font-size: clamp(1.35rem, 1rem + 1.6vw, 2.2rem); line-height: 1.2; }
 .lede { color: #c6cdee; font-size: clamp(1rem, .95rem + .3vw, 1.18rem); margin: 0 0 .6rem; max-width: 40rem; }
 .lede strong { color: var(--evt-yellow); }
@@ -175,7 +177,7 @@ a { color: var(--evt-yellow); }
 .tier-card .tc-name { font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
 .tier-card b { font-size: 2.2rem; font-weight: 900; color: var(--evt-yellow); line-height: 1.1; }
 .tier-card span:last-child { color: var(--evt-muted); font-size: .92rem; }
-.tc-diamond { --tc: #7cc8ff; } .tc-gold { --tc: #ffd43b; } .tc-silver { --tc: #c3c9d9; }
+.tc-diamond { --tc: #7cc8ff; } .tc-gold { --tc: #ffd43b; }
 .tier-note { text-align: center; color: var(--evt-muted); font-size: .92rem; margin: .8rem 0 2rem; }
 .instr { border-radius: 22px; padding: clamp(1.2rem, 1rem + 1.5vw, 2rem); background: linear-gradient(135deg, rgba(255, 212, 59, .12), rgba(139, 92, 246, .14)); border: 1.5px solid rgba(255, 212, 59, .55); }
 .instr h3 { margin: 0 0 1rem; color: var(--evt-yellow); font-weight: 900; text-transform: uppercase; letter-spacing: .04em; font-size: 1.15rem; }

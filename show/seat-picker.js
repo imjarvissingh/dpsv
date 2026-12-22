@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.mountShowSeatPicker=function (root, load, tierNow, quantityNow, saved, changed, inventoryChanged) {
- var rows=[],selected=saved.slice(),index={},loaded=false,generation=0,names={diamond:"Diamond",gold:"Gold",silver:"Silver"};
+ var rows=[],selected=saved.slice(),index={},loaded=false,generation=0,names={diamond:"Diamond",gold:"Gold"};
  function node(t,s,parent,cls){var el=document.createElement(t);if(s)el.textContent=s;if(cls)el.className=cls;parent.appendChild(el);return el;}
  function button(t,parent,fn){var el=node("button",t,parent,"btn btn-ghost btn-sm");el.type="button";el.onclick=fn;return el;}
  var title=node("h3","Choose numbered seats",root);title.id="seat-pick-title";

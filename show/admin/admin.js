@@ -4,8 +4,9 @@
   var AC = window.SHOW_ADMIN_CONFIG || {};
   var SC = window.SHOW_CONFIG || {};
   var DC = window.SHOW_BACKEND || {};
-  var TIERS = SC.TIERS || { diamond: 999, gold: 599, silver: 399 };
-  var TIER_NAME = { diamond: "Diamond", gold: "Gold", silver: "Silver" };
+  var TIERS = SC.TIERS || { diamond: 999, gold: 599 };
+  var TIER_NAME = { diamond: "Diamond", gold: "Gold" };
+  var OLD_NAME = { diamond: "Diamond", gold: "Gold", silver: "Silver" };   // names a booking may have been priced under before Dec 2026
   var SESSION_KEY = "show_admin_session";
   var base = (DC.supabaseUrl || "").replace(/\/$/, "");
   var anon = DC.supabaseAnonKey || "";
@@ -129,7 +130,7 @@
     if (!keepNote) eraseReset();
     $("#drawer-title").textContent = r.buyer_name; $("#drawer-sub").textContent = r.ref;
     var b = $("#drawer-badge"); b.className = "adm-badge " + derived(r); b.textContent = STATUS_LABEL[derived(r)];
-    var F = [["Booked at", fmtTime(r.created_at)], ["Reference", r.ref], ["Tier", TIER_NAME[r.tier]], ["Quantity", r.quantity], ["Seats", (r.seat_codes || []).join(", ") || "Not assigned"], ["Amount", inr(r.amount)],
+    var F = [["Booked at", fmtTime(r.created_at)], ["Reference", r.ref], ["Tier", TIER_NAME[r.tier] + (r.price_tier ? " (booked at the earlier " + OLD_NAME[r.price_tier] + " price)" : "")], ["Quantity", r.quantity], ["Seats", (r.seat_codes || []).join(", ") || "Not assigned"], ["Amount", inr(r.amount)],
       ["Name", r.buyer_name], ["Phone / WhatsApp", fmtPhone(r.buyer_phone)], ["Email", r.buyer_email || "None"],
       ["DPS parent", r.is_dps_parent ? "Yes" + (r.student_class ? ", class " + r.student_class : "") : "No"],
       ["Amount to match in the bank / Jodo statement", inr(r.amount)], ["UTR", r.payment_utr || "Not provided"], ["Payment date", fmtDate(r.payment_date) || "Not provided"],
@@ -361,7 +362,7 @@
     if (!ok.length) { box.appendChild(el("p", { class: "adm-empty", text: "Nobody who agreed to be contacted has left part-way in this period." })); return; }
     ok.forEach(function (d) {
       var x = d.data || {}, wa = waLink(x.buyer_phone, "Hello" + (x.buyer_name ? " " + x.buyer_name : "") + ", this is DPS Varanasi. You asked us to help if you did not finish booking Annual Show tickets. Can we help you finish?");
-      var tier = x.tier ? (TIER_NAME[x.tier] || x.tier) + " × " + (x.quantity || 1) : "";
+      var tier = x.tier ? (TIER_NAME[x.tier] || "Earlier " + OLD_NAME[x.tier]) + " × " + (x.quantity || 1) : "";
       var contact = [x.buyer_name, fmtPhone(x.buyer_phone), x.buyer_email, tier].filter(Boolean).join(" · ");
       var er = el("button", { type: "button", class: "btn btn-ghost btn-sm", text: "Erase" }); er.setAttribute("aria-label", "Erase saved progress of " + (x.buyer_name || "this visitor"));
       er.addEventListener("click", function () {
@@ -381,7 +382,7 @@
     var head = ["Last active (IST)", "Started (IST)", "Last step reached", "Name", "Phone", "Email", "Tier", "Quantity", "DPS parent", "Device", "Came from"];
     var lines = [head.map(function (h) { return csvCell(h); }).join(",")];
     drops.filter(function (d) { return d.followup_ok; }).forEach(function (d) { var x = d.data || {};
-      lines.push([fmtTime(d.updated_at), fmtTime(d.created_at), SCREEN_LABEL[d.last_screen] || d.last_step, x.buyer_name, x.buyer_phone, x.buyer_email, x.tier ? TIER_NAME[x.tier] : "", x.quantity, x.is_dps_parent === "true" ? "Yes" : x.is_dps_parent === "false" ? "No" : "", d.device, d.referrer]
+      lines.push([fmtTime(d.updated_at), fmtTime(d.created_at), SCREEN_LABEL[d.last_screen] || d.last_step, x.buyer_name, x.buyer_phone, x.buyer_email, x.tier ? TIER_NAME[x.tier] || "Earlier " + OLD_NAME[x.tier] : "", x.quantity, x.is_dps_parent === "true" ? "Yes" : x.is_dps_parent === "false" ? "No" : "", d.device, d.referrer]
         .map(function (v, i) { return csvCell(v, i === 4); }).join(",")); });
     download("annual-show-dropoffs-" + new Date().toISOString().slice(0, 10) + ".csv", lines);
   }

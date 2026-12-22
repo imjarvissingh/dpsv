@@ -8,9 +8,8 @@
 .hall-stage{background:#dcebe1;border-top:3px solid #b88a24;border-radius:50% 50% .42rem .42rem;padding:.34rem;font-size:.76rem;letter-spacing:.17em;font-weight:760;color:#004b2d;width:62%;margin:0 auto .5rem}
 .hall-guest{color:#4b544d;background:#edf0ea;border:1px solid #d8dfd7;font-size:.83rem;display:flex;justify-content:space-between;gap:.4rem;width:min(75%,32rem);margin:.25rem auto .4rem;padding:.34rem .55rem;border-radius:8px}
 .hall-plan .hall-zone{margin:.32rem auto;width:min(var(--zone-width),44rem);text-align:left}
-.hall-zone.tier-diamond{--zone-width:84%;--zone-border:#6380a2;--zone-bg:#e7eff8}
-.hall-zone.tier-gold{--zone-width:92%;--zone-border:#927135;--zone-bg:#fbefce}
-.hall-zone.tier-silver{--zone-width:100%;--zone-border:#667f74;--zone-bg:#e9f1ed}
+.hall-zone.tier-diamond{--zone-width:90%;--zone-border:#6380a2;--zone-bg:#e7eff8}
+.hall-zone.tier-gold{--zone-width:100%;--zone-border:#927135;--zone-bg:#fbefce}
 .hall-plan .hall-zone .tier-in{border:1px solid var(--zone-border);border-left:4px solid var(--zone-border);background:var(--zone-bg);min-height:56px;padding:.34rem .55rem;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:none;grid-template-rows:auto auto;column-gap:.6rem;row-gap:.08rem}
 .hall-zone .tier-in strong{font-size:.96rem;white-space:nowrap}
 .hall-plan .hall-zone .tier-in b{color:#153629;grid-area:auto;justify-self:end;font-size:.95rem}

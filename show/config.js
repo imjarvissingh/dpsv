@@ -27,8 +27,9 @@ window.SHOW_CONFIG = {
   POSTER_MACBETH_SRC: "assets/annual-show-macbeth-dec11.webp",
   POSTER_MACBETH_IS_PLACEHOLDER: false,
 
-  /* Ticket prices in rupees. The database enforces the same prices (supabase/show_bookings.sql). */
-  TIERS: { diamond: 999, gold: 599, silver: 399 },
+  /* Ticket prices in rupees: Diamond is rows B to J, Gold is rows K to AE.
+     The database enforces the same rows and prices (supabase/show_two_tiers.sql). */
+  TIERS: { diamond: 999, gold: 599 },
   MAX_QTY: 10,
 
   /* Help line shown on the page. Empty = hidden (the school has not given a number for this event yet). */
