@@ -243,7 +243,7 @@ a { color: var(--evt-yellow); }
 .evt-hero-art .frame.frame-single { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
 .evt-hero-art .frame.frame-single img { aspect-ratio: 1080 / 1350; object-fit: contain; transform: none; background: #fff; }
 
-/* No late entry notice (gate closes 5:20 PM) */
+/* Arrival and seating notice */
 .g-chip.g-chip-warn { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; border-color: #fda4af; }
 .g-chip.g-chip-warn b, .g-chip.g-chip-warn em { color: #fff; }
 .late-note { margin: 18px auto 0; max-width: 760px; padding: 14px 18px; border-radius: 14px; background: rgba(225, 29, 72, .14); border: 2px solid #e11d48; color: #fff; font-size: 1.05rem; line-height: 1.5; text-align: center; }
