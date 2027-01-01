@@ -57,9 +57,32 @@
     if (/iPad|Tablet|Android/i.test(ua) || (w < 1100 && "ontouchstart" in window)) return "tablet";
     return "desktop";
   }
+  /* Booking source: ?src= (e.g. meta, poster, whatsapp, rotary, school) or utm_source / utm_medium / utm_campaign.
+     First tagged visit on this device is kept for 30 days, so a later untagged visit still carries the source.
+     Stored in the existing referrer field of show_events and (with consent) show_drafts. Format:
+     "src:<src>|utm:<source>|med:<medium>|cmp:<campaign>", or "utm:<source>" when only utm_source is present (as before). */
+  var SRC_KEY = "show_source_v1";
+  function cleanTag(v) { return String(v || "").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 40); }
+  function sourceTag() {
+    var q = new URLSearchParams(location.search), parts = [];
+    var src = cleanTag(q.get("src")), us = cleanTag(q.get("utm_source")), um = cleanTag(q.get("utm_medium")), uc = cleanTag(q.get("utm_campaign"));
+    if (src) parts.push("src:" + src);
+    if (us) parts.push("utm:" + us);
+    if (um) parts.push("med:" + um);
+    if (uc) parts.push("cmp:" + uc);
+    var now = Date.now(), saved = null;
+    try { saved = JSON.parse(localStorage.getItem(SRC_KEY) || "null"); } catch (e) {}
+    if (saved && !(saved.t && now - saved.t < 30 * 86400000)) saved = null;
+    if (parts.length) {
+      var tag = parts.join("|");
+      if (!saved || saved.v !== tag) { try { localStorage.setItem(SRC_KEY, JSON.stringify({ v: tag, t: now })); } catch (e) {} }
+      return tag;
+    }
+    return saved ? String(saved.v).slice(0, 300) : null;
+  }
   function referrer() {
-    var u = new URLSearchParams(location.search).get("utm_source");
-    if (u) return ("utm:" + u).slice(0, 300);
+    var t = sourceTag();
+    if (t) return t;
     try { if (!document.referrer) return null; var r = new URL(document.referrer); return (r.origin + r.pathname).slice(0, 300); } catch (e) { return null; }
   }
   function api(path, body, extra) {
@@ -383,7 +406,7 @@
     else { h.textContent = "Payment received, under verification"; note.textContent = "We will check your payment and confirm on WhatsApp. Please keep this card: take a screenshot and show it at the gate along with your reference."; }
     var dl = $("#done-dl"); dl.textContent = "";
     var rows = [["Ticket type", TIER_NAME[b.tier] || ""], ["Quantity", String(b.quantity || "")], ["Amount paid", inr(b.amount || 0)],
-      ["Booked by", b.name || ""], ["Date", C.SHOW_DATE_LABEL || "31 January 2027"], ["Venue", C.VENUE || ""], ["Gates open", C.GATES_LABEL || "5:00 PM"]];
+      ["Booked by", b.name || ""], ["Date", C.SHOW_DATE_LABEL || "31 January 2027"], ["Venue", C.VENUE || ""], ["Please be seated by", C.GATES_LABEL || "5:00 PM"]];
     if(assigned && b.seat_codes?.length)rows.splice(2,0,["Seats",b.seat_codes.join(", ")]);
     (C.SHOWS || []).forEach(function (s) { rows.push([s.time, s.title]); });
     if (d.utr) rows.push(["UTR", d.utr]);

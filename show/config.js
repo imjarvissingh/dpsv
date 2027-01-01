@@ -37,10 +37,20 @@ window.SHOW_CONFIG = {
 
   /* Facts shown on the page and on the confirmation card. */
   SHOW_DATE_LABEL: "31 January 2027",
-  VENUE: "Rudraksh International Convention Centre, Varanasi",
+  VENUE: "Rudraksh International Cooperation & Convention Centre, Sigra, Varanasi",
   GATES_LABEL: "5:00 PM",
   SHOWS: [
     { time: "5:30 PM", title: "When the River Calls" },
     { time: "6:30 PM", title: "Macbeth" }
-  ]
+  ],
+
+  /* ---- LANDING PAGE V2 OPTIONAL SECTIONS (preview) ----
+     Both stay hidden until the school confirms. Set to true to show them. */
+  SHOW_GUESTS: false,
+  GUESTS: [],                 /* Keep empty until the school confirms.
+                                 Not confirmed (29 Dec MOM: "almost final"):
+                                 [{ name: "Akhilendra Mishra", role: "" }]
+                              */
+  SHOW_ROTARY_OFFER: false,
+  ROTARY_OFFER_TEXT: "",      /* offer wording once confirmed */
 };

@@ -139,7 +139,7 @@
     var dl = $("#drawer-dl"); dl.textContent = "";
     F.forEach(function (f) { dl.appendChild(el("div", {}, [el("dt", { text: f[0] }), el("dd", {}, [typeof f[1] === "object" ? f[1] : document.createTextNode(String(f[1]))])])); });
     var wa = $("#drawer-wa"); wa.textContent = "";
-    var w = waLink(r.buyer_phone, "Hello " + r.buyer_name + ", this is DPS Varanasi about your Annual Show booking " + r.ref + ".");
+    var w = waLink(r.buyer_phone, "Hello " + r.buyer_name + ", this is DPS Varanasi about your Rang-e-Bachpan booking " + r.ref + ".");
     if (w) wa.appendChild(el("a", { class: "btn btn-wa btn-sm", href: w, target: "_blank", rel: "noopener noreferrer", text: "Message on WhatsApp" }));
     if (!keepNote) $("#review-note").value = r.office_note || "";
     var hasPay = !!r.payment_utr;
@@ -361,7 +361,7 @@
     if (other) box.appendChild(el("p", { class: "adm-hint", text: other + " other visitor" + (other === 1 ? "" : "s") + " saved progress but did not agree to be contacted, so their details are not shown here." }));
     if (!ok.length) { box.appendChild(el("p", { class: "adm-empty", text: "Nobody who agreed to be contacted has left part-way in this period." })); return; }
     ok.forEach(function (d) {
-      var x = d.data || {}, wa = waLink(x.buyer_phone, "Hello" + (x.buyer_name ? " " + x.buyer_name : "") + ", this is DPS Varanasi. You asked us to help if you did not finish booking Annual Show tickets. Can we help you finish?");
+      var x = d.data || {}, wa = waLink(x.buyer_phone, "Hello" + (x.buyer_name ? " " + x.buyer_name : "") + ", this is DPS Varanasi. You asked us to help if you did not finish booking Rang-e-Bachpan tickets. Can we help you finish?");
       var tier = x.tier ? (TIER_NAME[x.tier] || "Earlier " + OLD_NAME[x.tier]) + " × " + (x.quantity || 1) : "";
       var contact = [x.buyer_name, fmtPhone(x.buyer_phone), x.buyer_email, tier].filter(Boolean).join(" · ");
       var er = el("button", { type: "button", class: "btn btn-ghost btn-sm", text: "Erase" }); er.setAttribute("aria-label", "Erase saved progress of " + (x.buyer_name || "this visitor"));
