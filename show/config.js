@@ -42,5 +42,12 @@ window.SHOW_CONFIG = {
   SHOWS: [
     { time: "5:30 PM", title: "When the River Calls" },
     { time: "6:30 PM", title: "Macbeth" }
-  ]
+  ],
+
+  /* ---- LANDING PAGE V2 OPTIONAL SECTIONS (preview) ----
+     Both stay hidden until the school confirms. Set to true to show them. */
+  SHOW_GUESTS: false,
+  GUESTS: [],                 /* e.g. [{ name: "Guest name", role: "Guest of Honour" }] once confirmed */
+  SHOW_ROTARY_OFFER: false,
+  ROTARY_OFFER_TEXT: "",      /* offer wording once confirmed */
 };
