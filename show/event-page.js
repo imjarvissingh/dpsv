@@ -1,4 +1,4 @@
-/* Countdown to curtain up for the public show page. No libraries; reads the target time from data-target. */
+/* Countdown to the start of the programme for the public show page. No libraries; reads the target time from data-target. */
 (function () {
   "use strict";
   var el = document.querySelector(".countdown");
@@ -18,7 +18,7 @@
     parts.h.textContent = pad(h);
     parts.m.textContent = pad(m);
     parts.s.textContent = pad(s);
-    el.setAttribute("aria-label", "Countdown to curtain up: " + d + " days, " + h + " hours, " + m + " minutes");
+    el.setAttribute("aria-label", "Countdown to the start of the programme: " + d + " days, " + h + " hours, " + m + " minutes");
     if (left > 0) setTimeout(tick, 1000 - (Date.now() % 1000));
   }
   tick();

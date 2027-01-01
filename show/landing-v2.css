@@ -421,3 +421,18 @@ body.v2 { background: var(--v2-bg); color: var(--v2-ink); font-family: var(--v2-
   .v2-poster, .v2-play { will-change: auto; transform: none !important; }
 }
 .reduced .v2-stage, .reduced .v2-intro::after, .reduced .v2-skip-intro { display: none !important; }
+
+/* Full programme flow and venue ticket counter */
+.v2 .sched.v2-programme { display: block; border-top: 1px solid var(--v2-line-strong); }
+.v2 .sched.v2-programme li { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; padding: 1rem .4rem; border-top: 0; border-bottom: 1px solid var(--v2-line); }
+.v2 .sched.v2-programme .sched-time { font-size: 1.2rem; line-height: 1.35; }
+.v2 .sched .tbc { align-self: flex-start; justify-self: start; color: #6b4e00; font-family: var(--v2-sans); font-size: .88rem; line-height: 1.4; }
+.v2-play-no .tbc { display: inline-block; margin-top: .35rem; font-family: var(--v2-sans); font-size: .75rem; letter-spacing: .02em; text-transform: none; }
+.v2 .counter-note { margin: 1rem auto 1.5rem; max-width: 760px; padding: 14px 18px; border-radius: 4px; background: #fff8e8; border: 1px solid var(--v2-line-strong); color: var(--v2-ink); font-size: 1rem; line-height: 1.6; text-align: center; }
+.v2 .counter-note-book { margin: .8rem 0 1rem; font-size: .92rem; text-align: left; }
+.v2 .late-note.arrival-note { background: transparent; border: 1px solid var(--v2-line-strong); color: var(--v2-ink); }
+.v2 .late-note.arrival-note b { color: var(--v2-accent-deep); }
+@media (min-width: 700px) {
+  .v2 .sched.v2-programme li { grid-template-columns: 15.5rem minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; column-gap: 1.5rem; }
+  .v2 .sched.v2-programme .tbc { justify-self: start; }
+}

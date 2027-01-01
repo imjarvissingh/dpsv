@@ -22,9 +22,9 @@ window.SHOW_CONFIG = {
      Overwrite the placeholder files, or point *_SRC at the real files (jpg/png/webp/svg).
      Keep roughly a 5:7 portrait shape (e.g. 1000 x 1400 px); the slot crops to fit without moving the page.
      Set *_IS_PLACEHOLDER to false once the real poster is in; that hides the "poster to be added" caption. */
-  POSTER_RIVER_SRC: "assets/annual-show-river-dec11.webp",
+  POSTER_RIVER_SRC: "assets/annual-show-river-dec11.webp?v=timings1",
   POSTER_RIVER_IS_PLACEHOLDER: false,
-  POSTER_MACBETH_SRC: "assets/annual-show-macbeth-dec11.webp",
+  POSTER_MACBETH_SRC: "assets/annual-show-macbeth-dec11.webp?v=timings1",
   POSTER_MACBETH_IS_PLACEHOLDER: false,
 
   /* Ticket prices in rupees: Diamond is rows B to J, Gold is rows K to AE.
@@ -38,10 +38,11 @@ window.SHOW_CONFIG = {
   /* Facts shown on the page and on the confirmation card. */
   SHOW_DATE_LABEL: "31 January 2027",
   VENUE: "Rudraksh International Cooperation & Convention Centre, Sigra, Varanasi",
-  GATES_LABEL: "5:00 PM",
+  AUDIENCE_ENTRY_LABEL: "3:30 PM",
+  GATES_LABEL: "4:30 PM", /* Please be seated by this time; the programme begins then. */
   SHOWS: [
-    { time: "5:30 PM", title: "When the River Calls" },
-    { time: "6:30 PM", title: "Macbeth" }
+    { time: "When the River Calls", title: "Start time: to be confirmed" },
+    { time: "Macbeth", title: "Start time: to be confirmed" }
   ],
 
   /* ---- LANDING PAGE V2 OPTIONAL SECTIONS (preview) ----
