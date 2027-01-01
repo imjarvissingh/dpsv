@@ -1,4 +1,5 @@
-/* Rang-e-Bachpan landing page v2: scroll reveals, progress line, sticky book bar, optional sections.
+/* Rang-e-Bachpan landing page v3: scroll reveals, progress line, sticky book bar, optional sections,
+   short skippable intro, and progressive-enhancement lazy WebGL stage loader.
    Does not touch the booking form logic in show.js. */
 (function () {
   "use strict";
@@ -23,6 +24,41 @@
   }
   var ot = document.getElementById("offer-text");
   if (ot && C.ROTARY_OFFER_TEXT) ot.textContent = C.ROTARY_OFFER_TEXT;
+
+  /* Short cinematic intro (<= 1.25s, skippable, never blocks Book tickets) */
+  var introDone = false;
+  var skipBtn = document.getElementById("v2-skip-intro");
+  var introTimer = 0;
+  function finishIntro(instant) {
+    if (introDone) return;
+    introDone = true;
+    if (introTimer) { clearTimeout(introTimer); introTimer = 0; }
+    root.classList.remove("v2-intro");
+    if (instant) root.classList.add("v2-intro-done");
+    if (skipBtn) skipBtn.hidden = true;
+    if (window.__SHOW_STAGE__ && typeof window.__SHOW_STAGE__.finishIntro === "function") {
+      window.__SHOW_STAGE__.finishIntro();
+    }
+  }
+  if (!reduce) {
+    root.classList.add("v2-intro");
+    if (skipBtn) {
+      skipBtn.hidden = false;
+      skipBtn.addEventListener("click", function () { finishIntro(true); });
+    }
+    window.addEventListener("keydown", function onKey(e) {
+      if (e.key === "Escape") { finishIntro(true); window.removeEventListener("keydown", onKey); }
+    });
+    document.addEventListener("click", function onBook(e) {
+      if (e.target && e.target.closest && e.target.closest('a[href="#book"]')) {
+        finishIntro(true);
+        document.removeEventListener("click", onBook);
+      }
+    });
+    introTimer = setTimeout(function () { finishIntro(false); }, 1250);
+  } else {
+    introDone = true;
+  }
 
   /* Scroll reveals */
   var items = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
@@ -59,4 +95,51 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
   update();
+
+  /* Progressive enhancement: lazy-load WebGL stage only on capable devices after first paint */
+  function webglSkipReason() {
+    if (reduce) return "reduced-motion";
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn) {
+      if (conn.saveData) return "save-data";
+      if (conn.effectiveType === "slow-2g" || conn.effectiveType === "2g") return "slow-connection";
+    }
+    if (navigator.deviceMemory && navigator.deviceMemory <= 2) return "low-memory";
+    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) return "low-cores";
+    try {
+      var c = document.createElement("canvas");
+      var ctx = c.getContext("webgl2") || c.getContext("webgl") || c.getContext("experimental-webgl");
+      if (!ctx) return "no-webgl";
+    } catch (e) {
+      return "no-webgl";
+    }
+    return "";
+  }
+
+  var skip = webglSkipReason();
+  if (skip) {
+    window.__SHOW_STAGE_FALLBACK__ = skip;
+    return;
+  }
+
+  function loadStage() {
+    import("./stage-webgl.js?v=1").then(function (mod) {
+      if (mod && typeof mod.initStage === "function") {
+        mod.initStage({ skipIntro: introDone });
+      }
+    }).catch(function () {
+      window.__SHOW_STAGE_FALLBACK__ = "load-error";
+    });
+  }
+
+  /* Wait until after first paint so initial render is never delayed */
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(loadStage, { timeout: 250 });
+      } else {
+        setTimeout(loadStage, 60);
+      }
+    });
+  });
 })();
