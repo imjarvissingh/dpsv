@@ -1,4 +1,4 @@
-/* Theatreverse landing page v2: light, warm theme with scroll motion inspired by editorial studio sites.
+/* Rang-e-Bachpan landing page v2: light, warm theme with scroll motion inspired by editorial studio sites.
    Loaded last by show/index.html only. Booking form, seat picker and admin keep their own styles.
    Motion uses transform/opacity/clip-path only, and is switched off for prefers-reduced-motion. */
 
@@ -332,3 +332,16 @@ body.v2 { background: var(--v2-bg); color: var(--v2-ink); font-family: var(--v2-
 
 .v2 .v2-tel { white-space: nowrap; }
 .v2-seal { left: auto; right: -1.2rem; bottom: -1.4rem; }
+
+/* Rang-e-Bachpan update */
+.v2-hero h1 {  }
+.v2-hero-copy { container-type: inline-size; }
+.v2-hero h1 .v2-nowrap { white-space: nowrap; display: inline-block; max-width: 100%; font-size: min(1em, 10.4cqw); letter-spacing: -.02em; }
+.v2-legacy { display: inline-flex; align-items: center; gap: .65rem; margin: .2rem 0 1rem; padding: .45rem 1rem; border: 1px solid var(--v2-line-strong); border-radius: 999px; background: var(--v2-paper); font: 700 .85rem/1.2 var(--v2-sans); color: var(--v2-ink); }
+.v2-legacy-num { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--v2-ink); color: #fbf6ec; font: 600 .95rem/1 var(--v2-serif); }
+.v2-performers { margin: 0 0 1rem; font: 700 .9rem/1.4 var(--v2-sans); color: var(--v2-accent-deep); }
+.v2-story { margin: 0 0 1.4rem; font: italic 500 1.12rem/1.55 var(--v2-serif); color: var(--v2-ink-2); }
+/* Keep the ticket note below the official creative so it does not cover the poster text. */
+.v2 .v2-seal, .v2 .v2-seal:visited { position: static; display: flex; align-items: baseline; justify-content: center; gap: .35rem; width: fit-content; height: auto; margin: 1.5rem 0 0 auto; padding: .55rem 1rem; border-radius: 999px; transform: none !important; box-shadow: none; font-size: .9rem; }
+.v2 .v2-hero-art .v2-seal, .v2 .v2-hero-art .v2-seal:visited { background: var(--v2-ink); color: #fff; animation: none; border-radius: 999px; }
+.v2 .v2-hero-art .v2-seal b, .v2 .v2-hero-art .v2-seal span { color: #fff; font-family: var(--v2-sans); font-size: .9rem; }

@@ -1,4 +1,4 @@
-/* Theatreverse landing page v2: scroll reveals, progress line, sticky book bar, optional sections.
+/* Rang-e-Bachpan landing page v2: scroll reveals, progress line, sticky book bar, optional sections.
    Does not touch the booking form logic in show.js. */
 (function () {
   "use strict";
