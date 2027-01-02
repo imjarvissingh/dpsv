@@ -958,3 +958,84 @@ html.reduced .pb-static figcaption, html.no-js .pb-static figcaption { padding: 
   .pb-key .ka[lang="hi"] .ka-foot { padding-top: 3cqw; }
 }
 .ka-tall .ka[lang="hi"] .ka-foot { padding-top: 3cqw; }
+
+
+/* Introduction supplied for the Rang-e-Bachpan content review */
+.ms-intro {
+  background: #6e120e;
+  color: #fdf6e9;
+  border-top: 4px solid #c9a24a;
+  border-bottom: 4px solid #c9a24a;
+}
+.ms-intro-inner { max-width: 940px; margin: 0 auto; }
+.ms-page .ms-intro-title {
+  margin: 0 0 clamp(32px, 4vw, 56px);
+  font-family: var(--ms-display);
+  font-size: clamp(42px, 6.2vw, 86px);
+  font-weight: 400; line-height: 1.04; letter-spacing: -.015em;
+  color: #fff8eb;
+  max-width: 18ch;
+}
+.ms-intro-body { max-width: 760px; }
+.ms-page .ms-intro-body p {
+  margin: 0 0 24px;
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.8;
+  color: #fdf6e9;
+}
+.ms-page .ms-intro-body .ms-intro-highlight,
+.ms-page .ms-intro-body .ms-intro-question {
+  font-family: var(--ms-display);
+  font-size: clamp(29px, 3.6vw, 46px);
+  line-height: 1.2;
+  color: #f6d99c;
+  padding: 10px 0;
+}
+.ms-intro-end {
+  margin-top: 40px; padding-top: 28px;
+  border-top: 1px solid rgba(246,217,156,.45);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 20px;
+}
+.ms-page .ms-intro-end p {
+  margin: 0; flex: 1 1 360px;
+  color: #fff8eb; font-size: 16px; font-weight: 600; line-height: 1.6;
+}
+.ms-page .ms-intro-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 12px 30px;
+  background: #f6d99c; color: #5e100c;
+  border: 2px solid #f6d99c; border-radius: 999px;
+  font-weight: 700; font-size: 16px; text-decoration: none;
+}
+.ms-page .ms-intro-cta:hover { background: transparent; color: #fff8eb; }
+.ms-page .ms-intro-cta:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+html[lang="hi"] .ms-page .ms-intro-title { font-family: "Noto Serif Devanagari", serif; line-height: 1.35; letter-spacing: 0; max-width: 100%; }
+html[lang="hi"] .ms-page .ms-intro-body .ms-intro-highlight,
+html[lang="hi"] .ms-page .ms-intro-body .ms-intro-question { font-family: "Noto Serif Devanagari", serif; line-height: 1.5; }
+.ms-visitor-notes { padding-top: 48px; padding-bottom: 48px; }
+.ms-notes.ms-notes-two { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 0; }
+.ms-notes-two .ms-note p { max-width: 60ch; }
+.ms-play-meta { display: block; line-height: 1.6; }
+.ms-ledger .ms-ledger-time.ms-ledger-event { font-family: var(--ms-sans); font-size: 13px; font-weight: 600; line-height: 1.5; }
+#h-visit { font-size: clamp(28px, 3.6vw, 46px); line-height: 1.2; overflow-wrap: anywhere; }
+#visit .ms-visit-grid { grid-template-columns: 1.4fr 1fr 1fr; }
+#visit .ms-visit-col h3 { overflow-wrap: anywhere; line-height: 1.25; }
+.ms-rules ul.ms-rules-list, .ms-rules ol {
+  margin: 0; padding-left: 20px;
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 36px;
+  font-size: 14.5px; color: var(--ms-ink-soft);
+}
+.pb-cap .ms-cap-tag { letter-spacing: .08em; line-height: 1.5; }
+.pb-cap-both .ms-cap-tag { max-width: 300px; }
+@media (max-width: 900px) {
+  .ms-notes.ms-notes-two,
+  #visit .ms-visit-grid { grid-template-columns: 1fr; }
+  .ms-rules ul.ms-rules-list { grid-template-columns: 1fr; }
+  .pb-cap-both .ms-cap-tag { max-width: none; }
+}
+
+.ms-note p.ms-note-extra { margin-top: 12px; }
+#visit .ms-visit-col p, .ms-good li { overflow-wrap: anywhere; }
+
+a[href="tel:+919369614744"] { white-space: nowrap; }

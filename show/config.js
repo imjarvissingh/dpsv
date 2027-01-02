@@ -36,13 +36,13 @@ window.SHOW_CONFIG = {
   HELP_PHONE: "",
 
   /* Facts shown on the page and on the confirmation card. */
-  SHOW_DATE_LABEL: "31 January 2027",
+  SHOW_DATE_LABEL: "Sunday, 31 January 2027",
   VENUE: "Rudraksh International Cooperation & Convention Centre, Sigra, Varanasi",
   SHOW_TIME_LABEL: "4:00 PM to 8:00 PM",
   AUDIENCE_ENTRY_LABEL: "3:30 PM",
   SHOWS: [
-    { time: "When the River Calls", title: "Start time: to be confirmed" },
-    { time: "Macbeth", title: "Start time: to be confirmed" }
+    { time: "When the River Calls", title: "Event time: Sunday, 31 January 2027 · 4:00 PM to 8:00 PM" },
+    { time: "Macbeth", title: "Event time: Sunday, 31 January 2027 · 4:00 PM to 8:00 PM" }
   ],
 
   /* ---- LANDING PAGE V2 OPTIONAL SECTIONS (preview) ----
