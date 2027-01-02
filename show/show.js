@@ -401,12 +401,12 @@
     $("#done-ref").textContent = b.ref || "";
     var head = $("#done-status"), h = $("#done-h"), note = $("#done-note");
     head.className = "ticket-status";
-    if (status === "verified") { head.classList.add("verified"); h.textContent = "Payment verified: your tickets are confirmed"; note.textContent = "Please keep this card. Show it at the gate with your reference. See you on 31 January!"; }
+    if (status === "verified") { head.classList.add("verified"); h.textContent = "Payment verified: your tickets are confirmed"; note.textContent = "Please keep this card. If you booked online, go to the registration desk, where our team will verify your details against its list of online bookings. Please keep your booking ID and the name and mobile number used for booking handy. See you on 31 January!"; }
     else if (status === "rejected") { head.classList.add("rejected"); h.textContent = "We could not verify your payment"; note.textContent = "The show desk could not match your payment. Please contact the school with your reference."; $(".tick", head).textContent = "!"; }
-    else { h.textContent = "Payment details submitted, under verification"; note.textContent = "We will check your payment and confirm on WhatsApp. Please keep this card: take a screenshot and show it at the gate along with your reference."; }
+    else { h.textContent = "Payment details submitted, under verification"; note.textContent = "We will check your payment and confirm on WhatsApp. Please keep this card: take a screenshot and keep it with you. If you booked online, go to the registration desk, where our team will verify your details against its list of online bookings. Please keep your booking ID and the name and mobile number used for booking handy."; }
     var dl = $("#done-dl"); dl.textContent = "";
     var rows = [["Ticket type", TIER_NAME[b.tier] || ""], ["Quantity", String(b.quantity || "")], ["Amount paid", inr(b.amount || 0)],
-      ["Booked by", b.name || ""], ["Date", C.SHOW_DATE_LABEL || "31 January 2027"], ["Time", C.SHOW_TIME_LABEL || "3:30 PM to 10:00 PM"], ["Venue", C.VENUE || ""]];
+      ["Booked by", b.name || ""], ["Date", C.SHOW_DATE_LABEL || "31 January 2027"], ["Time", C.SHOW_TIME_LABEL || "4:00 PM to 8:00 PM"], ["Venue", C.VENUE || ""]];
     if(assigned && b.seat_codes?.length)rows.splice(2,0,["Seats",b.seat_codes.join(", ")]);
     (C.SHOWS || []).forEach(function (s) { rows.push([s.time, s.title]); });
     if (d.utr) rows.push(["UTR", d.utr]);
