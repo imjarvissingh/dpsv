@@ -7,7 +7,7 @@
   <meta name="description" content="Rang-e-Bachpan: The Joy of Expression. Sunday 31 January 2027 at Rudraksh International Cooperation &amp; Convention Centre, Sigra, Varanasi. Two plays, When the River Calls and Macbeth, in one evening. Audience entry from 3:30 PM; the programme begins at 4:30 PM. Open to everyone. Book your tickets online.">
   <meta name="theme-color" content="#e8cca9">
   <link rel="icon" href="assets/dps-varanasi-official-logo.png" type="image/png">
-  <link rel="preload" as="image" href="assets/stage-still-1.webp" type="image/webp">
+  <link rel="preload" as="image" href="assets/annual-show-river-dec11.webp?v=timings1" type="image/webp">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Delhi Public School, Varanasi">
   <meta property="og:title" content="Rang-e-Bachpan: The Joy of Expression · 31 January 2027 · Varanasi">
@@ -31,9 +31,9 @@
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="show.css?v=programme3">
   <link rel="stylesheet" href="seat-picker.css?v=hall2">
-  <link rel="stylesheet" href="motionsites-show.css?v=ms1">
+  <link rel="stylesheet" href="motionsites-show.css?v=ms2">
   <link rel="stylesheet" href="i18n.css?v=bilingual3">
-  <script>document.documentElement.className = "js ms-intro-pending";</script>
+  <script src="js-class.js"></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -85,65 +85,210 @@
 </header>
 
 <main id="top">
-  <!-- ===================== PINNED SCROLL STORY (RENAISSANCE FILM) ===================== -->
+  <!-- ===================== PINNED SCROLL STORY: key art → River poster → Macbeth poster → both ===================== -->
   <section class="ms-track" id="ms-track" aria-label="Rang-e-Bachpan: The Joy of Expression">
     <div class="ms-screen" id="ms-screen">
-      <div class="ms-stage-wrap" id="ms-stage-wrap" aria-hidden="true">
-        <canvas class="ms-stage-canvas" id="ms-canvas" width="1280" height="720"></canvas>
+      <div class="pb-wall" aria-hidden="true">
+        <svg class="pb-wall-curtains" viewBox="0 0 1440 900" preserveAspectRatio="none" focusable="false">
+          <defs>
+            <linearGradient id="pb-cloth" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#6e120e"/><stop offset=".3" stop-color="#a8201a"/><stop offset=".55" stop-color="#7c1511"/><stop offset=".8" stop-color="#9c1d17"/><stop offset="1" stop-color="#5e0f0c"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 0 H120 C112 260 104 600 150 900 H0 Z" fill="url(#pb-cloth)"/>
+          <path d="M1440 0 H1320 C1328 260 1336 600 1290 900 H1440 Z" fill="url(#pb-cloth)"/>
+          <path d="M120 0 C112 260 104 600 150 900 M1320 0 C1328 260 1336 600 1290 900" fill="none" stroke="#c9a24a" stroke-width="2" opacity=".75"/>
+        </svg>
       </div>
-      <div class="ms-film-veil" id="ms-film-veil" aria-hidden="true"></div>
 
-      <!-- Scene 0: Opening Playbill Hero -->
-      <div class="ms-hero" id="ms-hero">
-        <div class="ms-hero-lede">
-          <p class="ms-hero-eyebrow">25 Years of DPS Legacy</p>
-          <p class="ms-lede-copy">Delhi Public School, Varanasi invites families across the city to an evening of live student theatre at Rudraksh.</p>
-          <div class="ms-hero-meta">
-            <span>Sunday, 31 January 2027</span>
-            <span>Entry 3:30 PM · Seated by 4:30 PM</span>
-            <span>Diamond ₹999 · Gold ₹599</span>
+      <div class="pb-world" id="pb-world" aria-hidden="true">
+        <figure class="pb-poster" id="pb-river">
+          <img data-story-poster="river" src="assets/annual-show-river-dec11.webp?v=timings1" alt="" width="1024" height="1536" decoding="async">
+        </figure>
+        <figure class="pb-poster" id="pb-mac">
+          <img data-story-poster="macbeth" src="assets/annual-show-macbeth-dec11.webp?v=timings1" alt="" width="1024" height="1535" decoding="async">
+        </figure>
+      </div>
+
+      <!-- Scene 0: original key-art poster (code-built vector) -->
+      <div class="pb-key" id="pb-key">
+        <h1 class="sr pb-h1">Rang-e-Bachpan: The Joy of Expression</h1>
+        <article class="ka ka-en" lang="en" data-ka="live">
+          
+        <svg class="ka-curtains" viewBox="0 0 1000 1250" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="live-cloth" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#6e120e"/>
+              <stop offset=".18" stop-color="#a8201a"/>
+              <stop offset=".34" stop-color="#7c1511"/>
+              <stop offset=".52" stop-color="#b3261e"/>
+              <stop offset=".7" stop-color="#7a1410"/>
+              <stop offset=".86" stop-color="#9c1d17"/>
+              <stop offset="1" stop-color="#5e0f0c"/>
+            </linearGradient>
+            <linearGradient id="live-val" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8c1813"/>
+              <stop offset=".7" stop-color="#a8201a"/>
+              <stop offset="1" stop-color="#6e120e"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 0 H1000 V54 C960 54 950 92 910 92 C870 92 860 54 820 54 C780 54 770 92 730 92 C690 92 680 54 640 54 C600 54 590 92 550 92 C510 92 500 54 460 54 C420 54 410 92 370 92 C330 92 320 54 280 54 C240 54 230 92 190 92 C150 92 140 54 100 54 C60 54 50 92 0 92 Z" fill="url(#live-val)"/>
+          <path d="M0 92 C60 92 60 54 100 54 C140 54 150 92 190 92 C230 92 240 54 280 54 C320 54 330 92 370 92 C410 92 420 54 460 54 C500 54 510 92 550 92 C590 92 600 54 640 54 C680 54 690 92 730 92 C770 92 780 54 820 54 C860 54 870 92 910 92 C950 92 960 54 1000 54" fill="none" stroke="#c9a24a" stroke-width="3"/>
+          <path d="M0 0 H118 C112 300 104 640 150 1250 H0 Z" fill="url(#live-cloth)"/>
+          <path d="M1000 0 H882 C888 300 896 640 850 1250 H1000 Z" fill="url(#live-cloth)"/>
+          <path d="M118 0 C112 300 104 640 150 1250" fill="none" stroke="#c9a24a" stroke-width="2.5" opacity=".8"/>
+          <path d="M882 0 C888 300 896 640 850 1250" fill="none" stroke="#c9a24a" stroke-width="2.5" opacity=".8"/>
+          <path d="M40 0 C36 400 34 800 52 1250 M78 0 C74 400 70 820 96 1250" stroke="#4d0c0a" stroke-width="3" opacity=".35" fill="none"/>
+          <path d="M960 0 C964 400 966 800 948 1250 M922 0 C926 400 930 820 904 1250" stroke="#4d0c0a" stroke-width="3" opacity=".35" fill="none"/>
+        </svg>
+          <div class="ka-frame" aria-hidden="true"></div>
+          <div class="ka-in">
+            <img class="ka-logo" src="assets/dps-varanasi-official-logo.png" alt="Delhi Public School, Varanasi" width="1251" height="317">
+            <p class="ka-legacy"><i></i><span>25 Years of DPS Legacy</span><i></i></p>
+            <p class="ka-title"><span>Rang-e-</span><em>Bachpan</em></p>
+            <p class="ka-joy">The Joy of Expression</p>
+            <svg class="ka-wave" viewBox="0 0 600 60" aria-hidden="true" focusable="false">
+              <path d="M10 34 C 60 6, 110 6, 160 34 S 260 62, 310 34 S 410 6, 460 34 S 550 60, 590 30" fill="none" stroke="#1f6f78" stroke-width="4" stroke-linecap="round"/>
+              <path d="M40 46 C 90 22, 140 22, 190 46 S 290 70, 340 46 S 440 22, 490 46 S 560 64, 580 50" fill="none" stroke="#b8893a" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <p class="ka-sub">Live performance by our learners</p>
+            <div class="ka-plays">
+              <div class="ka-play">
+                <svg viewBox="0 0 64 40" aria-hidden="true" focusable="false"><path d="M4 30 C 16 12, 26 12, 34 26 C 42 12, 52 12, 60 30" fill="none" stroke="#1f6f78" stroke-width="3.2" stroke-linecap="round"/><circle cx="34" cy="10" r="3" fill="#b8893a"/></svg>
+                <b>When the River Calls</b><span>Ganga ki Pukar</span>
+              </div>
+              <div class="ka-motif" aria-hidden="true">
+                <svg viewBox="0 0 120 64" focusable="false">
+                  <path d="M14 46 L10 16 L28 30 L40 8 L52 30 L70 16 L66 46 Z" fill="none" stroke="#a8201a" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M14 52 H66" stroke="#a8201a" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="40" cy="6" r="2.6" fill="#b8893a"/>
+                  <path d="M92 6 L97 40 H87 Z" fill="#1c140f"/>
+                  <path d="M78 42 H106" stroke="#b8893a" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M92 44 V58" stroke="#1c140f" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="92" cy="60" r="2.6" fill="#b8893a"/>
+                </svg>
+              </div>
+              <div class="ka-play">
+                <svg viewBox="0 0 64 40" aria-hidden="true" focusable="false"><g transform="rotate(38 32 20)"><path d="M32 2 L36 24 H28 Z" fill="#1c140f"/><path d="M23 25.5 H41" stroke="#b8893a" stroke-width="3" stroke-linecap="round"/><path d="M32 27 V35" stroke="#1c140f" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="37" r="2" fill="#b8893a"/></g></svg>
+                <b>Macbeth</b><span>Shakespeare</span>
+              </div>
+            </div>
+            <p class="ka-both">Two plays · One evening</p>
+            <div class="ka-foot">
+              <p class="ka-date">Sunday, 31 January 2027</p>
+              <p class="ka-time">Entry 3:30 PM · Seated by 4:30 PM</p>
+              <p class="ka-venue">Rudraksh International Cooperation &amp; Convention Centre, Sigra, Varanasi</p>
+            </div>
           </div>
-        </div>
-
-        <div class="ms-scroll-cue" aria-hidden="true">
-          <span>scroll</span>
-          <i class="ms-scroll-line"></i>
-        </div>
-
-        <div class="ms-hero-title-wrap">
-          <p class="ms-hero-kicker-line">The Joy of Expression</p>
-          <h1 class="ms-hero-title">
-            <span class="ms-clip"><span class="ms-word">Rang-e-<em>Bachpan</em></span></span>
-          </h1>
-        </div>
+        </article>
+        <article class="ka ka-hi" lang="hi" data-ka="livehi">
+          
+        <svg class="ka-curtains" viewBox="0 0 1000 1250" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="livehi-cloth" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#6e120e"/>
+              <stop offset=".18" stop-color="#a8201a"/>
+              <stop offset=".34" stop-color="#7c1511"/>
+              <stop offset=".52" stop-color="#b3261e"/>
+              <stop offset=".7" stop-color="#7a1410"/>
+              <stop offset=".86" stop-color="#9c1d17"/>
+              <stop offset="1" stop-color="#5e0f0c"/>
+            </linearGradient>
+            <linearGradient id="livehi-val" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8c1813"/>
+              <stop offset=".7" stop-color="#a8201a"/>
+              <stop offset="1" stop-color="#6e120e"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 0 H1000 V54 C960 54 950 92 910 92 C870 92 860 54 820 54 C780 54 770 92 730 92 C690 92 680 54 640 54 C600 54 590 92 550 92 C510 92 500 54 460 54 C420 54 410 92 370 92 C330 92 320 54 280 54 C240 54 230 92 190 92 C150 92 140 54 100 54 C60 54 50 92 0 92 Z" fill="url(#livehi-val)"/>
+          <path d="M0 92 C60 92 60 54 100 54 C140 54 150 92 190 92 C230 92 240 54 280 54 C320 54 330 92 370 92 C410 92 420 54 460 54 C500 54 510 92 550 92 C590 92 600 54 640 54 C680 54 690 92 730 92 C770 92 780 54 820 54 C860 54 870 92 910 92 C950 92 960 54 1000 54" fill="none" stroke="#c9a24a" stroke-width="3"/>
+          <path d="M0 0 H118 C112 300 104 640 150 1250 H0 Z" fill="url(#livehi-cloth)"/>
+          <path d="M1000 0 H882 C888 300 896 640 850 1250 H1000 Z" fill="url(#livehi-cloth)"/>
+          <path d="M118 0 C112 300 104 640 150 1250" fill="none" stroke="#c9a24a" stroke-width="2.5" opacity=".8"/>
+          <path d="M882 0 C888 300 896 640 850 1250" fill="none" stroke="#c9a24a" stroke-width="2.5" opacity=".8"/>
+          <path d="M40 0 C36 400 34 800 52 1250 M78 0 C74 400 70 820 96 1250" stroke="#4d0c0a" stroke-width="3" opacity=".35" fill="none"/>
+          <path d="M960 0 C964 400 966 800 948 1250 M922 0 C926 400 930 820 904 1250" stroke="#4d0c0a" stroke-width="3" opacity=".35" fill="none"/>
+        </svg>
+          <div class="ka-frame" aria-hidden="true"></div>
+          <div class="ka-in">
+            <img class="ka-logo" src="assets/dps-varanasi-official-logo.png" alt="Delhi Public School, Varanasi" width="1251" height="317">
+            <p class="ka-legacy"><i></i><span>DPS की विरासत के 25 वर्ष</span><i></i></p>
+            <p class="ka-title"><span>रंग-ए-</span><em>बचपन</em></p>
+            <p class="ka-joy">अभिव्यक्ति का आनंद</p>
+            <svg class="ka-wave" viewBox="0 0 600 60" aria-hidden="true" focusable="false">
+              <path d="M10 34 C 60 6, 110 6, 160 34 S 260 62, 310 34 S 410 6, 460 34 S 550 60, 590 30" fill="none" stroke="#1f6f78" stroke-width="4" stroke-linecap="round"/>
+              <path d="M40 46 C 90 22, 140 22, 190 46 S 290 70, 340 46 S 440 22, 490 46 S 560 64, 580 50" fill="none" stroke="#b8893a" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <p class="ka-sub">हमारे बच्चों की जीवंत प्रस्तुति</p>
+            <div class="ka-plays">
+              <div class="ka-play">
+                <svg viewBox="0 0 64 40" aria-hidden="true" focusable="false"><path d="M4 30 C 16 12, 26 12, 34 26 C 42 12, 52 12, 60 30" fill="none" stroke="#1f6f78" stroke-width="3.2" stroke-linecap="round"/><circle cx="34" cy="10" r="3" fill="#b8893a"/></svg>
+                <b>गंगा की पुकार</b><span>When the River Calls</span>
+              </div>
+              <div class="ka-motif" aria-hidden="true">
+                <svg viewBox="0 0 120 64" focusable="false">
+                  <path d="M14 46 L10 16 L28 30 L40 8 L52 30 L70 16 L66 46 Z" fill="none" stroke="#a8201a" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M14 52 H66" stroke="#a8201a" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="40" cy="6" r="2.6" fill="#b8893a"/>
+                  <path d="M92 6 L97 40 H87 Z" fill="#1c140f"/>
+                  <path d="M78 42 H106" stroke="#b8893a" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M92 44 V58" stroke="#1c140f" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="92" cy="60" r="2.6" fill="#b8893a"/>
+                </svg>
+              </div>
+              <div class="ka-play">
+                <svg viewBox="0 0 64 40" aria-hidden="true" focusable="false"><g transform="rotate(38 32 20)"><path d="M32 2 L36 24 H28 Z" fill="#1c140f"/><path d="M23 25.5 H41" stroke="#b8893a" stroke-width="3" stroke-linecap="round"/><path d="M32 27 V35" stroke="#1c140f" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="37" r="2" fill="#b8893a"/></g></svg>
+                <b>मैकबेथ</b><span>Macbeth</span>
+              </div>
+            </div>
+            <p class="ka-both">दो नाटक · एक शाम</p>
+            <div class="ka-foot">
+              <p class="ka-date">रविवार, 31 जनवरी 2027</p>
+              <p class="ka-time">प्रवेश दोपहर 3:30 बजे · शाम 4:30 बजे तक बैठ जाएँ</p>
+              <p class="ka-venue">रुद्राक्ष इंटरनेशनल कोऑपरेशन एंड कन्वेंशन सेंटर, सिगरा, वाराणसी</p>
+            </div>
+          </div>
+        </article>
+        <div class="pb-key-cue" aria-hidden="true"><span>scroll</span><i class="ms-scroll-line"></i></div>
       </div>
 
-      <!-- Scene 1 Caption: When the River Calls -->
-      <div class="ms-caption" id="ms-cap-1" aria-hidden="true">
-        <div class="ms-cap-para">
+      <!-- Scene 1: close on the When the River Calls poster -->
+      <div class="ms-caption pb-cap" id="ms-cap-1">
+        <div class="pb-cap-in">
           <span class="ms-cap-tag">Play one · 40 minutes · Aarambh students</span>
-          <p>Twenty years after Kashi gathered by the Ganga to pray for peace, Aarambh’s students give the river a voice on stage.</p>
-        </div>
-        <div class="ms-cap-bottom">
-          <div class="ms-cap-line-clip"><p class="ms-cap-line">When the <em>River</em> Calls</p></div>
+          <p class="pb-cap-line">When the <em>River</em> Calls</p>
+          <p class="pb-cap-text">Twenty years after Kashi gathered by the Ganga to pray for peace, Aarambh’s students give the river a voice on stage.</p>
         </div>
       </div>
 
-      <!-- Scene 2 Caption: Macbeth & Rudraksh Auditorium -->
-      <div class="ms-caption" id="ms-cap-2" aria-hidden="true">
-        <div class="ms-cap-para">
+      <!-- Scene 2: the Macbeth poster -->
+      <div class="ms-caption pb-cap" id="ms-cap-2">
+        <div class="pb-cap-in">
           <span class="ms-cap-tag">Play two · 70 minutes · Main-school learners</span>
-          <p>After a 15-minute break, Shakespeare’s Macbeth takes the Rudraksh stage. Both plays are included in every ticket.</p>
+          <p class="pb-cap-line"><em>Macbeth</em></p>
+          <p class="pb-cap-text">After a 15-minute break, Shakespeare’s Macbeth takes the Rudraksh stage.</p>
         </div>
-        <div class="ms-cap-bottom">
-          <div class="ms-cap-line-clip"><p class="ms-cap-line">Two Plays, <em>One</em> Evening</p></div>
-          <a class="ms-pill ms-cap-cta" href="#book">
+      </div>
+
+      <!-- Scene 3: both posters -->
+      <div class="ms-caption pb-cap pb-cap-both" id="ms-cap-3">
+        <div class="pb-cap-in">
+          <span class="ms-cap-tag">Sunday, 31 January 2027 · Rudraksh, Sigra</span>
+          <p class="pb-cap-line">Two Plays, <em>One</em> Evening</p>
+          <p class="pb-cap-text">Both plays are included in every ticket.</p>
+          <a class="ms-pill pb-cap-cta" href="#book">
             <span class="ms-pill-label">Choose your seats</span>
             <span class="ms-pill-icon" aria-hidden="true">
               <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L10 2M4 2h6v6"/></svg>
             </span>
           </a>
         </div>
+      </div>
+
+      <!-- Reduced-motion / no-JS fallback: key art and both posters, stacked, no pinning -->
+      <div class="pb-static">
+        <figure><img src="assets/annual-show-river-dec11.webp?v=timings1" alt="Poster for When the River Calls" width="1024" height="1536" loading="lazy" decoding="async"><figcaption>Play one · When the River Calls (Ganga ki Pukar)</figcaption></figure>
+        <figure><img src="assets/annual-show-macbeth-dec11.webp?v=timings1" alt="Poster for Macbeth" width="1024" height="1535" loading="lazy" decoding="async"><figcaption>Play two · Macbeth</figcaption></figure>
       </div>
     </div>
   </section>
@@ -580,6 +725,6 @@
 <script src="config.js?v=timings1"></script>
 <script src="show.js?v=timings1"></script>
 <script src="event-page.js?v=timings1"></script>
-<script src="motionsites-show.js?v=ms1"></script>
+<script src="motionsites-show.js?v=ms2"></script>
 </body>
 </html>

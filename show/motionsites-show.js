@@ -1,17 +1,14 @@
-/* Rang-e-Bachpan — MotionSites Renaissance Film scroll engine
-   Single rAF loop, eased scroll-to-film table, CSP-clean <video> frame extractor
-   with instant WebP still fallback for low-end Android phones & reduced motion.
-   Never touches show.js booking logic. */
+/* Rang-e-Bachpan — poster pull-back scroll story.
+   Key-art poster (opening) → close on the When the River Calls poster → full River poster on the playbill wall
+   → across to the Macbeth poster → wide view of both posters, "Two Plays, One Evening".
+   Pure CSS transforms on layered poster images; no video. Never touches show.js booking logic. */
 (function () {
   "use strict";
-
   var root = document.documentElement;
   var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   if (reduce) root.classList.add("reduced");
-
   var C = window.SHOW_CONFIG || {};
 
-  /* 1. Optional sections driven by config.js flags */
   Array.prototype.forEach.call(document.querySelectorAll("[data-flag]"), function (el) {
     el.hidden = C[el.getAttribute("data-flag")] !== true;
   });
@@ -19,360 +16,172 @@
   if (gl && Array.isArray(C.GUESTS)) {
     C.GUESTS.forEach(function (g) {
       if (!g || !g.name) return;
-      var d = document.createElement("div");
-      d.className = "v2-guest";
-      var b = document.createElement("b");
-      b.textContent = g.name;
-      d.appendChild(b);
-      if (g.role) {
-        var sp = document.createElement("span");
-        sp.textContent = g.role;
-        d.appendChild(sp);
-      }
+      var d = document.createElement("div"); d.className = "v2-guest";
+      var b = document.createElement("b"); b.textContent = g.name; d.appendChild(b);
+      if (g.role) { var sp = document.createElement("span"); sp.textContent = g.role; d.appendChild(sp); }
       gl.appendChild(d);
     });
   }
   var ot = document.getElementById("offer-text");
   if (ot && C.ROTARY_OFFER_TEXT) ot.textContent = C.ROTARY_OFFER_TEXT;
 
-  /* 2. Intro title reveal (smooth, immediate under reduced motion) */
-  if (!reduce) {
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        root.classList.remove("ms-intro-pending");
-      });
-    });
-  } else {
-    root.classList.remove("ms-intro-pending");
-  }
+  /* Story posters follow the poster slots in config.js (same files as the Plays section). */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-story-poster]"), function (im) {
+    var src = im.getAttribute("data-story-poster") === "river" ? C.POSTER_RIVER_SRC : C.POSTER_MACBETH_SRC;
+    if (src && im.getAttribute("src") !== src) im.setAttribute("src", src);
+  });
 
-  /* 3. Scroll reveals below the film */
   var reveals = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
   if (!reduce && "IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          e.target.classList.add("is-in");
-          io.unobserve(e.target);
-        }
-      });
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
     reveals.forEach(function (el) { io.observe(el); });
   } else {
     reveals.forEach(function (el) { el.classList.add("is-in"); });
   }
 
-  /* 4. Pinned scroll-story film engine */
   var track = document.getElementById("ms-track");
-  var stageWrap = document.getElementById("ms-stage-wrap");
-  var canvas = document.getElementById("ms-canvas");
-  var veil = document.getElementById("ms-film-veil");
-  var heroEl = document.getElementById("ms-hero");
+  var key = document.getElementById("pb-key");
+  var wall = document.querySelector(".pb-wall");
+  var river = document.getElementById("pb-river");
+  var mac = document.getElementById("pb-mac");
   var hdr = document.getElementById("ms-hdr");
   var sticky = document.getElementById("ms-sticky");
   var bookEl = document.getElementById("book");
   var afterEl = document.getElementById("ms-after");
+  if (!track || !river || !mac) return;
 
-  if (!track || !canvas) return;
-  var cx = canvas.getContext("2d", { alpha: false });
-
-  var STILLS = [
-    "assets/stage-still-1.webp",
-    "assets/stage-still-2.webp",
-    "assets/stage-still-3.webp"
-  ];
-  var isPhone = Math.min(window.innerWidth, window.innerHeight) <= 760;
-  var CLIPS = isPhone
-    ? ["assets/stage-clip-1-sm.mp4", "assets/stage-clip-2-sm.mp4"]
-    : ["assets/stage-clip-1.mp4", "assets/stage-clip-2.mp4"];
-
-  var stillImgs = STILLS.map(function (src) {
-    var im = new Image();
-    im.decoding = "async";
-    im.src = src;
-    return im;
-  });
-
-  /* Low-end phone / Save-Data / reduced-motion check */
-  function shouldSkipVideo() {
-    if (reduce) return "reduced-motion";
-    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    if (conn) {
-      if (conn.saveData) return "save-data";
-      if (conn.effectiveType === "slow-2g" || conn.effectiveType === "2g") return "slow-connection";
-    }
-    if (navigator.deviceMemory && navigator.deviceMemory <= 2) return "low-memory";
-    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) return "low-cores";
-    return "";
-  }
-
-  /* CSP-clean frame store: each clip holds an array of off-screen canvases / ImageBitmaps */
-  var clipFrames = [[], []];
-  var clipReady = [false, false];
-  var skipVideoReason = shouldSkipVideo();
-  if (skipVideoReason) {
-    window.__SHOW_FILM_FALLBACK__ = skipVideoReason;
-  }
-
-  function decodeClip(idx) {
-    if (idx >= CLIPS.length || skipVideoReason) return;
-    var v = document.createElement("video");
-    v.muted = true;
-    v.playsInline = true;
-    v.preload = "auto";
-    v.src = CLIPS[idx];
-    v.style.cssText = "position:fixed;width:2px;height:2px;opacity:0.01;pointer-events:none;left:-9999px;top:0;";
-    document.body.appendChild(v);
-
-    var targetFps = isPhone ? 10 : 14;
-    var maxW = isPhone ? 720 : 1080;
-    var lastCaptured = -1;
-    var finished = false;
-
-    function cleanup() {
-      if (finished) return;
-      finished = true;
-      try { v.pause(); v.removeAttribute("src"); v.load(); } catch (_) {}
-      if (v.parentNode) v.parentNode.removeChild(v);
-      if (clipFrames[idx].length > 4) clipReady[idx] = true;
-      decodeClip(idx + 1);
-    }
-
-    function captureFrame() {
-      if (finished || !v.videoWidth || !v.videoHeight) return;
-      var step = Math.floor(v.currentTime * targetFps);
-      if (step <= lastCaptured) return;
-      lastCaptured = step;
-      var scale = Math.min(1, maxW / v.videoWidth);
-      var w = Math.round(v.videoWidth * scale);
-      var h = Math.round(v.videoHeight * scale);
-      if (typeof createImageBitmap === "function") {
-        createImageBitmap(v, { resizeWidth: w, resizeHeight: h }).then(function (bm) {
-          if (!finished) clipFrames[idx].push(bm);
-        }).catch(function () {});
-      } else {
-        var oc = document.createElement("canvas");
-        oc.width = w; oc.height = h;
-        oc.getContext("2d").drawImage(v, 0, 0, w, h);
-        clipFrames[idx].push(oc);
-      }
-    }
-
-    v.addEventListener("loadedmetadata", function () {
-      v.playbackRate = 2.5;
-      var p = v.play();
-      if (p && p.catch) {
-        p.catch(function () { cleanup(); });
-      }
-      function stepLoop() {
-        if (finished) return;
-        captureFrame();
-        if (v.ended || (v.duration && v.currentTime >= v.duration - 0.04)) {
-          cleanup();
-          return;
-        }
-        if ("requestVideoFrameCallback" in v) {
-          v.requestVideoFrameCallback(stepLoop);
-        } else {
-          requestAnimationFrame(stepLoop);
-        }
-      }
-      stepLoop();
-    }, { once: true });
-
-    v.addEventListener("error", cleanup, { once: true });
-    setTimeout(cleanup, 12000);
-  }
-
-  /* Defer video decoding until after first paint */
-  if (!skipVideoReason) {
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        if ("requestIdleCallback" in window) {
-          window.requestIdleCallback(function () { decodeClip(0); }, { timeout: 600 });
-        } else {
-          setTimeout(function () { decodeClip(0); }, 180);
-        }
-      });
-    });
-  }
-
-  /* Draw helper: cover-fit centered with optional alpha */
-  function drawImg(im, W, H, alpha) {
-    var iw = im.naturalWidth || im.width;
-    var ih = im.naturalHeight || im.height;
-    if (!iw || !ih) return false;
-    var scale = Math.max(W / iw, H / ih);
-    var w = iw * scale;
-    var h = ih * scale;
-    var x = (W - w) / 2;
-    var y = (H - h) / 2;
-    cx.globalAlpha = alpha;
-    cx.drawImage(im, x, y, w, h);
-    cx.globalAlpha = 1;
-    return true;
-  }
-
-  function renderFilm(t) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = Math.max(2, Math.round(canvas.clientWidth * dpr));
-    var H = Math.max(2, Math.round(canvas.clientHeight * dpr));
-    if (canvas.width !== W || canvas.height !== H) {
-      canvas.width = W;
-      canvas.height = H;
-    }
-    cx.fillStyle = "#e8cca9";
-    cx.fillRect(0, 0, W, H);
-
-    var clamped = Math.max(0, Math.min(2, t));
-    var k = clamped >= 2 ? 1 : Math.floor(clamped);
-    var local = clamped - k;
-    var frames = clipFrames[k];
-
-    if (clipReady[k] && frames.length > 2) {
-      var fi = Math.min(frames.length - 1, Math.floor(local * (frames.length - 1)));
-      drawImg(frames[fi], W, H, 1);
-      return;
-    }
-
-    /* Smooth WebP still crossfade while decoding or on low-end / reduced-motion */
-    var a = stillImgs[k];
-    var b = stillImgs[Math.min(2, k + 1)];
-    if (a && a.complete && a.naturalWidth) drawImg(a, W, H, 1);
-    if (local > 0.01 && b && b.complete && b.naturalWidth) drawImg(b, W, H, local);
-  }
-
-  /* Non-linear scroll-to-film table (progress p in 0..1 -> film t in 0..2):
-     Flat while reading hero & captions, steeper during pull-backs. */
-  var TABLE = [
-    [0.00, 0.00],
-    [0.10, 0.00],
-    [0.36, 0.92],
-    [0.54, 1.00],
-    [0.80, 1.94],
-    [1.00, 2.00]
-  ];
-
-  function mapScrollToFilm(p) {
-    if (p <= 0) return 0;
-    if (p >= 1) return 2;
-    for (var i = 1; i < TABLE.length; i++) {
-      if (p <= TABLE[i][0]) {
-        var p0 = TABLE[i - 1][0], p1 = TABLE[i][0];
-        var t0 = TABLE[i - 1][1], t1 = TABLE[i][1];
-        var u = (p - p0) / (p1 - p0);
-        return t0 + (t1 - t0) * u;
-      }
-    }
-    return 2;
-  }
-
+  var RATIO = 1536 / 1024;
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function smoothstep(v) { var x = clamp01(v); return x * x * (3 - 2 * x); }
+  function smooth(v) { var x = clamp01(v); return x * x * (3 - 2 * x); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  /* progress of p between a and b, smoothed */
+  function seg(p, a, b) { return smooth((p - a) / (b - a)); }
 
-  /* Captions with [inStart, inEnd, outStart, outEnd] in film time t (0..2) */
-  var captions = [
-    { el: document.getElementById("ms-cap-1"), w: [0.68, 0.90, 1.18, 1.38], stay: false },
-    { el: document.getElementById("ms-cap-2"), w: [1.60, 1.84, 9.0, 9.5], stay: true }
+  var caps = [
+    { el: document.getElementById("ms-cap-1"), a: 0.47, b: 0.53, c: 0.59, d: 0.63 },
+    { el: document.getElementById("ms-cap-2"), a: 0.72, b: 0.76, c: 0.83, d: 0.87 },
+    { el: document.getElementById("ms-cap-3"), a: 0.88, b: 0.94, c: 2, d: 3 }
   ];
 
-  function updateCaption(c, t) {
-    if (!c.el) return;
-    var w = c.w;
-    var alpha = 0;
-    var shift = 105;
-    if (t >= w[0] && (c.stay || t <= w[3])) {
-      if (t < w[1]) {
-        var u = smoothstep((t - w[0]) / (w[1] - w[0]));
-        alpha = u;
-        shift = (1 - u) * 105;
-      } else if (!c.stay && t > w[2]) {
-        var v = smoothstep((t - w[2]) / (w[3] - w[2]));
-        alpha = 1 - v;
-        shift = -v * 90;
-      } else {
-        alpha = 1;
-        shift = 0;
-      }
-    }
-    c.el.classList.toggle("is-active", alpha > 0.01);
-    c.el.style.opacity = alpha.toFixed(3);
-    var line = c.el.querySelector(".ms-cap-line");
-    if (line) line.style.transform = "translateY(" + shift.toFixed(1) + "%)";
+  function layout() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var phone = vw <= 760;
+    var fullH = phone ? Math.min(vh * 0.54, vw * 0.84 * RATIO) : vh * 0.66;
+    var fullW = fullH / RATIO;
+    return { vw: vw, vh: vh, phone: phone, fullW: fullW, fullH: fullH };
   }
 
-  /* Main single animation loop */
-  var easedP = 0;
-  var lastTs = performance.now();
+  function place(el, cx, cy, w, h, opacity) {
+    el.style.width = w.toFixed(1) + "px";
+    el.style.height = h.toFixed(1) + "px";
+    el.style.transform = "translate3d(" + (cx - w / 2).toFixed(1) + "px," + (cy - h / 2).toFixed(1) + "px,0)";
+    el.style.opacity = opacity.toFixed(3);
+  }
 
-  function tick(ts) {
-    var dt = Math.min(64, ts - lastTs);
-    lastTs = ts;
+  function render(p) {
+    var L = layout(), vw = L.vw, vh = L.vh, phone = L.phone;
+    var W = L.fullW, H = L.fullH;
 
-    var vh = window.innerHeight || 1;
-    var rect = track.getBoundingClientRect();
-    var scrollable = Math.max(1, track.offsetHeight - vh);
-    var goalP = clamp01(-rect.top / scrollable);
+    /* Key art: holds, then grows past the viewer and fades (a pull-through into the poster) */
+    var kOut = seg(p, 0.08, 0.24);
+    if (key) {
+      key.style.opacity = (1 - kOut).toFixed(3);
+      key.style.visibility = kOut >= 1 ? "hidden" : "visible";
+      key.style.transform = reduce ? "none" : "scale(" + (1 + 0.55 * kOut).toFixed(4) + ")";
+    }
+    if (wall) wall.style.opacity = seg(p, 0.10, 0.24).toFixed(3);
 
-    if (reduce) {
-      easedP = goalP;
-    } else {
-      easedP += (goalP - easedP) * (1 - Math.exp(-dt / 120));
+    /* Camera over the poster wall.
+       River poster centre at world x=0; Macbeth poster centre at x = W + gap.
+       The gap keeps the other poster off-screen while one poster is shown in full. */
+    /* wide gap while one poster is shown; closes up for the final side-by-side composition */
+    var gapWide = W * (phone ? 0.55 : 1.0), gapClose = W * 0.12;
+    var gap = p < 0.76 ? gapWide : lerp(gapWide, gapClose, seg(p, 0.76, 0.92));
+    var macX = W + gap;
+    var detailZ = phone ? (vw * 1.45) / W : (vw * 0.95) / W;
+    var bothSpan = 2 * W + gap;
+    var bothZ = phone ? (vw * 0.92) / bothSpan : Math.min((vw * 0.62) / bothSpan, (vh * 0.60) / H);
+
+    /* zoom keyframes (in poster-widths) */
+    var z;
+    if (p < 0.24) z = detailZ * lerp(1.10, 1, seg(p, 0.08, 0.24));
+    else if (p < 0.34) z = detailZ;
+    else if (p < 0.52) z = lerp(detailZ, 1, seg(p, 0.34, 0.52));
+    else if (p < 0.62) z = 1;
+    else if (p < 0.76) z = 1;
+    else z = lerp(1, bothZ, seg(p, 0.76, 0.92));
+
+    /* camera centre x: river detail → river full → across to Macbeth → midpoint of both */
+    var cx;
+    if (p < 0.62) cx = 0;
+    else if (p < 0.76) cx = lerp(0, macX, seg(p, 0.62, 0.76));
+    else cx = lerp(macX, macX / 2, seg(p, 0.76, 0.92));
+
+    /* vertical focus: detail looks at the title area (~40% down the poster) */
+    var focusDetail = (0.40 - 0.5) * H;
+    var fy = p < 0.34 ? focusDetail : lerp(focusDetail, 0, seg(p, 0.34, 0.52));
+
+    /* screen placement: phone keeps the lower part free for captions */
+    var screenCY = phone ? vh * 0.47 : vh * 0.52;
+    if (!phone && p > 0.76) screenCY = lerp(vh * 0.52, vh * 0.43, seg(p, 0.76, 0.92));
+    if (phone && p > 0.76) screenCY = lerp(vh * 0.47, vh * 0.50, seg(p, 0.76, 0.92));
+
+    /* desktop: river poster sits right of centre (caption on the left), Macbeth left of centre (caption on the right) */
+    var screenCX = vw / 2;
+    if (!phone) {
+      var shiftR = vw * 0.10, shiftM = -vw * 0.10;
+      var off = shiftR;
+      if (p >= 0.62 && p < 0.76) off = lerp(shiftR, shiftM, seg(p, 0.62, 0.76));
+      else if (p >= 0.76) off = lerp(shiftM, 0, seg(p, 0.76, 0.92));
+      screenCX = vw / 2 + off;
     }
 
-    var t = mapScrollToFilm(easedP);
-    renderFilm(t);
+    var posterIn = seg(p, 0.12, 0.24);
+    var w = W * z, h = H * z;
+    var rx = screenCX + (0 - cx) * z;
+    var mx = screenCX + (macX - cx) * z;
+    var cy = screenCY - fy * z;
+    place(river, rx, cy, w, h, posterIn);
+    place(mac, mx, cy, w, h, posterIn);
 
-    /* Stage grows smoothly from bottom hero framing to full-bleed during early pull-back */
-    var grow = smoothstep(t / 0.42);
-    if (stageWrap) {
-      var minH = 66 + 34 * grow;
-      stageWrap.style.width = "max(100vw, calc(" + minH.toFixed(2) + "svh * 16 / 9))";
-      var maskPct = (28 * (1 - smoothstep((t - 0.12) / 0.3))).toFixed(1) + "%";
-      stageWrap.style.setProperty("--ms-mask", maskPct);
-    }
-    if (veil) {
-      veil.style.opacity = smoothstep((t - 0.35) / 0.4).toFixed(3);
-    }
-
-    /* Hero fades cleanly as the scrim lifts */
-    if (heroEl) {
-      var hOut = smoothstep(easedP / 0.16);
-      heroEl.style.opacity = (1 - hOut).toFixed(3);
-      heroEl.style.visibility = hOut > 0.99 ? "hidden" : "visible";
-      var titleEl = heroEl.querySelector(".ms-hero-title");
-      if (titleEl && !reduce) {
-        titleEl.style.transform = "translateY(" + (hOut * 36).toFixed(1) + "px)";
-      }
+    for (var i = 0; i < caps.length; i++) {
+      var c = caps[i]; if (!c.el) continue;
+      var a = seg(p, c.a, c.b) * (1 - seg(p, c.c, c.d));
+      c.el.style.opacity = a.toFixed(3);
+      c.el.classList.toggle("is-active", a > 0.01);
+      if (!reduce) c.el.style.setProperty("--cap-shift", ((1 - seg(p, c.a, c.b)) * 24).toFixed(1) + "px");
     }
 
-    /* Update captions */
-    for (var i = 0; i < captions.length; i++) updateCaption(captions[i], t);
-
-    /* Header tone: light parchment -> dark stage -> solid paper below the film */
     if (hdr && afterEl) {
-      var afterTop = afterEl.getBoundingClientRect().top;
-      if (afterTop <= 72) {
-        hdr.setAttribute("data-tone", "paper");
-      } else if (t > 0.38) {
-        hdr.setAttribute("data-tone", "dark");
-      } else {
-        hdr.setAttribute("data-tone", "light");
-      }
+      hdr.setAttribute("data-tone", afterEl.getBoundingClientRect().top <= 72 ? "paper" : "light");
     }
-
-    /* Mobile sticky CTA */
     if (sticky && bookEl && afterEl) {
-      var pastTrack = afterEl.getBoundingClientRect().top < vh * 0.5;
+      var past = afterEl.getBoundingClientRect().top < vh * 0.6;
       var br = bookEl.getBoundingClientRect();
-      var bookVisible = br.top < vh * 0.9 && br.bottom > 0;
-      sticky.classList.toggle("is-visible", pastTrack && !bookVisible);
+      sticky.classList.toggle("is-visible", past && !(br.top < vh * 0.9 && br.bottom > 0));
     }
-
-    requestAnimationFrame(tick);
   }
 
-  /* Ensure first frame draws as soon as still 1 loads */
-  stillImgs[0].addEventListener("load", function () { renderFilm(0); }, { once: true });
-  requestAnimationFrame(tick);
+  if (reduce) return;
+
+  var eased = 0, last = performance.now(), running = false;
+  function progress() {
+    var r = track.getBoundingClientRect();
+    return clamp01(-r.top / Math.max(1, track.offsetHeight - window.innerHeight));
+  }
+  function tick(ts) {
+    var dt = Math.min(64, ts - last); last = ts;
+    var goal = progress();
+    eased += (goal - eased) * (1 - Math.exp(-dt / 110));
+    if (Math.abs(goal - eased) < 0.0004) eased = goal;
+    render(eased);
+    if (eased !== goal) requestAnimationFrame(tick); else running = false;
+  }
+  function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
+  window.addEventListener("scroll", kick, { passive: true });
+  window.addEventListener("resize", function () { render(eased); kick(); });
+  eased = progress();
+  render(eased);
 })();

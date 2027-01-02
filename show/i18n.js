@@ -31,6 +31,7 @@
 "Entry 3:30 PM · Seated by 4:30 PM": "प्रवेश दोपहर 3:30 बजे · शाम 4:30 बजे तक बैठ जाएँ",
 "Play one · 40 minutes · Aarambh students": "पहला नाटक · 40 मिनट · आरंभ के विद्यार्थी",
 "Twenty years after Kashi gathered by the Ganga to pray for peace, Aarambh’s students give the river a voice on stage.": "काशी के गंगा तट पर शांति की प्रार्थना के बीस साल बाद, आरंभ के विद्यार्थी मंच पर नदी को आवाज़ दे रहे हैं।",
+"After a 15-minute break, Shakespeare’s Macbeth takes the Rudraksh stage.": "15 मिनट के अंतराल के बाद रुद्राक्ष के मंच पर शेक्सपियर का मैकबेथ।",
 "Play two · 70 minutes · Main-school learners": "दूसरा नाटक · 70 मिनट · मेन-स्कूल के विद्यार्थी",
 "After a 15-minute break, Shakespeare’s Macbeth takes the Rudraksh stage. Both plays are included in every ticket.": "15 मिनट के अंतराल के बाद रुद्राक्ष के मंच पर शेक्सपियर का मैकबेथ। हर टिकट में दोनों नाटक शामिल हैं।",
 "Choose your seats": "अपनी सीटें चुनें",
@@ -492,6 +493,7 @@
   function translateText(n) {
     var v = n.nodeValue;
     var pe = n.parentElement;
+    if (pe && pe.closest && pe.closest(".ka-hi")) return; /* Hindi key art keeps its own bilingual wording */
     if (pe && pe.tagName === "I" && pe.parentElement && pe.parentElement.classList.contains("cd-box")) {
       var u = CD[norm(v)];
       if (u) { if (!origText.has(n)) origText.set(n, v); n.nodeValue = u; lastText.set(n, u); }
