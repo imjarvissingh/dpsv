@@ -25,6 +25,32 @@
 
   /* ---------- Hindi copy ---------- */
   var T = {
+"DPS·V · 25": "DPS · 25",
+"Delhi Public School, Varanasi": "दिल्ली पब्लिक स्कूल, वाराणसी",
+"Delhi Public School, Varanasi invites families across the city to an evening of live student theatre at Rudraksh.": "दिल्ली पब्लिक स्कूल, वाराणसी शहर के सभी परिवारों को रुद्राक्ष में विद्यार्थियों के जीवंत रंगमंच की एक ख़ास शाम के लिए आमंत्रित करता है।",
+"Entry 3:30 PM · Seated by 4:30 PM": "प्रवेश दोपहर 3:30 बजे · शाम 4:30 बजे तक बैठ जाएँ",
+"Play one · 40 minutes · Aarambh students": "पहला नाटक · 40 मिनट · आरंभ के विद्यार्थी",
+"Twenty years after Kashi gathered by the Ganga to pray for peace, Aarambh’s students give the river a voice on stage.": "काशी के गंगा तट पर शांति की प्रार्थना के बीस साल बाद, आरंभ के विद्यार्थी मंच पर नदी को आवाज़ दे रहे हैं।",
+"Play two · 70 minutes · Main-school learners": "दूसरा नाटक · 70 मिनट · मेन-स्कूल के विद्यार्थी",
+"After a 15-minute break, Shakespeare’s Macbeth takes the Rudraksh stage. Both plays are included in every ticket.": "15 मिनट के अंतराल के बाद रुद्राक्ष के मंच पर शेक्सपियर का मैकबेथ। हर टिकट में दोनों नाटक शामिल हैं।",
+"Choose your seats": "अपनी सीटें चुनें",
+"Sunday, 31 January 2027 · Rudraksh, Sigra": "रविवार, 31 जनवरी 2027 · रुद्राक्ष, सिगरा",
+"Plan your arrival": "पहुँचने का समय",
+"Audience entry opens at 3:30 PM. Please be seated by 4:30 PM, when the programme begins. The opening act starts at 5:05 PM.": "दर्शकों का प्रवेश दोपहर 3:30 बजे से है। कृपया शाम 4:30 बजे तक अपनी सीट पर बैठ जाएँ, जब कार्यक्रम शुरू होगा। ओपनिंग एक्ट शाम 5:05 बजे होगा।",
+"Families and students from any school in Varanasi are welcome. Numbered seating: Diamond ₹999 (Rows B–J), Gold ₹599 (Rows K–AE).": "वाराणसी के किसी भी स्कूल के परिवार और विद्यार्थी सादर आमंत्रित हैं। नंबर वाली सीटें: डायमंड ₹999 (कतार B–J), गोल्ड ₹599 (कतार K–AE)।",
+"How the evening unfolds": "शाम का कार्यक्रम",
+"Sunday, 31 January 2027. Please be seated by 4:30 PM so you do not miss the opening.": "रविवार, 31 जनवरी 2027। कृपया शाम 4:30 बजे तक बैठ जाएँ ताकि शुरुआत न छूटे।",
+"Gates open at Rudraksh. Show your confirmation card and booking reference at the gate.": "रुद्राक्ष के द्वार खुलेंगे। गेट पर अपना कन्फ़र्मेशन कार्ड और बुकिंग रेफ़रेंस दिखाएँ।",
+"Please be seated · Programme begins": "कृपया बैठ जाएँ · कार्यक्रम की शुरुआत",
+"Doors settle as the evening programme begins.": "शाम का कार्यक्रम ठीक 4:30 बजे शुरू होगा।",
+"The stage opens for the evening.": "शाम की पहली प्रस्तुति से मंच सजेगा।",
+"Short interval between the two plays. Food stalls are outside the auditorium.": "दोनों नाटकों के बीच छोटा अंतराल। खाने-पीने के स्टॉल ऑडिटोरियम के बाहर हैं।",
+"15 min": "15 मिनट",
+"Book Your Tickets": "अपने टिकट बुक करें",
+"Can I buy tickets at the venue?": "क्या मैं स्थल पर टिकट ख़रीद सकता हूँ?",
+"Does one ticket cover both plays?": "क्या एक टिकट में दोनों नाटक शामिल हैं?",
+"Yes. Every ticket includes both When the River Calls and Macbeth. One ticket admits one person.": "हाँ। हर टिकट में गंगा की पुकार (When the River Calls) और मैकबेथ दोनों नाटक शामिल हैं। एक टिकट पर एक व्यक्ति प्रवेश कर सकता है।",
+
 "Skip to booking": "बुकिंग पर जाएँ",
 "Skip intro": "शुरुआत छोड़ें",
 "Programme in": "कार्यक्रम शुरू होने में",
@@ -331,6 +357,16 @@
 "Reference": "रेफ़रेंस"
 };       /* exact text node / attribute -> Hindi */
   var B = {
+"Rang-e-Bachpan": "रंग-ए-<em>बचपन</em>",
+"When the River Calls": "गंगा की <em>पुकार</em>",
+"Two Plays, One Evening": "दो नाटक, <em>एक</em> शाम",
+"Twenty-five years of DPS Varanasi, staged in one Sunday evening.": "DPS वाराणसी के पच्चीस साल, <em>एक</em> रविवार की शाम में।",
+"Two plays, one stage.": "दो नाटक, <em>एक</em> मंच।",
+"Both performances are included in every ticket, separated by a 15-minute break. Age guidance: to be confirmed": "हर टिकट में दोनों प्रस्तुतियाँ शामिल हैं, बीच में 15 मिनट के अंतराल के साथ। <span class=\"tbc\">उम्र संबंधी मार्गदर्शन: जल्द बताया जाएगा</span>",
+"When the River Calls (Ganga ki Pukar) by Aarambh students and Macbeth by main-school learners. Every ticket covers both.": "आरंभ के विद्यार्थियों द्वारा <b>गंगा की पुकार (When the River Calls)</b> और मेन-स्कूल के विद्यार्थियों द्वारा <b>मैकबेथ</b>। हर टिकट में दोनों शामिल हैं।",
+"How the evening unfolds": "शाम का <em>कार्यक्रम</em>",
+"1 ticket = 1 person. Both plays included.": "1 टिकट = 1 व्यक्ति। <em>दोनों नाटक शामिल।</em>",
+
 "Rang-e-Bachpan:": "रंग-ए-बचपन<span class=\"v2-colon\">:</span>",
 "An evening of live theatre for the whole family: Aarambh students perform When the River Calls, an original story of the Ganga, and main-school learners perform Shakespeare's Macbeth. Everyone is welcome, whichever school your children go to.": "पूरे परिवार के लिए रंगमंच की एक यादगार शाम। आरंभ के विद्यार्थी गंगा की अपनी कहानी <strong>गंगा की पुकार (When the River Calls)</strong> पेश करेंगे, और मेन स्कूल के विद्यार्थी शेक्सपियर का <strong>मैकबेथ</strong>। <strong>सभी का स्वागत है</strong>, आपके बच्चे किसी भी स्कूल में पढ़ते हों।",
 "An evening outthe whole familywill remember": "एक ऐसी शाम,<br>जिसे पूरा परिवार<br><em>याद रखेगा</em>",

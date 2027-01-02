@@ -1,0 +1,717 @@
+/* Rang-e-Bachpan — MotionSites Renaissance Film adaptation
+   Warm light playbill palette, Instrument Serif + Manrope, pinned pull-back scroll story.
+   No generic dark gradients, no scrims behind hero type, crisp 1px hairlines. */
+
+:root {
+  --ms-parchment: #e8cca9;
+  --ms-paper: #f7f0e3;
+  --ms-paper-alt: #efe5d2;
+  --ms-surface: #fdfaf3;
+  --ms-crimson: #a8201a;
+  --ms-crimson-dark: #861813;
+  --ms-gold: #8c6323;
+  --ms-ink: #1a130e;
+  --ms-ink-soft: #4e4238;
+  --ms-bone: #f7f0e3;
+  --ms-line: rgba(26, 19, 14, 0.16);
+  --ms-line-strong: rgba(26, 19, 14, 0.32);
+  --ms-bone-line: rgba(247, 240, 227, 0.38);
+  --ms-pad: clamp(20px, 2.8vw, 44px);
+  --ms-display: "Instrument Serif", "Times New Roman", Georgia, serif;
+  --ms-sans: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ms-ease: cubic-bezier(0.16, 0.8, 0.2, 1);
+
+  /* Align show.css & seat-picker.css tokens to the playbill palette */
+  --bg: var(--ms-paper);
+  --surface: var(--ms-surface);
+  --surface-2: var(--ms-paper-alt);
+  --ink: var(--ms-ink);
+  --muted: var(--ms-ink-soft);
+  --border: var(--ms-line);
+  --green: var(--ms-crimson);
+  --green-2: var(--ms-crimson-dark);
+  --gold: var(--ms-gold);
+  --gold-soft: rgba(168, 32, 26, 0.08);
+  --font-display: var(--ms-display);
+  --font-body: var(--ms-sans);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; background: var(--ms-paper); }
+body.ms-page {
+  margin: 0;
+  background: var(--ms-paper);
+  color: var(--ms-ink);
+  font: 400 16px/1.55 var(--ms-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+.ms-page a { color: inherit; }
+.ms-page :focus-visible {
+  outline: 2px solid var(--ms-crimson);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.ms-screen :focus-visible { outline-color: var(--ms-bone); }
+
+.skip {
+  position: fixed; top: -60px; left: 16px; z-index: 200;
+  background: var(--ms-ink); color: var(--ms-bone);
+  padding: 10px 16px; border-radius: 999px; font-weight: 600; text-decoration: none;
+}
+.skip:focus { top: 16px; }
+
+/* ===================== HEADER ===================== */
+.ms-hdr {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  padding: 16px var(--ms-pad);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  pointer-events: none;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  color: var(--ms-ink);
+  border-bottom: 1px solid transparent;
+}
+.ms-hdr > * { pointer-events: auto; }
+.ms-hdr[data-tone="dark"] { color: var(--ms-bone); }
+.ms-hdr[data-tone="paper"] {
+  background: rgba(247, 240, 227, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom-color: var(--ms-line);
+  color: var(--ms-ink);
+}
+
+.ms-brand-group { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; min-width: 0; }
+.ms-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--ms-display); font-size: 20px; line-height: 1; letter-spacing: 0.01em;
+  padding: 7px 16px 8px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  white-space: nowrap;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.ms-brand-group:hover .ms-mark { background: currentColor; }
+.ms-brand-group:hover .ms-mark span { color: var(--ms-parchment); }
+.ms-hdr[data-tone="dark"] .ms-brand-group:hover .ms-mark span { color: var(--ms-ink); }
+.ms-hdr[data-tone="paper"] .ms-brand-group:hover .ms-mark span { color: var(--ms-paper); }
+
+.ms-school-label {
+  font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  white-space: nowrap; opacity: 0.86;
+}
+
+.ms-hdr-right { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+/* Language switch adapted cleanly into the editorial hairline bar */
+.ms-hdr .lang-switch {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  margin-left: 0;
+}
+.ms-hdr .lang-switch button {
+  appearance: none; border: 0; background: transparent; color: inherit;
+  font: 600 13px/1 var(--ms-sans); padding: 7px 11px; border-radius: 999px;
+  cursor: pointer; min-height: 32px; transition: background-color 0.2s, color 0.2s;
+}
+.ms-hdr .lang-switch button[aria-pressed="true"] { background: var(--ms-ink); color: var(--ms-bone); }
+.ms-hdr[data-tone="dark"] .lang-switch button[aria-pressed="true"] { background: var(--ms-bone); color: var(--ms-ink); }
+.ms-hdr .lang-switch .lang-sep { display: none; }
+
+/* Renaissance Film signature two-cell hairline pill */
+.ms-pill {
+  display: inline-flex; align-items: stretch;
+  border: 1px solid currentColor; border-radius: 999px;
+  text-decoration: none; font-size: 14px; font-weight: 600;
+  overflow: hidden; min-height: 40px;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.ms-pill-label { display: inline-flex; align-items: center; padding: 8px 16px; white-space: nowrap; }
+.ms-pill-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 8px 13px; border-left: 1px solid currentColor;
+}
+.ms-pill svg { width: 12px; height: 12px; display: block; transition: transform 0.25s var(--ms-ease); }
+.ms-pill:hover { background: var(--ms-crimson); border-color: var(--ms-crimson); color: var(--ms-bone); }
+.ms-pill:hover .ms-pill-icon { border-left-color: rgba(247, 240, 227, 0.35); }
+.ms-pill:hover svg { transform: translate(1.5px, -1.5px); }
+
+/* ===================== PINNED SCROLL-STORY TRACK ===================== */
+.ms-track {
+  position: relative;
+  height: 520svh;
+  background: var(--ms-parchment);
+}
+.ms-screen {
+  position: sticky; top: 0;
+  height: 100svh; width: 100%;
+  overflow: hidden;
+  background: var(--ms-parchment);
+  isolation: isolate;
+}
+
+/* Canvas stage — anchored bottom-centre, seamlessly masked into #e8cca9 on frame 0 */
+.ms-stage-wrap {
+  position: absolute;
+  left: 50%; bottom: 0;
+  width: max(100vw, calc(66svh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  transform: translateX(-50%);
+  z-index: 1;
+  will-change: width, transform;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 var(--ms-mask, 28%));
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 var(--ms-mask, 28%));
+}
+.ms-stage-canvas {
+  display: block; width: 100%; height: 100%;
+}
+
+/* Subtle top/bottom vignette ONLY when film has expanded past hero parchment (opacity controlled by JS) */
+.ms-film-veil {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(to bottom, rgba(20, 12, 8, 0.46) 0%, rgba(20, 12, 8, 0) 36%),
+    linear-gradient(to top, rgba(20, 12, 8, 0.56) 0%, rgba(20, 12, 8, 0) 38%);
+}
+
+/* Hero layer (Scene 0) */
+.ms-hero {
+  position: absolute; inset: 0; z-index: 4;
+  pointer-events: none;
+}
+.ms-hero-lede {
+  position: absolute;
+  top: clamp(68px, 8.8vh, 88px); left: var(--ms-pad);
+  max-width: 360px;
+  color: var(--ms-ink);
+  pointer-events: auto;
+}
+.ms-hero-eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ms-crimson);
+}
+.ms-hero-lede p.ms-lede-copy {
+  margin: 0;
+  font-size: 15.5px; line-height: 1.48; color: var(--ms-ink);
+}
+.ms-hero-meta {
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--ms-line-strong);
+  font-size: 13.5px; font-weight: 600; color: var(--ms-ink);
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
+}
+
+.ms-scroll-cue {
+  position: absolute; right: var(--ms-pad); top: 20vh;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: var(--ms-ink); font-size: 13px; letter-spacing: 0.08em; text-transform: lowercase;
+}
+.ms-scroll-line {
+  width: 1px; height: 44px; background: var(--ms-ink);
+  transform-origin: top center;
+  animation: msPulseLine 2.4s ease-in-out infinite;
+}
+@keyframes msPulseLine {
+  0%, 100% { transform: scaleY(0.28); opacity: 0.45; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* Huge clipped display title pinned above the stage floor */
+.ms-hero-title-wrap {
+  position: absolute; left: 0; right: 0;
+  top: clamp(230px, 31vh, 330px);
+  padding: 0 var(--ms-pad);
+  text-align: center;
+  pointer-events: none;
+}
+.ms-hero-kicker-line {
+  margin: 0 0 6px;
+  font-family: var(--ms-sans); font-size: 13px; font-weight: 600;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--ms-ink-soft);
+}
+.ms-hero-title {
+  margin: 0;
+  font-family: var(--ms-display); font-weight: 400;
+  font-size: clamp(58px, 11.2vw, 178px);
+  line-height: 0.9; letter-spacing: -0.02em;
+  color: var(--ms-ink);
+}
+.ms-hero-title .ms-clip { display: inline-block; overflow: hidden; vertical-align: bottom; padding-top: 0.22em; padding-bottom: 0.14em; }
+.ms-hero-title .ms-word {
+  display: inline-block;
+  transform: translateY(0);
+  transition: transform 1.05s var(--ms-ease);
+}
+.ms-hero-title em { font-style: italic; color: var(--ms-crimson); }
+
+.ms-intro-pending .ms-hero-title .ms-word { transform: translateY(108%); }
+.ms-intro-pending .ms-hero-lede,
+.ms-intro-pending .ms-scroll-cue { opacity: 0; transform: translateY(12px); }
+.ms-hero-lede, .ms-scroll-cue { transition: opacity 0.85s ease 0.25s, transform 0.85s var(--ms-ease) 0.25s; }
+
+/* Scroll-driven scene captions (Scene 1 & Scene 2) */
+.ms-caption {
+  position: absolute; inset: 0; z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.ms-caption.is-active { visibility: visible; }
+.ms-cap-para {
+  position: absolute;
+  top: clamp(82px, 12vh, 114px); left: var(--ms-pad);
+  max-width: 360px;
+  color: var(--ms-bone);
+}
+.ms-cap-tag {
+  display: block; margin-bottom: 10px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+  color: #f3c88b;
+}
+.ms-cap-para p {
+  margin: 0; font-size: 15.5px; line-height: 1.5; color: var(--ms-bone);
+}
+.ms-cap-bottom {
+  position: absolute; left: var(--ms-pad); right: var(--ms-pad);
+  bottom: clamp(26px, 4.8vh, 56px);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+}
+.ms-cap-line-clip { overflow: hidden; padding-top: 0.22em; padding-bottom: 0.14em; }
+.ms-cap-line {
+  margin: 0;
+  font-family: var(--ms-display); font-weight: 400;
+  font-size: clamp(46px, 8.8vw, 144px);
+  line-height: 0.92; letter-spacing: -0.02em;
+  color: var(--ms-bone);
+}
+.ms-cap-line em { font-style: italic; color: #f6cf92; }
+.ms-page .ms-cap-cta {
+  pointer-events: auto;
+  color: var(--ms-bone);
+  border-color: var(--ms-bone-line);
+  background: rgba(26, 19, 14, 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  flex-shrink: 0;
+}
+
+/* ===================== AFTER THE FILM — WARM PLAYBILL ===================== */
+.ms-after {
+  position: relative; z-index: 10;
+  background: var(--ms-paper);
+  border-top: 1px solid var(--ms-line);
+}
+
+.ms-wrap {
+  width: 100%; max-width: 1220px; margin: 0 auto;
+  padding-left: var(--ms-pad); padding-right: var(--ms-pad);
+}
+
+.ms-sec { padding: clamp(64px, 8.5vw, 124px) 0; border-bottom: 1px solid var(--ms-line); }
+.ms-sec-alt { background: var(--ms-paper-alt); }
+.ms-sec-crimson {
+  background: var(--ms-crimson); color: var(--ms-bone);
+  border-bottom-color: rgba(247, 240, 227, 0.2);
+}
+
+.ms-eyebrow {
+  display: inline-block;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ms-crimson); margin-bottom: 18px;
+}
+.ms-sec-crimson .ms-eyebrow { color: #f6cf92; }
+
+.ms-statement-h {
+  margin: 0;
+  font-family: var(--ms-display); font-weight: 400;
+  font-size: clamp(38px, 5.8vw, 88px);
+  line-height: 1.02; letter-spacing: -0.015em;
+  max-width: 19ch;
+  color: var(--ms-ink);
+}
+.ms-statement-h em { font-style: italic; color: var(--ms-crimson); }
+
+.ms-sec-h {
+  margin: 0 0 14px;
+  font-family: var(--ms-display); font-weight: 400;
+  font-size: clamp(34px, 4.6vw, 64px);
+  line-height: 1.04; letter-spacing: -0.015em;
+  color: var(--ms-ink);
+}
+.ms-sec-h em { font-style: italic; color: var(--ms-crimson); }
+.ms-sec-crimson .ms-sec-h { color: var(--ms-bone); }
+.ms-sec-crimson .ms-sec-h em { color: #f6cf92; }
+.ms-sec-lede { margin: 0; max-width: 56ch; font-size: 16px; color: var(--ms-ink-soft); }
+.ms-sec-crimson .ms-sec-lede { color: rgba(247, 240, 227, 0.88); }
+
+/* Renaissance Film 3-column hairline notes */
+.ms-notes {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3.2vw, 52px);
+  margin-top: clamp(48px, 6.5vw, 96px);
+}
+.ms-note { border-top: 1px solid var(--ms-line-strong); padding-top: 20px; }
+.ms-note-num {
+  display: block; font-family: var(--ms-display); font-style: italic;
+  font-size: 18px; color: var(--ms-crimson); margin-bottom: 10px;
+}
+.ms-note h3 {
+  margin: 0 0 10px;
+  font-family: var(--ms-display); font-weight: 400;
+  font-size: clamp(24px, 2.2vw, 32px); line-height: 1.12;
+  color: var(--ms-ink);
+}
+.ms-note p { margin: 0; font-size: 15px; color: var(--ms-ink-soft); max-width: 34ch; }
+
+/* Reveal utility */
+[data-reveal] {
+  opacity: 0; transform: translateY(22px);
+  transition: opacity 0.8s ease, transform 0.8s var(--ms-ease);
+}
+[data-reveal].is-in { opacity: 1; transform: none; }
+
+/* ===================== THE TWO PLAYS (REAL POSTERS) ===================== */
+.ms-plays-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 60px);
+  margin-top: clamp(32px, 4vw, 56px);
+}
+.ms-play {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 22px; align-content: start;
+  border-top: 1px solid var(--ms-line-strong);
+  padding-top: 24px;
+}
+.ms-play-poster {
+  margin: 0; background: var(--ms-surface);
+  border: 1px solid var(--ms-line);
+  padding: 10px;
+}
+.ms-play-poster img {
+  display: block; width: 100%; height: auto; aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+.ms-play-meta {
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ms-crimson);
+}
+.ms-play h3 {
+  margin: 8px 0 4px;
+  font-family: var(--ms-display); font-weight: 400;
+  font-size: clamp(30px, 3vw, 44px); line-height: 1.05;
+}
+.ms-play-sub { margin: 0 0 10px; font-family: var(--ms-display); font-style: italic; font-size: 20px; color: var(--ms-ink-soft); }
+.ms-play-who { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--ms-ink); }
+.ms-play-story { margin: 0 0 18px; font-size: 15.5px; color: var(--ms-ink-soft); }
+
+.ms-credits {
+  margin: 0; padding-top: 14px; border-top: 1px solid var(--ms-line);
+  display: grid; gap: 8px;
+}
+.ms-credits > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; }
+.ms-credits dt { color: var(--ms-ink-soft); }
+.ms-credits dd { margin: 0; font-weight: 600; color: var(--ms-ink); text-align: right; }
+
+/* ===================== TIMINGS LEDGER ===================== */
+.ms-ledger {
+  list-style: none; margin: clamp(32px, 4vw, 52px) 0 0; padding: 0;
+  border-top: 1px solid var(--ms-line-strong);
+}
+.ms-ledger li {
+  display: grid; grid-template-columns: minmax(130px, 190px) minmax(180px, 280px) 1fr;
+  gap: 10px 24px; align-items: baseline;
+  padding: 18px 0; border-bottom: 1px solid var(--ms-line);
+}
+.ms-ledger-time {
+  font-family: var(--ms-display); font-size: 24px; line-height: 1.1; color: var(--ms-crimson);
+}
+.ms-ledger-time .tbc { font-family: var(--ms-sans); font-size: 13px; font-weight: 600; }
+.ms-ledger b { font-size: 16px; font-weight: 600; color: var(--ms-ink); }
+.ms-ledger span:last-child { font-size: 15px; color: var(--ms-ink-soft); }
+
+.tbc {
+  display: inline-block; font-size: 0.88em; font-weight: 600;
+  color: var(--ms-gold); background: rgba(140, 99, 35, 0.1);
+  padding: 1px 7px; border-radius: 3px;
+}
+
+/* ===================== TICKETS & RULES ===================== */
+.ms-tiers {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 2.5vw, 32px);
+  margin-top: clamp(28px, 3.5vw, 44px);
+}
+.ms-tier {
+  background: var(--ms-surface); border: 1px solid var(--ms-line-strong);
+  padding: clamp(24px, 3vw, 38px);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.ms-tier-diamond { border-top: 3px solid var(--ms-crimson); }
+.ms-tier-gold { border-top: 3px solid var(--ms-gold); }
+.ms-tier-name { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ms-ink-soft); }
+.ms-tier-price { font-family: var(--ms-display); font-weight: 400; font-size: clamp(44px, 5vw, 68px); line-height: 1; color: var(--ms-ink); }
+.ms-tier-rows { font-size: 15px; color: var(--ms-ink-soft); }
+.ms-tier-cta {
+  margin-top: 10px; align-self: flex-start;
+  font-size: 14px; font-weight: 600; text-decoration: none;
+  color: var(--ms-crimson); border-bottom: 1px solid var(--ms-crimson); padding-bottom: 2px;
+}
+.ms-tier-cta:hover { color: var(--ms-ink); border-bottom-color: var(--ms-ink); }
+
+.ms-notes-strip {
+  margin: 24px 0 0; display: grid; gap: 8px;
+  font-size: 15px; color: var(--ms-ink-soft);
+}
+.ms-notes-strip p { margin: 0; }
+.ms-arrival-callout {
+  margin: 22px 0 0; padding: 16px 20px;
+  border-left: 3px solid var(--ms-crimson);
+  background: var(--ms-surface);
+  font-size: 15.5px; color: var(--ms-ink);
+}
+
+.ms-rules {
+  margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--ms-line-strong);
+}
+.ms-rules h3 {
+  margin: 0 0 18px; font-family: var(--ms-display); font-weight: 400; font-size: 30px;
+}
+.ms-rules ol {
+  margin: 0; padding-left: 20px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 36px;
+  font-size: 14.5px; color: var(--ms-ink-soft);
+}
+.ms-rules li b { color: var(--ms-ink); }
+
+/* Optional sections (hidden until confirmed in config.js) */
+.ms-guest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-top: 24px; }
+.ms-guest-grid .v2-guest { border-top: 1px solid var(--ms-line-strong); padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
+.ms-offer { margin-top: 24px; padding: 20px 24px; border: 1px solid var(--ms-line-strong); background: var(--ms-surface); }
+
+/* ===================== BOOKING SECTION INTEGRATION ===================== */
+.ms-page .book {
+  background: var(--ms-paper);
+  padding: clamp(64px, 8.5vw, 116px) 0;
+  border-bottom: 1px solid var(--ms-line);
+}
+.ms-page .book .wrap { width: 100%; max-width: 920px; margin: 0 auto; padding: 0 var(--ms-pad); }
+.ms-page .book .sec-head { margin-bottom: 8px; }
+.ms-page .book .kicker {
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ms-crimson); background: none; padding: 0; border: 0;
+}
+.ms-page .book h2 {
+  font-family: var(--ms-display); font-weight: 400;
+  font-size: clamp(36px, 4.6vw, 60px); line-height: 1.05; margin: 0 0 10px;
+  color: var(--ms-ink);
+}
+.ms-page .book .book-lede { color: var(--ms-ink-soft); font-size: 16px; margin: 0 0 28px; }
+.ms-page .book .card {
+  background: var(--ms-surface);
+  border: 1px solid var(--ms-line-strong);
+  border-radius: 6px;
+  box-shadow: 0 18px 48px rgba(26, 19, 14, 0.06);
+}
+.ms-page .btn-primary,
+.ms-page .btn-gold {
+  background: var(--ms-crimson); color: var(--ms-bone); border-color: var(--ms-crimson);
+}
+.ms-page .btn-primary:hover,
+.ms-page .btn-gold:hover { background: var(--ms-crimson-dark); border-color: var(--ms-crimson-dark); }
+
+/* ===================== VENUE & FAQ ===================== */
+.ms-visit-grid {
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr;
+  gap: clamp(20px, 3vw, 40px);
+  margin-top: clamp(28px, 3.5vw, 44px);
+}
+.ms-visit-col { border-top: 1px solid var(--ms-line-strong); padding-top: 18px; }
+.ms-visit-label { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ms-crimson); display: block; margin-bottom: 10px; }
+.ms-visit-col h3 { margin: 0 0 8px; font-family: var(--ms-display); font-weight: 400; font-size: 28px; line-height: 1.12; }
+.ms-visit-col p { margin: 0 0 14px; font-size: 15px; color: var(--ms-ink-soft); }
+.ms-tel { font-weight: 600; color: var(--ms-ink); text-decoration: underline; text-underline-offset: 3px; }
+.ms-map-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border: 1px solid var(--ms-ink); border-radius: 999px;
+  text-decoration: none; font-size: 14px; font-weight: 600;
+  transition: background-color 0.2s, color 0.2s;
+}
+.ms-map-link:hover { background: var(--ms-ink); color: var(--ms-bone); }
+
+.ms-good {
+  list-style: none; margin: 36px 0 0; padding: 20px 0 0;
+  border-top: 1px solid var(--ms-line);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 36px;
+  font-size: 14.5px; color: var(--ms-ink-soft);
+}
+.ms-good li b { color: var(--ms-ink); }
+
+.ms-faq-layout {
+  display: grid; grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.4fr);
+  gap: clamp(28px, 4vw, 64px); align-items: start;
+}
+.ms-faq details {
+  border-top: 1px solid var(--ms-line-strong);
+  padding: 16px 0;
+}
+.ms-faq details:last-child { border-bottom: 1px solid var(--ms-line-strong); }
+.ms-faq summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  font-weight: 600; font-size: 16px; color: var(--ms-ink);
+}
+.ms-faq summary::-webkit-details-marker { display: none; }
+.ms-faq summary::after {
+  content: "+"; font-family: var(--ms-display); font-size: 24px; line-height: 1;
+  color: var(--ms-crimson); flex-shrink: 0;
+}
+.ms-faq details[open] summary::after { content: "−"; }
+.ms-faq details p { margin: 12px 0 0; font-size: 15px; color: var(--ms-ink-soft); max-width: 60ch; }
+
+/* ===================== CLOSING BAND & FOOTER ===================== */
+.ms-closing-inner {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px;
+}
+.ms-closing-pill {
+  color: var(--ms-bone); border-color: var(--ms-bone);
+}
+.ms-closing-pill:hover { background: var(--ms-bone); border-color: var(--ms-bone); color: var(--ms-crimson); }
+.ms-closing-pill:hover .ms-pill-icon { border-left-color: rgba(168, 32, 26, 0.28); }
+
+.ms-ftr {
+  background: var(--ms-paper); color: var(--ms-ink);
+  padding: clamp(44px, 6vw, 72px) 0 36px;
+}
+.ms-ftr-grid {
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px;
+  padding-bottom: 32px; border-bottom: 1px solid var(--ms-line);
+}
+.ms-ftr-logo { height: 42px; width: auto; display: block; margin-bottom: 14px; }
+.ms-ftr p { margin: 0 0 8px; font-size: 14.5px; color: var(--ms-ink-soft); }
+.ms-ftr h3 { margin: 0 0 8px; font-family: var(--ms-display); font-weight: 400; font-size: 26px; color: var(--ms-ink); }
+.ms-ftr-base {
+  padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px;
+  font-size: 13.5px; color: var(--ms-ink-soft);
+}
+.ms-ftr-base a, .ms-ftr-follow a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Sticky mobile book pill */
+.ms-sticky {
+  position: fixed; left: 16px; right: 16px; bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 55;
+  display: none; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 18px; border-radius: 999px;
+  background: var(--ms-crimson); color: var(--ms-bone);
+  text-decoration: none;
+  box-shadow: 0 12px 32px rgba(26, 19, 14, 0.24);
+  transform: translateY(120%); opacity: 0; pointer-events: none;
+  transition: transform 0.3s var(--ms-ease), opacity 0.3s ease;
+}
+.ms-sticky span { display: flex; flex-direction: column; line-height: 1.2; }
+.ms-sticky b { font-size: 15px; }
+.ms-sticky small { font-size: 12px; opacity: 0.88; }
+.ms-sticky.is-visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
+
+/* ===================== HINDI / DEVANAGARI TYPOGRAPHY ===================== */
+html[lang="hi"] body.ms-page {
+  font-family: "Noto Sans Devanagari", "Manrope", system-ui, sans-serif;
+  line-height: 1.65;
+}
+html[lang="hi"] .ms-hero-title,
+html[lang="hi"] .ms-cap-line,
+html[lang="hi"] .ms-statement-h,
+html[lang="hi"] .ms-sec-h,
+html[lang="hi"] .ms-note h3,
+html[lang="hi"] .ms-play h3,
+html[lang="hi"] .ms-tier-price,
+html[lang="hi"] .ms-visit-col h3,
+html[lang="hi"] .ms-rules h3,
+html[lang="hi"] .ms-ftr h3,
+html[lang="hi"] .ms-page .book h2 {
+  font-family: "Noto Serif Devanagari", "Instrument Serif", Georgia, serif;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.18;
+}
+html[lang="hi"] .ms-eyebrow,
+html[lang="hi"] .ms-hero-eyebrow,
+html[lang="hi"] .ms-hero-kicker-line,
+html[lang="hi"] .ms-cap-tag,
+html[lang="hi"] .ms-play-meta,
+html[lang="hi"] .ms-tier-name,
+html[lang="hi"] .ms-visit-label,
+html[lang="hi"] .ms-school-label,
+html[lang="hi"] .ms-page .book .kicker {
+  letter-spacing: normal;
+  text-transform: none;
+}
+html[lang="hi"] .ms-hero-title em, html[lang="hi"] .ms-cap-line em, html[lang="hi"] .ms-statement-h em, html[lang="hi"] .ms-sec-h em { font-style: normal; }
+html[lang="hi"] .ms-hero-title { font-size: clamp(42px, 8.2vw, 128px); }
+html[lang="hi"] .ms-cap-line { font-size: clamp(36px, 6.8vw, 108px); }
+
+/* ===================== PHONES (<= 760px) ===================== */
+@media (max-width: 760px) {
+  .ms-school-label { display: none; }
+  .ms-mark { font-size: 17px; padding: 6px 12px 7px; }
+  .ms-hdr { padding: 12px 16px; gap: 8px; }
+  .ms-hdr .lang-switch button { padding: 6px 9px; font-size: 12.5px; min-height: 30px; }
+  .ms-pill { font-size: 13px; min-height: 36px; }
+  .ms-pill-label { padding: 6px 12px; }
+  .ms-pill-icon { padding: 6px 10px; }
+
+  .ms-track { height: 420svh; }
+  .ms-scroll-cue { display: none; }
+
+  .ms-hero-lede {
+    top: 74px; left: 16px; right: 16px; max-width: none;
+  }
+  .ms-hero-lede p.ms-lede-copy { font-size: 14.5px; max-width: 34ch; }
+  .ms-hero-meta { font-size: 12.5px; margin-top: 10px; padding-top: 8px; }
+
+  .ms-hero-title-wrap {
+    top: auto; bottom: 44svh;
+    text-align: left; padding: 0 16px;
+  }
+  .ms-hero-title { font-size: clamp(48px, 16vw, 76px); line-height: 0.88; }
+  html[lang="hi"] .ms-hero-title { font-size: clamp(34px, 11vw, 54px); line-height: 1.15; }
+
+  .ms-cap-para { top: 76px; left: 16px; right: 16px; max-width: 34ch; }
+  .ms-cap-para p { font-size: 14.5px; }
+  .ms-cap-bottom {
+    left: 16px; right: 16px; bottom: 24px;
+    flex-direction: column; align-items: flex-start; gap: 16px;
+  }
+  .ms-cap-line { font-size: clamp(40px, 13vw, 66px); line-height: 0.92; }
+  html[lang="hi"] .ms-cap-line { font-size: clamp(30px, 9.5vw, 48px); line-height: 1.18; }
+
+  .ms-notes,
+  .ms-plays-grid,
+  .ms-tiers,
+  .ms-visit-grid,
+  .ms-faq-layout,
+  .ms-ftr-grid,
+  .ms-rules ol,
+  .ms-good { grid-template-columns: 1fr; }
+
+  .ms-ledger li { grid-template-columns: 1fr; gap: 4px; padding: 14px 0; }
+  .ms-sticky { display: flex; }
+  .ms-ftr { padding-bottom: 92px; }
+}
+
+/* ===================== REDUCED MOTION ===================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ms-scroll-line { animation: none; }
+  .ms-hero-title .ms-word,
+  .ms-hero-lede,
+  .ms-scroll-cue,
+  [data-reveal] { transition: none !important; opacity: 1 !important; transform: none !important; }
+}
