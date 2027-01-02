@@ -38,8 +38,8 @@ window.SHOW_CONFIG = {
   /* Facts shown on the page and on the confirmation card. */
   SHOW_DATE_LABEL: "31 January 2027",
   VENUE: "Rudraksh International Cooperation & Convention Centre, Sigra, Varanasi",
+  SHOW_TIME_LABEL: "3:30 PM to 10:00 PM",
   AUDIENCE_ENTRY_LABEL: "3:30 PM",
-  GATES_LABEL: "4:30 PM", /* Please be seated by this time; the programme begins then. */
   SHOWS: [
     { time: "When the River Calls", title: "Start time: to be confirmed" },
     { time: "Macbeth", title: "Start time: to be confirmed" }

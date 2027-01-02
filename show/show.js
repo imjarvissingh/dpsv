@@ -406,10 +406,9 @@
     else { h.textContent = "Payment received, under verification"; note.textContent = "We will check your payment and confirm on WhatsApp. Please keep this card: take a screenshot and show it at the gate along with your reference."; }
     var dl = $("#done-dl"); dl.textContent = "";
     var rows = [["Ticket type", TIER_NAME[b.tier] || ""], ["Quantity", String(b.quantity || "")], ["Amount paid", inr(b.amount || 0)],
-      ["Booked by", b.name || ""], ["Date", C.SHOW_DATE_LABEL || "31 January 2027"], ["Venue", C.VENUE || ""], ["Audience entry", "From " + (C.AUDIENCE_ENTRY_LABEL || "3:30 PM")], ["Please be seated by", (C.GATES_LABEL || "4:30 PM") + " (programme begins)"]];
+      ["Booked by", b.name || ""], ["Date", C.SHOW_DATE_LABEL || "31 January 2027"], ["Time", C.SHOW_TIME_LABEL || "3:30 PM to 10:00 PM"], ["Venue", C.VENUE || ""]];
     if(assigned && b.seat_codes?.length)rows.splice(2,0,["Seats",b.seat_codes.join(", ")]);
     (C.SHOWS || []).forEach(function (s) { rows.push([s.time, s.title]); });
-    if ((C.SHOWS || []).length) rows.push(["Show end time", "To be confirmed"]);
     if (d.utr) rows.push(["UTR", d.utr]);
     rows.forEach(function (r) { var x = el("div"); x.appendChild(el("dt", "", r[0])); x.appendChild(el("dd", "", r[1])); dl.appendChild(x); });
     var dn = $("#done"); dn.hidden = false; dn.focus({ preventScroll: true });
