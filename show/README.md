@@ -3,7 +3,7 @@
 Static page (no framework, no web fonts, no third-party scripts) that mirrors the T20 pay-first flow:
 tickets (tier + quantity, live total) -> details (name, mobile, optional email, DPS parent + class) ->
 booking saved as **Payment pending** with a reference (`SHW-XXXXXX`) -> pay on the school's Jodo page (button + QR) ->
-UTR, payment date and screenshot link -> confirmation card **"Payment received, under verification"**.
+UTR, payment date and screenshot link -> confirmation card **"Payment details submitted, under verification"**.
 Nothing says "received" before the payment details are submitted. Drafts autosave on the device and in
 `show_drafts`; the pending booking reference is kept on the device so a refresh or a return visit resumes.
 
