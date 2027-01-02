@@ -344,7 +344,7 @@
     var old = S.reg; S.reg = null; S.pending = null; S.done = false; S.screen = "details"; persist();
     show("details", false);
     var rb = $("#resume-box"); rb.hidden = false; $("#resume-pay").hidden = true; $("#resume-go").hidden = true;
-    $("#resume-text").textContent = "Your earlier booking " + (old ? old.ref : "") + " was not paid within 72 hours, so the school released it. Your details are still here: check them and press \"Save booking\" to book again. (आपकी पिछली बुकिंग 72 घंटे में भुगतान न होने से रद्द हो गई। कृपया दोबारा बुक करें।)";
+    $("#resume-text").textContent = "Your earlier booking " + (old ? old.ref : "") + " was not paid within 72 hours, so the school released it. Your details are still here: check them and press \"Save booking\" to book again.";
     $("#resume-new").textContent = "Start over";
   }
   function saveBooking() {
