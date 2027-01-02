@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="seat-picker.css?v=hall2">
   <link rel="stylesheet" href="event-theme.css?v=timings1">
   <link rel="stylesheet" href="landing-v2.css?v=timings1">
+  <link rel="stylesheet" href="i18n.css?v=bilingual2">
   <script>document.documentElement.className = "js";</script>
   <script type="application/ld+json">
 {
@@ -90,6 +91,9 @@
       <a href="#visit">Venue</a>
       <a href="#faq">FAQ</a>
     </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button><span class="lang-sep" aria-hidden="true">|</span><button type="button" data-lang="hi" lang="hi" aria-pressed="false">हिंदी</button>
+    </div>
     <a class="btn btn-gold btn-sm nav-book" href="#book">Book tickets</a>
   </div>
 </header>
@@ -548,6 +552,7 @@
 
 <a class="v2-sticky" id="v2-sticky" href="#book" aria-label="Book tickets, from ₹599"><span><b>Book tickets</b><small>Diamond ₹999 · Gold ₹599</small></span><i aria-hidden="true">→</i></a>
 
+<script src="i18n.js?v=bilingual2"></script>
 <script src="backend-config.js"></script>
 <script src="seat-picker.js?v=hall2"></script>
 <script src="config.js?v=timings1"></script>
