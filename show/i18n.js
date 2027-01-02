@@ -266,7 +266,7 @@
 "The ticket types have changed, so please choose your section and seats again.": "टिकट की श्रेणियाँ बदल गई हैं, इसलिए कृपया अपना हिस्सा और सीटें फिर से चुनें।",
 "Hosted by Delhi Public School, Varanasi": "आयोजक: दिल्ली पब्लिक स्कूल, वाराणसी",
 "Rang-e-Bachpan: The Joy of Expression · 31 Jan 2027": "रंग-ए-बचपन: अभिव्यक्ति का आनंद · 31 जनवरी 2027",
-"Payment received, under verification": "भुगतान मिल गया, जाँच जारी है",
+"Payment details submitted, under verification": "भुगतान विवरण जमा हो गया, जाँच जारी है",
 "Payment verified: your tickets are confirmed": "भुगतान की पुष्टि हो गई: आपके टिकट पक्के हैं",
 "Please keep this card. Show it at the gate with your reference. See you on 31 January!": "कृपया यह कार्ड रखें। गेट पर इसे अपने रेफ़रेंस के साथ दिखाएँ। 31 जनवरी को मिलते हैं!",
 "We could not verify your payment": "आपके भुगतान की पुष्टि नहीं हो सकी",
