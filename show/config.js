@@ -22,9 +22,9 @@ window.SHOW_CONFIG = {
      Overwrite the placeholder files, or point *_SRC at the real files (jpg/png/webp/svg).
      Keep roughly a 5:7 portrait shape (e.g. 1000 x 1400 px); the slot crops to fit without moving the page.
      Set *_IS_PLACEHOLDER to false once the real poster is in; that hides the "poster to be added" caption. */
-  POSTER_RIVER_SRC: "assets/annual-show-river-dec11.webp?v=timings1",
+  POSTER_RIVER_SRC: "assets/annual-show-river-dec11.webp?v=nodate1",
   POSTER_RIVER_IS_PLACEHOLDER: false,
-  POSTER_MACBETH_SRC: "assets/annual-show-macbeth-dec11.webp?v=timings1",
+  POSTER_MACBETH_SRC: "assets/annual-show-macbeth-dec11.webp?v=nodate1",
   POSTER_MACBETH_IS_PLACEHOLDER: false,
 
   /* Ticket prices in rupees: Diamond is rows B to J, Gold is rows K to AE.
