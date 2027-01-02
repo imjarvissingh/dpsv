@@ -199,10 +199,10 @@
     var a = el("a", { href: URL.createObjectURL(blob), download: name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
   function exportCsv() {
-    var head = ["Booked at (IST)", "Reference", "Name", "Phone", "Email", "Tier", "Quantity", "Amount (INR)", "Status", "UTR", "Payment date", "Screenshot link", "DPS parent", "Class", "Review note", "Reviewed at (IST)"];
+    var head = ["Booked at (IST)", "Reference", "Name", "Phone", "Email", "Tier", "Quantity", "Seats", "Amount (INR)", "Status", "UTR", "Payment date", "Screenshot link", "DPS parent", "Class", "Review note", "Reviewed at (IST)"];
     var lines = [head.map(function (h) { return csvCell(h); }).join(",")];
     view().slice().sort(function (a, b) { return a.n - b.n; }).forEach(function (r) {
-      lines.push([fmtTime(r.created_at), r.ref, r.buyer_name, r.buyer_phone, r.buyer_email, TIER_NAME[r.tier], r.quantity, r.amount, STATUS_LABEL[derived(r)], r.payment_utr, r.payment_date, r.payment_screenshot_url,
+      lines.push([fmtTime(r.created_at), r.ref, r.buyer_name, r.buyer_phone, r.buyer_email, TIER_NAME[r.tier], r.quantity, (r.seat_codes || []).join(" "), r.amount, STATUS_LABEL[derived(r)], r.payment_utr, r.payment_date, r.payment_screenshot_url,
         r.is_dps_parent ? "Yes" : "No", r.student_class, r.office_note, r.reviewed_at ? fmtTime(r.reviewed_at) : ""].map(function (v, i) { return csvCell(v, i === 3); }).join(","));
     });
     download("annual-show-bookings-" + new Date().toISOString().slice(0, 10) + ".csv", lines);
