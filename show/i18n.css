@@ -1,0 +1,48 @@
+/* English | हिंदी switch and Devanagari typography (bilingual preview). */
+.lang-switch { display: inline-flex; align-items: center; gap: .15rem; padding: .2rem; border: 1px solid var(--v2-line-strong, rgba(0,0,0,.18)); border-radius: 999px; background: var(--v2-paper, #fff); flex: none; margin-left: auto; }
+.lang-switch button { appearance: none; border: 0; background: transparent; color: var(--v2-ink, #1d1a16); font: inherit; font-weight: 700; font-size: .86rem; line-height: 1; padding: .45rem .7rem; border-radius: 999px; cursor: pointer; min-height: 34px; }
+.lang-switch button[lang="hi"] { font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif; font-size: .92rem; padding-top: .35rem; padding-bottom: .4rem; }
+.lang-switch button[aria-pressed="true"] { background: var(--v2-ink, #1d1a16); color: #fff; }
+.lang-switch button:focus-visible { outline: 2px solid var(--v2-accent, #b8860b); outline-offset: 2px; }
+.lang-switch .lang-sep { display: none; }
+.lang-switch + .nav-book { margin-left: 0; }
+@media (max-width: 420px) {
+  .lang-switch button { padding: .4rem .55rem; font-size: .8rem; }
+  .lang-switch button[lang="hi"] { font-size: .86rem; }
+  .v2 .hdr .brand img, .doc .hdr .brand img { max-width: 118px; height: auto; }
+}
+.doc .lang-switch { border-color: rgba(255,255,255,.45); background: rgba(255,255,255,.08); }
+.doc .lang-switch button { color: #fff; }
+.doc .lang-switch button[aria-pressed="true"] { background: #fff; color: #004b2d; }
+
+/* Hindi typography: Noto Sans/Serif Devanagari load only when Hindi is chosen. */
+html[lang="hi"] body.v2, html[lang="hi"] body.doc, html[lang="hi"] .v2 .btn, html[lang="hi"] .btn,
+html[lang="hi"] input, html[lang="hi"] select, html[lang="hi"] textarea, html[lang="hi"] .v2 .credits dd,
+html[lang="hi"] .v2 .sched .tbc, html[lang="hi"] .v2-play-no .tbc {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", var(--v2-sans, sans-serif);
+}
+html[lang="hi"] .v2 h1, html[lang="hi"] .v2 h2, html[lang="hi"] .v2 h3, html[lang="hi"] .v2 h4,
+html[lang="hi"] body.doc h1, html[lang="hi"] body.doc h2, html[lang="hi"] .v2 .sched-time,
+html[lang="hi"] .v2 .tier-card .tc-name, html[lang="hi"] .v2 .tier-card b {
+  font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", "Nirmala UI", serif;
+  letter-spacing: 0;
+}
+html[lang="hi"] body.v2 { line-height: 1.75; }
+html[lang="hi"] .v2 h1, html[lang="hi"] .v2 h2 { line-height: 1.4; }
+html[lang="hi"] .v2 h3, html[lang="hi"] .v2 h4 { line-height: 1.5; }
+html[lang="hi"] .v2 p, html[lang="hi"] .v2 li, html[lang="hi"] .v2 dd, html[lang="hi"] .v2 summary { line-height: 1.8; }
+html[lang="hi"] .v2 em, html[lang="hi"] .v2 i { font-style: normal; }
+html[lang="hi"] .v2 h1 em, html[lang="hi"] .v2 h2 em { color: var(--v2-accent-deep, inherit); }
+html[lang="hi"] .v2 .v2-kicker, html[lang="hi"] .v2 .kicker { letter-spacing: .02em; text-transform: none; }
+html[lang="hi"] .v2-play-no { letter-spacing: 0; text-transform: none; }
+html[lang="hi"] .v2 .sched-time { font-size: 1.1rem; line-height: 1.5; }
+html[lang="hi"] .hall-stage, html[lang="hi"] .hall-aisle { letter-spacing: .05em; }
+html[lang="hi"] .countdown .cd-box i { font-size: .62rem; letter-spacing: 0; }
+html[lang="hi"] .v2 .btn { line-height: 1.4; }
+
+/* Hindi nav labels are longer: keep them on one line on desktop. */
+@media (min-width: 1100px) {
+  html[lang="hi"] .v2 .evt-links { gap: .95rem; }
+  html[lang="hi"] .v2 .evt-links a { white-space: nowrap; font-size: .9rem; }
+  html[lang="hi"] .v2 .countdown .cd-label { white-space: nowrap; }
+}
