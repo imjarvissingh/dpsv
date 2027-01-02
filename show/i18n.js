@@ -419,7 +419,7 @@
     [/^Seat block (\d+)$/, function (m) { return "सीट ब्लॉक " + m[1]; }],
     [/^Seat (\S+), unavailable$/, function (m) { return "सीट " + m[1] + ", उपलब्ध नहीं"; }],
     [/^Seat (\S+)$/, function (m) { return "सीट " + m[1]; }],
-    [/^From (.+)$/, function (m) { return m[1].replace(/(\d{1,2}:\d\d) PM/, "शाम $1 बजे") + " से"; }],
+    [/^From (.+)$/, function (m) { return m[1].replace("3:30 PM", "दोपहर 3:30 बजे").replace("3:00 PM", "दोपहर 3:00 बजे").replace("3 PM", "दोपहर 3 बजे").replace(/(\d{1,2}:\d\d) PM/, "शाम $1 बजे") + " से"; }],
     [/^(.+) \(programme begins\)$/, function (m) { return m[1].replace(/(\d{1,2}:\d\d) PM/, "शाम $1 बजे") + " (कार्यक्रम शुरू)"; }],
     [/^Your earlier booking (\S*) was not paid within 72 hours, so the school released it\. Your details are still here: check them and press "Save booking" to book again\.$/, function (m) { return "आपकी पिछली बुकिंग " + m[1] + " का भुगतान 72 घंटे में नहीं हुआ, इसलिए स्कूल ने वह सीटें छोड़ दीं। आपकी जानकारी यहीं है: जाँच लें और दोबारा बुक करने के लिए \"Save booking\" दबाएँ।"; }],
     [/^Welcome back\. Your booking (\S+) \((\d+) × (Diamond|Gold), (₹[\d,]+)\) is saved, but payment is not done yet\. Your seats are confirmed only after you pay and submit the details\.$/, function (m) { return "फिर से स्वागत है। आपकी बुकिंग " + m[1] + " (" + m[2] + " × " + tr(m[3]) + ", " + m[4] + ") सुरक्षित है, पर भुगतान अभी बाकी है। भुगतान करके नीचे जानकारी भरने के बाद ही आपकी सीटें पक्की होंगी।"; }],
